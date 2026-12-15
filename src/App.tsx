@@ -3,7 +3,8 @@ import { Check, Download, FolderOpen, PencilLine, Plus, Save } from 'lucide-reac
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Library } from './Library'
-import { download, Preview } from './print/Preview'
+import { download } from './files'
+import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
 import { defaultTitle, newProbe, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
 import { listProbes, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
@@ -69,11 +70,16 @@ export function App() {
   }
 
   function open(saved?: SavedProbe, asCopy = false) {
-    if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
     const next = saved?.probe ?? newProbe()
-    setProbe(asCopy ? { ...next, title: ('Kopie von ' + next.title).slice(0, 100) } : next)
-    setRecord(asCopy ? undefined : saved)
-    setDirty(asCopy)
+    if (asCopy) startDraft({ ...next, title: ('Kopie von ' + next.title).slice(0, 100) })
+    else startDraft(next, saved, false)
+  }
+
+  function startDraft(next: Probe, original?: SavedProbe, modified = true) {
+    if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
+    setProbe(next)
+    setRecord(original)
+    setDirty(modified)
     setLibrary(false)
     setError('')
   }
@@ -124,7 +130,7 @@ export function App() {
       <main className="wrap">
         {error && <p className="error" role="alert">{error}</p>}
         {library ? (
-          <Library records={records} loading={busy} onOpen={open} onDelete={remove} />
+          <Library records={records} loading={busy} onOpen={open} onDelete={remove} onImport={startDraft} />
         ) : <>
           <div className="title-row">
             <div className="flex flex-wrap gap-x-4 gap-y-1 items-center">

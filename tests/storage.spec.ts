@@ -46,3 +46,23 @@ test('ein zweiter Tab kann eine neuere Fassung nicht überschreiben', async ({ p
   await other.getByRole('button', { name: 'Speichern' }).click()
   await expect(other.getByRole('alert')).toContainText('anderen Tab')
 })
+
+test('eine Probendatei als unabhängigen Entwurf öffnen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Szenen spielen' }).click()
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  const library = page.getByRole('button', { name: 'Meine Proben' })
+  await library.click()
+  const received = page.waitForEvent('download')
+  await page.getByRole('button', { name: /als Datei sichern/ }).click()
+  const file = await received
+  expect(file.suggestedFilename()).toBe('Probe in Deutsch.probenmaker.json')
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Datei öffnen' }).click()
+  await (await chooser).setFiles(await file.path())
+  await expect(page.getByRole('listitem')).toContainText('Szenen spielen')
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await library.click()
+  await expect(page.getByRole('article')).toHaveCount(2)
+})

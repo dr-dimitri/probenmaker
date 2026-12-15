@@ -15,6 +15,10 @@ Der Speicher ist an Browserprofil und Webadresse einschließlich Port gebunden.
 Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können Proben
 verloren gehen.
 
+Mit **Als Datei sichern** neben dem jeweiligen Eintrag lädst du eine bearbeitbare
+`.probenmaker.json` herunter. **Datei öffnen** liest die Sicherung auf diesem
+oder einem anderen Gerät als neuen Entwurf ein. Bestehende Proben bleiben erhalten.
+
 **Vorschau** zeigt das schlichte A4-Layout. **PDF exportieren** lädt die aktuelle
 Fassung direkt herunter, auch ohne vorheriges Speichern. Jeder Abschnitt bekommt
 Platz zum Schreiben, in Mathematik mit Kästchen. Ein Entwurf ohne Themen ergibt

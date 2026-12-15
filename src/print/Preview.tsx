@@ -1,21 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Download, X } from 'lucide-react'
+import { download } from '../files'
 import { height, width } from './layout'
 import type { Printable } from './pdf'
 
 interface Props {
   print: Printable
   onClose: () => void
-}
-
-export function download(print: Printable) {
-  const link = document.createElement('a')
-  link.download = print.filename
-  link.href = URL.createObjectURL(print.file)
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(link.href), 30_000)
 }
 
 export function Preview({ print, onClose }: Props) {

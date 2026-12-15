@@ -1,5 +1,7 @@
-import { Copy, FileText, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react'
-import { subjectOf } from './probe'
+import { useRef, useState } from 'react'
+import { Copy, FileDown, FileText, FileUp, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react'
+import { backup, download, readBackup } from './files'
+import { subjectOf, type Probe } from './probe'
 import type { SavedProbe } from './storage'
 
 interface Props {
@@ -7,19 +9,41 @@ interface Props {
   loading: boolean
   onOpen: (record?: SavedProbe, asCopy?: boolean) => void
   onDelete: (record: SavedProbe) => void
+  onImport: (probe: Probe) => void
 }
 
 const modified = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
 
-export function Library({ records, loading, onOpen, onDelete }: Props) {
+export function Library({ records, loading, onOpen, onDelete, onImport }: Props) {
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [invalid, setInvalid] = useState(false)
+
+  async function importFile(file?: File) {
+    if (!file) return
+    setInvalid(false)
+    try {
+      onImport(await readBackup(file))
+    } catch {
+      setInvalid(true)
+    }
+  }
+
   return <>
     <div className="title-row">
       <h1>Meine Proben</h1>
-      <button className="btn primary" onClick={() => onOpen()}><Plus />Neue Probe</button>
+      <div className="toolbar">
+        <input ref={fileInput} hidden type="file" accept=".json,application/json" onChange={event => {
+          void importFile(event.target.files?.[0])
+          event.target.value = ''
+        }} />
+        <button className="btn" onClick={() => fileInput.current?.click()}><FileUp />Datei öffnen</button>
+        <button className="btn primary" onClick={() => onOpen()}><Plus />Neue Probe</button>
+      </div>
     </div>
     <div className="storage-note">
-      <HardDrive size={18} />Die Proben sind nur in diesem Browser auf diesem Gerät gespeichert.
+      <HardDrive size={18} />Die Proben sind nur in diesem Browser gespeichert. Für ein anderes Gerät kannst du sie als Datei sichern.
     </div>
+    {invalid && <p className="error mb-4" role="alert">Diese Datei lässt sich nicht öffnen. Wähle eine gültige Datei mit der Endung .probenmaker.json.</p>}
     <section className="grid gap-3" aria-label="Gespeicherte Proben" aria-busy={loading}>
       {loading ? <p role="status">Proben werden geladen …</p> : records.length === 0 ?
         <div className="empty">
@@ -41,6 +65,8 @@ export function Library({ records, loading, onOpen, onDelete }: Props) {
               </div>
               <div className="flex items-center gap-2">
                 <button className="btn" onClick={() => onOpen(record)}>Öffnen</button>
+                <button className="icon-btn" title="Als Datei sichern" aria-label={probe.title + ' als Datei sichern'}
+                  onClick={() => download(backup(probe))}><FileDown /></button>
                 <button className="icon-btn" title="Als Kopie öffnen" aria-label={probe.title + ' als Kopie öffnen'}
                   onClick={() => onOpen(record, true)}><Copy /></button>
                 <button className="icon-btn delete" title="Löschen" aria-label={probe.title + ' löschen'}

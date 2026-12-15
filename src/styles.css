@@ -13,6 +13,7 @@
 }
 
 button, select { cursor: pointer; }
+input[hidden] { display: none; }
 button:disabled, button[aria-disabled=true] { cursor: default; }
 button:disabled { opacity: .35; }
 :focus-visible { outline: 3px solid #8277ef; outline-offset: 3px; }

@@ -3,6 +3,7 @@ import fontkit from '@pdf-lib/fontkit'
 import regularUrl from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff?url'
 import boldUrl from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff?url'
 import { withTitle, type Probe } from '../probe'
+import { filename } from '../files'
 import { height, layout, width } from './layout'
 
 function color(hex: string) {
@@ -48,8 +49,7 @@ export async function makePdf(draft: Probe) {
   }
   const bytes = await pdf.save()
   const file = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })
-  const name = probe.title.replace(/[^\p{L}\p{N}._ -]+/gu, '-').replace(/^\.+/, '') || 'Probe'
-  return { pages, file, filename: name + '.pdf' }
+  return { pages, file, filename: filename(probe.title, '.pdf') }
 }
 
 export type Printable = Awaited<ReturnType<typeof makePdf>>
