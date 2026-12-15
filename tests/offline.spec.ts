@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test'
+import { preview } from 'vite'
+
+test('Lehrplan, Speicherung und der erste PDF-Download funktionieren offline', async ({ page }) => {
+  // Shut down a dedicated server. WebKit's offline emulation can abort before a worker runs.
+  const server = await preview({
+    configFile: false, base: '/probenmaker/', preview: { host: '127.0.0.1', port: 0 },
+  })
+  try {
+    await page.goto(server.resolvedUrls!.local[0])
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  } finally {
+    await server.close()
+  }
+  await page.reload()
+  await page.getByRole('combobox').selectOption('hsu')
+  await page.getByRole('searchbox').fill('Schulweg')
+  await page.getByRole('button', { name: 'Sicher unterwegs sein' }).click()
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.getByRole('status')).toHaveText('Gespeichert')
+  await page.reload()
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  await page.getByRole('button', { name: 'Öffnen', exact: true }).click()
+  await expect(page.getByRole('listitem')).toContainText('Sicher unterwegs sein')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'PDF exportieren' }).click()
+  expect((await download).suggestedFilename()).toContain('Heimat- und Sachunterricht')
+})

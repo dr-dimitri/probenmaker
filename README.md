@@ -20,6 +20,17 @@ Fassung direkt herunter, auch ohne vorheriges Speichern. Jeder Abschnitt bekommt
 Platz zum Schreiben, in Mathematik mit Kästchen. Ein Entwurf ohne Themen ergibt
 ein leeres Schreibblatt. Die PDF-Datei und die Schriftarten werden lokal verarbeitet.
 
+## Ohne Internet arbeiten
+
+Nach dem ersten vollständigen Laden der gebauten App sind auch Suche, Speichern,
+Vorschau und PDF-Export offline verfügbar. Nur die Links zu den Originallehrplänen
+benötigen Internet. Die App hat kein Backend und lädt keine Proben hoch.
+
+Für den Offlinebetrieb einmal `npm run build` und dann `npm run preview` ausführen.
+Alternativ den Inhalt von `dist/` auf einem statischen HTTPS-Host bereitstellen.
+Der Service Worker läuft auf localhost und über HTTPS, auch in einem Unterverzeichnis.
+Ein neuer Build wird aktiv, sobald alle Tabs mit der vorherigen Version geschlossen sind.
+
 ## Lehrplan und Quellen
 
 Grundlage sind die [Stundentafel der Grundschule](https://www.gesetze-bayern.de/Content/Document/BayVSO-ANL_1)
