@@ -72,6 +72,7 @@ h2 { gap: 10px; font-size: 20px; font-weight: 710; letter-spacing: -.5px; }
 h2 svg { color: var(--primary); width: 22px; }
 h3 { font-weight: 650; font-size: 15px; }
 .workspace { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); gap: 24px; align-items: start; }
+.mobile-shortcuts { display: none; }
 .panel {
   background: white; padding: 26px; border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: 0 2px 6px #20233c05, 0 1px 2px #20233c03;
@@ -162,6 +163,13 @@ body:has(.preview[open]) { overflow: hidden; }
 }
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
+  .mobile-shortcuts {
+    display: flex; justify-content: space-between; position: sticky; top: 0; z-index: 1;
+    background: #f6f7fb; margin-block: -10px; font-size: 13px; font-weight: 620;
+  }
+  .mobile-shortcuts a { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--primary); }
+  .mobile-shortcuts a:first-child { color: var(--muted); }
+  #entwurf, .workspace button, .workspace input, .workspace select { scroll-margin-top: 54px; }
   .top .wrap { min-height: 66px; }
   .empty { min-height: 245px; }
   .empty img { width: 135px; }

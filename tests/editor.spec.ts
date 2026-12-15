@@ -23,3 +23,14 @@ test('Lehrplan filtern, Themen übernehmen und sortieren', async ({ page }) => {
   await expect(page.getByRole('listitem')).toHaveCount(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('auf schmalen Bildschirmen direkt zum Entwurf und zurück springen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Szenen spielen' }).click()
+  await page.getByRole('link', { name: 'Zum Entwurf (1)' }).click()
+  await expect(page.getByLabel('Titel der Probe')).toBeInViewport()
+  await page.getByRole('link', { name: 'Zum Anfang' }).click()
+  await expect(page.getByRole('button', { name: 'Speichern' })).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

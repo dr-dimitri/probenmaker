@@ -11,7 +11,7 @@ interface Props {
 export function Editor({ probe, onChange, onPreview }: Props) {
   const subject = subjectOf(probe)
   return (
-    <section className="panel editor" aria-labelledby="editor-title">
+    <section id="entwurf" className="panel editor" aria-labelledby="editor-title">
       <div className="panel-head">
         <h2 id="editor-title"><FilePenLine />Probenentwurf</h2>
         <button className="link" onClick={onPreview}><Eye size={16} /> Vorschau</button>

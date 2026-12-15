@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Download, FolderOpen, PencilLine, Plus, Save } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Download, FolderOpen, PencilLine, Plus, Save } from 'lucide-react'
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Library } from './Library'
@@ -113,7 +113,7 @@ export function App() {
 
   return (
     <>
-      <header className="top">
+      <header className="top" id="start">
         <div className="wrap">
           <div className="brand"><img width="39" height="39" src="./logo.svg" alt="" />Probenmaker</div>
           <nav aria-label="Hauptmenü" inert={printing}>
@@ -150,6 +150,10 @@ export function App() {
             </div>
           </div>
           <div className="workspace" inert={busy || printing}>
+            <div className="mobile-shortcuts">
+              <a href="#start"><ArrowUp size={16} />Zum Anfang</a>
+              <a href="#entwurf">Zum Entwurf ({probe.sections.length})<ArrowDown size={16} /></a>
+            </div>
             <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject}
               onTopic={(area, topic) => edit(toggleTopic(probe, area, topic))} />
             <Editor probe={probe} onChange={edit} onPreview={() => print(true)} />
