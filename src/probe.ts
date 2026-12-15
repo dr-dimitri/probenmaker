@@ -27,6 +27,10 @@ export function subjectOf(probe: Probe) {
   return subject
 }
 
+export function withTitle(probe: Probe): Probe {
+  return { ...probe, title: probe.title.trim() || defaultTitle(subjectOf(probe)) }
+}
+
 // Keep the chosen text with the probe, even if a future curriculum update renames it.
 export function toggleTopic(probe: Probe, area: Area, topic: Topic): Probe {
   const remaining = probe.sections.filter(section => section.topicId !== topic.id)

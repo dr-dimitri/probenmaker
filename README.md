@@ -2,6 +2,19 @@
 
 Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 
+## Proben bearbeiten
+
+Im **Editor** ein Fach wählen, nach Stichwörtern suchen und Themen mit dem Plus
+übernehmen. Die Reihenfolge lässt sich per Pfeil ändern. Der Titel ist frei wählbar,
+das Datum optional. Aufgaben und Word-Vorlagen folgen später.
+
+**Speichern** legt den aktuellen Entwurf in IndexedDB ab. Unter **Meine Proben**
+kannst du ihn wieder öffnen, als separate Kopie weiterbearbeiten oder löschen.
+Änderungen an einer geöffneten Probe werden erst beim erneuten Speichern übernommen.
+Der Speicher ist an Browserprofil und Webadresse einschließlich Port gebunden.
+Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können Proben
+verloren gehen.
+
 ## Lehrplan und Quellen
 
 Grundlage sind die [Stundentafel der Grundschule](https://www.gesetze-bayern.de/Content/Document/BayVSO-ANL_1)
