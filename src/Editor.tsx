@@ -1,18 +1,20 @@
-import { ArrowDown, ArrowUp, FilePenLine, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, FilePenLine, X } from 'lucide-react'
 import { defaultTitle, moveSection, subjectOf, type Probe } from './probe'
 import notebook from './notebook.svg'
 
 interface Props {
   probe: Probe
   onChange: (probe: Probe) => void
+  onPreview: () => void
 }
 
-export function Editor({ probe, onChange }: Props) {
+export function Editor({ probe, onChange, onPreview }: Props) {
   const subject = subjectOf(probe)
   return (
     <section className="panel editor" aria-labelledby="editor-title">
       <div className="panel-head">
         <h2 id="editor-title"><FilePenLine />Probenentwurf</h2>
+        <button className="link" onClick={onPreview}><Eye size={16} /> Vorschau</button>
       </div>
       <div className="fields">
         <label className="field">Titel der Probe

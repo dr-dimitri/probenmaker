@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Check, FolderOpen, PencilLine, Plus, Save } from 'lucide-react'
+import { Check, Download, FolderOpen, PencilLine, Plus, Save } from 'lucide-react'
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Library } from './Library'
+import { download, Preview } from './print/Preview'
+import type { Printable } from './print/pdf'
 import { defaultTitle, newProbe, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
 import { listProbes, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
@@ -15,6 +17,8 @@ export function App() {
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [preview, setPreview] = useState<Printable>()
+  const [printing, setPrinting] = useState(false)
 
   useEffect(() => {
     if (!dirty) return
@@ -26,6 +30,23 @@ export function App() {
   function edit(next: Probe) {
     setDirty(true)
     setProbe(next)
+  }
+
+  async function print(showPreview: boolean) {
+    setPrinting(true)
+    setError('')
+    try {
+      const { makePdf } = await import('./print/pdf')
+      const print = await makePdf(probe)
+      if (showPreview) setPreview(print)
+      else download(print)
+    } catch (reason) {
+      const message = reason instanceof Error && reason.message.startsWith('Das Zeichen')
+        ? reason.message : 'PDF konnte nicht erstellt werden. Bitte lade die Seite neu und versuche es erneut.'
+      setError(message)
+    } finally {
+      setPrinting(false)
+    }
   }
 
   async function accessStorage(operation: () => Promise<void>) {
@@ -89,7 +110,7 @@ export function App() {
       <header className="top">
         <div className="wrap">
           <div className="brand"><img width="39" height="39" src="./logo.svg" alt="" />Probenmaker</div>
-          <nav aria-label="Hauptmenü">
+          <nav aria-label="Hauptmenü" inert={printing}>
             <button aria-current={!library ? 'page' : undefined} disabled={busy}
               onClick={() => { setLibrary(false); setError('') }}><PencilLine />Editor</button>
             <button aria-current={library ? 'page' : undefined} disabled={busy}
@@ -112,18 +133,22 @@ export function App() {
                 {dirty ? 'Nicht gespeichert' : record && <><Check size={16} />Gespeichert</>}
               </span>
             </div>
-            <div className="toolbar">
+            <div className="toolbar" inert={printing}>
               {record && <button className="btn plain" onClick={() => open()} disabled={busy}><Plus />Neue Probe</button>}
-              <button className="btn primary" onClick={save} disabled={busy || (!!record && !dirty)}>
+              <button className="btn" onClick={save} disabled={busy || (!!record && !dirty)}>
                 <Save />{busy ? 'Speichert …' : 'Speichern'}
+              </button>
+              <button className="btn primary" onClick={() => print(false)} disabled={busy}>
+                <Download />{printing ? 'PDF wird erstellt …' : 'PDF exportieren'}
               </button>
             </div>
           </div>
-          <div className="workspace" inert={busy}>
+          <div className="workspace" inert={busy || printing}>
             <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject}
               onTopic={(area, topic) => edit(toggleTopic(probe, area, topic))} />
-            <Editor probe={probe} onChange={edit} />
+            <Editor probe={probe} onChange={edit} onPreview={() => print(true)} />
           </div>
+          {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}
       </main>
     </>

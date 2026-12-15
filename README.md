@@ -15,6 +15,11 @@ Der Speicher ist an Browserprofil und Webadresse einschließlich Port gebunden.
 Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können Proben
 verloren gehen.
 
+**Vorschau** zeigt das schlichte A4-Layout. **PDF exportieren** lädt die aktuelle
+Fassung direkt herunter, auch ohne vorheriges Speichern. Jeder Abschnitt bekommt
+Platz zum Schreiben, in Mathematik mit Kästchen. Ein Entwurf ohne Themen ergibt
+ein leeres Schreibblatt. Die PDF-Datei und die Schriftarten werden lokal verarbeitet.
+
 ## Lehrplan und Quellen
 
 Grundlage sind die [Stundentafel der Grundschule](https://www.gesetze-bayern.de/Content/Document/BayVSO-ANL_1)
