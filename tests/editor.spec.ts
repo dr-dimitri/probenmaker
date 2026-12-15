@@ -1,0 +1,25 @@
+import { expect, test } from '@playwright/test'
+
+test('Lehrplan filtern, Themen übernehmen und sortieren', async ({ page }) => {
+  await page.goto('./')
+  const subject = page.getByRole('combobox', { name: 'Fach' })
+  await expect(subject.locator('option')).toHaveCount(13)
+  await subject.selectOption('mathematik')
+  await expect(page.getByLabel('Titel der Probe')).toHaveValue('Probe in Mathematik')
+  await page.getByLabel('Themen durchsuchen').fill('geld')
+  await page.getByRole('button', { name: 'Mit Größen im Alltag rechnen' }).click()
+  await page.getByRole('button', { name: 'Suche löschen' }).click()
+  await page.getByRole('button', { name: 'Zahlen darstellen, ordnen und vergleichen' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(2)
+  await page.getByRole('button', { name: /rechnen nach unten/ }).click()
+  await expect(page.getByRole('listitem').first()).toContainText('Zahlen darstellen')
+  await page.getByRole('button', { name: /rechnen entfernen/ }).click()
+  await subject.selectOption('musik') // Dismissing the confirmation keeps the current draft.
+  await expect(subject).toHaveValue('mathematik')
+  page.once('dialog', dialog => dialog.accept())
+  await subject.selectOption('musik')
+  await expect(page.getByRole('listitem')).toHaveCount(0)
+  await page.getByRole('button', { name: /Musikalische Grundlagen/ }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

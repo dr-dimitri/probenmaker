@@ -19,3 +19,9 @@ ist selbst als Thema wählbar. Die Kennungen bleiben beim Umbenennen erhalten.
 
 Ab Node.js 22.18 mit `npm ci` installieren. `npm run check` prüft die Typen und
 `npm test` startet die Tests.
+
+- `npm run dev` startet den lokalen Editor.
+- `npm run build` erstellt die statische Anwendung unter `dist/`.
+- `npm run preview` zeigt den letzten Build im Browser an.
+- `npx playwright install chromium webkit` installiert die Testbrowser einmalig.
+  Nach dem Build prüft `npm run test:e2e` die Desktop- und Mobilansicht.
