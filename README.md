@@ -91,9 +91,12 @@ Entfällt eine zentral gepflegte Aufgabe, bleibt deine Anpassung im Pool.
 
 Unter **Aufgabe ansehen → Änderung vorschlagen** wählst du die gewünschten
 Felder oder eine ganze neue Aufgabe aus. **JSON exportieren** funktioniert offline.
-Bei aktiviertem Versand geht die Auswahl nach **Zur Prüfung senden** und einer
-Bot-Prüfung an die Redaktion. Bitte verwende nur eigenes, weitergabefähiges
-Material ohne personenbezogene Daten. Spätere Änderungen bleiben lokal erhalten.
+**Zur Prüfung senden** übermittelt ausschließlich die bestätigte Auswahl an den
+privaten Posteingang. Du brauchst kein GitHub-Konto. Die kurze Prüfung im Browser
+schützt vor Spam. Der Eingang wird alle vier Stunden abgeholt. Erst nach einer
+separaten Freigabe werden die übernommenen Inhalte öffentlich. Verwende nur
+eigenes, weitergabefähiges Material ohne personenbezogene Daten.
+Spätere Änderungen bleiben lokal erhalten.
 
 Das Archivsymbol **Poolstand und Sicherung** zeigt den letzten Abgleich und den
 Stand deiner Vorschläge. Hier kannst du eigene Aufgaben, Varianten und Vorschläge
@@ -225,10 +228,10 @@ Ab Node.js 22.18 mit `npm ci` installieren. `npm run check` prüft die Typen und
 - `WRITE_EXAMPLES=1 npm test` erzeugt die PDFs und die zugehörige
   Probendatei für einen Vergleich unter `tmp/pdfs/`.
 
-Die [Synchronisation](docs/synchronisation.md) und der [optionale Einreichungsdienst](docs/einreichungen.md)
-sind getrennt konfigurierbar. Der Standardbuild prüft den öffentlichen Pool.
-Mit `VITE_POOL_KEYS='{}' npm run build` lässt sich ein rein lokaler Build erstellen.
-Der direkte Versand von Vorschlägen bleibt ohne gesonderte Einrichtung aus.
+Die [Synchronisation](docs/synchronisation.md) und der [Einreichungsdienst](docs/einreichungen.md)
+sind getrennt konfigurierbar. Der Standardbuild prüft den öffentlichen Pool und bietet
+den direkten Versand an. `VITE_POOL_KEYS='{}' VITE_INBOX_ORIGIN='' npm run build`
+erstellt einen lokalen Build ohne beide Dienste.
 Die Freigabeprüfung umfasst zusätzlich `npm run test:service` und `npm run test:flow`
 in einer vom Internet getrennten Testumgebung. Die Veröffentlichung verlangt eine
 erfolgreiche Prüfung für den aktuellen Commit auf `main`.
