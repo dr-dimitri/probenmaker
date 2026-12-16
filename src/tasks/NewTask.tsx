@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import type { Subject } from '../curriculum/grade1'
+import { download } from '../files'
 import { localId } from '../localId'
 import { saveTasks } from '../storage'
 import { SpaceSelect } from '../SpaceSelect'
 import { defaultStyle } from '../rulings'
 import type { TaskPool } from './catalog'
-import { checkTask, embedImage, readPack } from './transfer'
+import { checkTask, embedImage, pack, readPack } from './transfer'
 import { maxPromptLength, taskSchema, type Space, type Task } from './schema'
 
 interface Props {
@@ -48,6 +49,7 @@ export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) 
   const [thumbnail, setThumbnail] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
+  const [unsaved, setUnsaved] = useState<Task[]>()
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!picture) return
@@ -80,7 +82,8 @@ export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) 
           return
         }
       }
-      await saveTasks(items)
+      setUnsaved(items)
+      await saveTasks(items, duplicate)
       onSaved(items)
     } catch (reason) {
       setError(reason instanceof RangeError ? reason.message :
@@ -100,7 +103,7 @@ export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) 
       <button disabled={busy} aria-pressed={!upload} onClick={() => { setError(''); setUpload(false) }}>Aufgabe anlegen</button>
       <button disabled={busy} aria-pressed={upload} onClick={() => { setError(''); setUpload(true) }}>Datei importieren</button>
     </div>
-    <form onSubmit={submit}>
+    <form onSubmit={submit} onChange={() => setUnsaved(undefined)}>
       <fieldset disabled={busy || upload} hidden={upload}>
         <label className="field">{subject.name} · Thema
           <select name="topic" defaultValue={topicId}>{subject.areas.map(area => <optgroup key={area.number} label={area.title}>
@@ -149,6 +152,8 @@ export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) 
         <p className="detail">Die Aufgaben werden nach Fach und Thema einsortiert. Vorhandene Aufgaben bleiben erhalten.</p>
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
+      {error && unsaved && !upload && <button type="button" className="link" onClick={() =>
+        download({ file: pack(unsaved), filename: unsaved[0].id + '.aufgaben.json' })}>Aufgabe als Datei sichern</button>}
       <p className="detail mt-4">Deine Aufgaben bleiben in diesem Browser.</p>
       <div className="toolbar justify-end mt-4">
         <button type="button" className="btn plain" onClick={onClose} disabled={busy}>Abbrechen</button>

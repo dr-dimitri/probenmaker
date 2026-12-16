@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PencilLine, X } from 'lucide-react'
+import { download } from '../files'
 import { StaleTaskError } from '../storage'
 import { maxPromptLength, taskSchema, type Task } from './schema'
 import { TaskArt } from './TaskArt'
@@ -14,7 +15,11 @@ interface Props {
 
 export function PromptDialog({ task, scope, onApply, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [value, setValue] = useState(task.prompt)
+  const key = 'pool-eingabe/' + task.id
+  const [value, setValue] = useState(() => {
+    try { return (scope === 'pool' && sessionStorage.getItem(key)) || task.prompt }
+    catch { return task.prompt }
+  })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const changed = value.trim() !== task.prompt
@@ -35,6 +40,21 @@ export function PromptDialog({ task, scope, onApply, onClose }: Props) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [changed])
 
+  useEffect(() => {
+    if (!inPool) return
+    const preserve = () => {
+      try { sessionStorage.setItem(key, value) } catch { /* The dialog stays open for export. */ }
+      setError('Der Speicher wurde aktualisiert. Sichere deinen Text vor dem Neuladen.')
+    }
+    window.addEventListener('pool-upgrade', preserve)
+    return () => window.removeEventListener('pool-upgrade', preserve)
+  }, [inPool, key, value])
+
+  function close() {
+    try { if (inPool) sessionStorage.removeItem(key) } catch { /* Storage unavailable. */ }
+    onClose()
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!changed || busy || tooLong) return
@@ -48,7 +68,7 @@ export function PromptDialog({ task, scope, onApply, onClose }: Props) {
       const next = { ...task, prompt: prompt.data }
       checkSize(next)
       await onApply(next)
-      onClose()
+      close()
     } catch (reason) {
       setError(reason instanceof RangeError ? reason.message :
         reason instanceof StaleTaskError
@@ -59,10 +79,10 @@ export function PromptDialog({ task, scope, onApply, onClose }: Props) {
   }
 
   return <dialog ref={dialog} className="task-dialog prompt-dialog panel" aria-labelledby="prompt-heading"
-    onCancel={event => busy ? event.preventDefault() : onClose()}>
+    onCancel={event => busy ? event.preventDefault() : close()}>
     <div className="panel-head">
       <h2 id="prompt-heading"><PencilLine />Auftrag ändern</h2>
-      <button className="icon-btn" aria-label="Schließen" onClick={onClose} disabled={busy}><X /></button>
+      <button className="icon-btn" aria-label="Schließen" onClick={close} disabled={busy}><X /></button>
     </div>
     <form onSubmit={submit}>
       <h3>{task.title}</h3>
@@ -79,10 +99,14 @@ export function PromptDialog({ task, scope, onApply, onClose }: Props) {
           setError('')
         }} />
       {error && <p className="error" role="alert">{error}</p>}
+      {error && <button type="button" className="link" onClick={() =>
+        download({ file: new Blob([value], { type: 'text/plain' }), filename: task.id + '.txt' })}>
+        Eingabe als Text sichern
+      </button>}
       {tooLong ? <p className="error" role="alert">Kürze den Auftrag auf höchstens {maxPromptLength} Zeichen.</p>
         : <TaskArt task={{ ...task, prompt: value.trim() }} />}
       <div className="toolbar justify-end mt-5">
-        <button type="button" className="btn plain" onClick={onClose} disabled={busy}>Abbrechen</button>
+        <button type="button" className="btn plain" onClick={close} disabled={busy}>Abbrechen</button>
         <button type="submit" className="btn primary" disabled={!changed || busy || tooLong}>
           {busy ? 'Speichert …' : inPool ? 'Im Pool speichern' : 'In den Entwurf übernehmen'}
         </button>

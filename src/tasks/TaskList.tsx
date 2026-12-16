@@ -26,13 +26,13 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
   const { tasks } = catalog
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string[]>([])
-  const [editing, setEditing] = useState<{ task: Task; local: boolean }>()
+  const [editing, setEditing] = useState<Task>()
   const topics = [...new Set(searchTasks(tasks, probe.subjectId, '').map(task => task.topicId))]
   const matches = searchTasks(tasks, probe.subjectId, query, selected)
   return <>
-    {editing && <PromptDialog task={editing.task} scope="pool" onClose={() => setEditing(undefined)}
+    {editing && <PromptDialog task={editing} scope="pool" onClose={() => setEditing(undefined)}
       onApply={async next => {
-        await savePoolTask(next, editing.local ? editing.task : undefined)
+        await savePoolTask(next, editing)
         onSaved()
       }} />}
     <div className="search relative">
@@ -76,7 +76,7 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
             <span className="points-caption">{task.points} P.</span>
             <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
           </button>
-          <button className="link edit-prompt" aria-haspopup="dialog" onClick={() => setEditing({ task, local: !!local })}>
+          <button className="link edit-prompt" aria-haspopup="dialog" onClick={() => setEditing(task)}>
             <PencilLine size={14} />Auftrag ändern
           </button>
           <details open={open.includes(task.id)} onToggle={event => {

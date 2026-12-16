@@ -1,4 +1,4 @@
-import raw from './pool.json'
+import raw from './pool.json' with { type: 'json' }
 import type { Subject } from '../curriculum/grade1'
 import { addTask, defaultTitle, examTitle, subjectOf, type Probe } from '../probe'
 import { bankSchema, topicIndex, writingSpace, type Task, type Tile } from './schema'

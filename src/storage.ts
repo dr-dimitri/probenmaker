@@ -1,5 +1,7 @@
-import Dexie, { liveQuery, type Table } from 'dexie'
+import Dexie, { liveQuery, type Table, type Transaction } from 'dexie'
 import type { Probe } from './probe'
+import { active, catalogFor, edit, emptyEntry, initialState, type Entry, type Metadata, type PoolState, type Proposal } from './sync/state'
+import { hash } from './sync/contract'
 import type { Task } from './tasks/schema'
 
 export interface SavedProbe {
@@ -11,47 +13,105 @@ export interface SavedProbe {
 const db = new Dexie('probenmaker')
 db.version(1).stores({ probes: '++id, updatedAt' })
 db.version(2).stores({ tasks: 'id' })
+db.version(3).stores({ poolEntries: 'id', proposals: 'patch.proposalId', poolMeta: '' })
+  .upgrade(async tx => seed(tx, await tx.table('tasks').toArray()))
+// Drop the superseded table in the same versionchange transaction. Older
+// clients cannot acknowledge writes to an abandoned copy.
+db.version(4).stores({ tasks: null })
+// Dexie closes the old connection on versionchange without reloading the editor.
+db.on('versionchange', () => window.dispatchEvent(new Event('pool-upgrade')))
+db.on('populate', tx => seed(tx, []))
 const probes: Table<SavedProbe, number, Omit<SavedProbe, 'id'>> = db.table('probes')
-const tasks: Table<Task, string> = db.table('tasks')
+const entries: Table<Entry, string> = db.table('poolEntries')
+const proposals: Table<Proposal, string> = db.table('proposals')
+const metadata: Table<Metadata, string> = db.table('poolMeta')
 
-export function watchTasks(onLoaded: (items: Task[]) => void, onError: () => void) {
-  // liveQuery stays silent without IndexedDB and ignores aborted reads.
-  if (!Dexie.dependencies.indexedDB) {
-    onError()
-    return
+async function seed(tx: Transaction, legacy: Task[]) {
+  const state = initialState()
+  for (const task of legacy) {
+    const entry = state.entries.get(task.id) ?? emptyEntry(task.id)
+    edit(entry, task, true)
+    state.entries.set(task.id, entry)
   }
-  const subscription = liveQuery(() => tasks.toArray().catch(() => undefined)).subscribe({
-    next: items => items ? onLoaded(items) : onError(),
-    error: onError,
-  })
-  return () => subscription.unsubscribe()
+  await tx.table('poolEntries').bulkAdd([...state.entries.values()])
+  await tx.table('poolMeta').add(state.meta, 'current')
 }
 
-export function saveTasks(items: Task[]) {
-  // One transaction so a duplicate in another tab cannot cause a partial import.
-  return db.transaction('rw', tasks, () => tasks.bulkAdd(items))
+async function snapshot(): Promise<PoolState> {
+  const [meta, rows, sent] = await Promise.all([metadata.get('current'), entries.toArray(), proposals.toArray()])
+  if (!meta) throw new Error('Poolstand fehlt')
+  return { meta, entries: new Map(rows.map(row => [row.id, row])),
+    proposals: new Map(sent.map(item => [item.patch.proposalId, item])) }
+}
+
+export function readPool() {
+  return db.transaction('r', entries, proposals, metadata, snapshot)
+}
+
+// The callback is synchronous. Network and image decoding must finish before
+// acquiring the transaction. Only changed rows consume additional quota.
+export function writePool<T>(change: (state: PoolState) => T) {
+  return db.transaction('rw', entries, proposals, metadata, async () => {
+    const state = await snapshot()
+    const before = new Map([...state.entries].map(([id, row]) => [id, JSON.stringify(row)]))
+    const sent = new Map([...state.proposals].map(([id, row]) => [id, JSON.stringify(row)]))
+    const previous = JSON.stringify(state.meta)
+    const result = change(state)
+    for (const [id, row] of state.entries) if (JSON.stringify(row) !== before.get(id)) await entries.put(row)
+    for (const [id, row] of state.proposals) if (JSON.stringify(row) !== sent.get(id)) await proposals.put(row)
+    if (JSON.stringify(state.meta) !== previous) await metadata.put(state.meta, 'current')
+    return result
+  })
+}
+
+export function watchTasks(onLoaded: (catalog: ReturnType<typeof catalogFor>) => void, onError: () => void) {
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout>
+  let subscription: { unsubscribe: () => void } | undefined
+  function retry() {
+    if (stopped) return
+    onError()
+    subscription?.unsubscribe()
+    clearTimeout(timer)
+    timer = setTimeout(start, 5000)
+  }
+  function start() {
+    if (!Dexie.dependencies.indexedDB) return retry()
+    subscription = liveQuery(() => readPool().catch(() => undefined)).subscribe({
+      next: state => state ? onLoaded(catalogFor(state)) : retry(), error: retry,
+    })
+  }
+  start()
+  return () => { stopped = true; clearTimeout(timer); subscription?.unsubscribe() }
 }
 
 export class StaleTaskError extends Error {}
 
-// Compare the snapshot seen when the dialog opened, inside the write transaction.
-// A task may also have been deleted and reimported with the same ID in another tab.
-async function ensureCurrentTask(id: string, previous?: Task) {
-  const stored = await tasks.get(id)
-  if (JSON.stringify(stored) !== JSON.stringify(previous)) throw new StaleTaskError()
+export function saveTasks(items: Task[], previous?: Task) {
+  return writePool(state => {
+    for (const task of items) {
+      const row = state.entries.get(task.id) ?? emptyEntry(task.id)
+      if (row.local || hash(row.central) !== hash(previous) || (row.deleted && !previous)) throw new StaleTaskError()
+      edit(row, task)
+      state.entries.set(row.id, row)
+    }
+  })
 }
 
-export function savePoolTask(task: Task, previous?: Task) {
-  return db.transaction('rw', tasks, async () => {
-    await ensureCurrentTask(task.id, previous)
-    await tasks.put(task)
+export function savePoolTask(task: Task, previous: Task) {
+  return writePool(state => {
+    const row = state.entries.get(task.id)
+    const current = row && active(row)
+    if (!row || !current || current.prompt !== previous.prompt) throw new StaleTaskError()
+    edit(row, { ...current, prompt: task.prompt })
   })
 }
 
 export function deleteTask(task: Task) {
-  return db.transaction('rw', tasks, async () => {
-    await ensureCurrentTask(task.id, task)
-    await tasks.delete(task.id)
+  return writePool(state => {
+    const row = state.entries.get(task.id)
+    if (!row || hash(row.local) !== hash(task)) throw new StaleTaskError()
+    edit(row, row.central)
   })
 }
 

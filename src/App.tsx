@@ -27,8 +27,8 @@ export function App() {
   const [catalog, setCatalog] = useState<TaskPool>()
   const [poolError, setPoolError] = useState(false)
 
-  useEffect(() => watchTasks(local => {
-    setCatalog(mergePool(local))
+  useEffect(() => watchTasks(current => {
+    setCatalog(current)
     setPoolError(false)
   }, () => {
     setPoolError(true)
