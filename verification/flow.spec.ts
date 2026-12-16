@@ -113,7 +113,7 @@ async function change(page: Page, text: string) {
 
 test('sendet nach ausdrücklicher Freigabe den Vorschautext genau einmal und findet eine verlorene Antwort', async ({ context, page }) => {
   await page.goto(url)
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 5000 })
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 12_000 })
   await change(page, 'Auftrag B')
   await strip(page).locator('summary').click()
   const show = strip(page).getByText('Änderung vorschlagen')

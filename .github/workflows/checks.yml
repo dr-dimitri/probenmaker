@@ -21,7 +21,6 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npm run test:e2e -- --workers=4
       - name: PR-Dienst und beide Browser ohne externe Netzverbindung prüfen
         run: |
           set -euo pipefail
@@ -30,3 +29,4 @@ jobs:
             exec setpriv --reuid="$1" --regid="$2" --init-groups --no-new-privs \
               env -i HOME="$3" PATH="$4" sh -ec "npm run test:service && npm run test:flow"
           ' isolated "$(id -u)" "$(id -g)" "$HOME" "$PATH"
+      - run: npm run test:e2e -- --workers=4
