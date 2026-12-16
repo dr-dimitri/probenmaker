@@ -4,6 +4,11 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 Die Anwendung ist für den PC ausgelegt. Aufgabenpool und Entwurf stehen nebeneinander.
 Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizontal verschieben.
 
+Oben rechts wechselst du mit dem Sonnen- und Mondsymbol zwischen **hellem Modus**
+und **Darkmode**. Das Monitorsymbol folgt der Systemeinstellung und ist anfangs
+ausgewählt. Der Browser merkt sich deine Wahl. Die Seiten in der Druckvorschau
+und im PDF bleiben weiß.
+
 ## Eine Probe generieren
 
 Öffne im **Editor** den **Probengenerator**.

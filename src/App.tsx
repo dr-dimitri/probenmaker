@@ -4,6 +4,7 @@ import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
 import { Library } from './Library'
+import { ThemeSwitch } from './ThemeSwitch'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
@@ -166,6 +167,7 @@ export function App() {
           </nav>
           <div className="school">
             <span className="bavaria" />Grundschule Bayern <span className="grade">1. Klasse</span>
+            <ThemeSwitch />
           </div>
         </div>
       </header>
