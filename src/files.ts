@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { spaceSchema, taskSchema } from './tasks/schema'
 import { checkTask } from './tasks/transfer'
 
-const maxSections = 250
+export const maxSections = 250
 const maxBytes = 32 * 1024 * 1024
 
 export function download({ file, filename }: { file: Blob; filename: string }) {

@@ -5,7 +5,7 @@ import { bankSchema, topicIndex, writingSpace, type Task, type Tile } from './sc
 import { rulingLabel, rulings } from '../rulings'
 import { matchDetails } from '../search'
 
-export const pool = bankSchema.parse(raw).tasks
+export const { tasks: pool, grade: poolGrade } = bankSchema.parse(raw)
 const renamed = new Map([
   ['karten-plus', 'enten-am-see'], ['karten-minus', 'moehren-ernte'],
   ['karten-gleich', 'laternen'], ['geschichte', 'ballons'],

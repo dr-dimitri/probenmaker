@@ -4,6 +4,25 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 Die Anwendung ist für den PC ausgelegt. Aufgabenpool und Entwurf stehen nebeneinander.
 Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizontal verschieben.
 
+## Eine Probe generieren
+
+Öffne im **Editor** den **Probengenerator**.
+
+1. **Fach & Themen** – Wähle das Fach. Für die 1. Klasse stehen die mitgelieferten
+   und deine eigenen Aufgaben zur Verfügung. Durchsuche den Lehrplan nach
+   Lernbereich, Thema, Nummer oder Stichwort. Du kannst mehrere Themen markieren.
+   Die Auswahl bleibt bei einer neuen Suche erhalten.
+2. **Umfang** – Gib die genaue Anzahl der Aufgaben und die gewünschte Punktzahl
+   ein. Die Abweichung gilt nur nach oben. Bei 20 Punkten und **+2** (Standard)
+   sind 20 bis 22 Punkte erlaubt. Du kannst auch **+5**, **+8** oder **+10** wählen.
+   Ist der Bereich mit dieser Aufgabenanzahl unerreichbar, schlägt der Generator
+   eine mögliche Punktzahl vor.
+3. **Vorschlag** – **Probe generieren** zieht zufällig unterschiedliche Aufgaben
+   mit ihren festen Punktwerten. Dabei werden möglichst viele der ausgewählten
+   Themen abgedeckt. Mit **Neu mischen** erhältst du eine weitere Zufallsauswahl.
+   Erst **In den Entwurf übernehmen** öffnet die Probe im Editor. Dort kannst du
+   Aufgaben, Reihenfolge und Punkte ändern. Bereits gespeicherte Proben bleiben erhalten.
+
 ## Die erste Probe erstellen
 
 1. Wähle im **Editor** ein Fach. Die Suche unter **Aufgaben** berücksichtigt den

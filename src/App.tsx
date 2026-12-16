@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Check, Download, FolderOpen, PencilLine, Plus, Save } from 'lucide-react'
+import { Check, Download, FolderOpen, PencilLine, Plus, Save, WandSparkles } from 'lucide-react'
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
+import { Generator } from './Generator'
 import { Library } from './Library'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
-import { addTask, newExam, withTitle, type Probe } from './probe'
+import { addTask, newExam, subjectOf, withTitle, type Probe } from './probe'
 import { draftForSubject, pool, updatedCopy } from './tasks/catalog'
 import type { Task } from './tasks/schema'
 import { listProbes, personalTasks, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
@@ -16,6 +17,7 @@ export function App() {
   const [probe, setProbe] = useState(() => newExam())
   const [record, setRecord] = useState<SavedProbe>()
   const [library, setLibrary] = useState(false)
+  const [generating, setGenerating] = useState(false)
   const [records, setRecords] = useState<SavedProbe[]>([])
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -116,6 +118,7 @@ export function App() {
     setRecord(original)
     setDirty(modified)
     setLibrary(false)
+    setGenerating(false)
     setError('')
   }
 
@@ -180,6 +183,9 @@ export function App() {
             </div>
             <div className="toolbar" inert={printing}>
               {record && <button className="btn plain" onClick={() => open()} disabled={busy}><Plus />Neue Probe</button>}
+              <button className="btn" onClick={() => setGenerating(true)} disabled={busy} aria-haspopup="dialog">
+                <WandSparkles />Probengenerator
+              </button>
               <button className="btn" onClick={save} disabled={busy || (!!record && !dirty)}>
                 <Save />{busy ? 'Speichert …' : 'Speichern'}
               </button>
@@ -196,6 +202,8 @@ export function App() {
               }} />
             <Editor probe={probe} tasks={tasks} onChange={edit} onPreview={() => print(true)} />
           </div>
+          {generating && <Generator initialSubject={subjectOf(probe)} tasks={tasks}
+            onClose={() => setGenerating(false)} onApply={startDraft} />}
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}
       </main>
