@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import type { Subject } from '../curriculum/grade1'
+import { localId } from '../localId'
 import { saveTasks } from '../storage'
 import { SpaceSelect } from '../SpaceSelect'
 import { defaultStyle } from '../rulings'
@@ -30,7 +31,7 @@ async function fromForm(form: FormData) {
   }
   if (!blocks.length) throw new RangeError('Bitte wähle ein Bild oder eine Schreibfläche.')
   const result = taskSchema.safeParse({
-    id: 'lokal-' + crypto.randomUUID(), topicId: form.get('topic'), title, prompt: form.get('prompt'),
+    id: 'lokal-' + localId(), topicId: form.get('topic'), title, prompt: form.get('prompt'),
     points: Number(form.get('points')), blocks,
   })
   if (!result.success) throw new RangeError('Bitte prüfe Titel, Auftrag und Bildgröße.')

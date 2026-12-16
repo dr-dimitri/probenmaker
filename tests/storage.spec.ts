@@ -1,6 +1,27 @@
 import { test, expect } from '@playwright/test'
 import { insertSpace } from './space'
 
+test('Eigene Aufgaben und Schreibflächen ohne randomUUID sichern und wieder öffnen', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(crypto, 'randomUUID', { value: undefined }))
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Eigene Aufgaben' }).click()
+  await page.getByLabel('Titel im Pool').fill('Meine Formen')
+  await page.getByLabel('Auftrag auf der Probe').fill('Zeichne zwei Kreise.')
+  await page.getByRole('button', { name: 'Im Pool speichern' }).click()
+  await page.getByRole('button', { name: 'Meine Formen', exact: true }).click()
+  await insertSpace(page, '7')
+  await insertSpace(page, '7')
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  const file = page.waitForEvent('download')
+  await page.getByRole('button', { name: /als Datei sichern/ }).click()
+  await page.locator('input[type=file]').setInputFiles(await (await file).path())
+  const cards = page.locator('.draft-card')
+  await expect(cards).toHaveCount(3)
+  await expect(cards.first()).toContainText('Zeichne zwei Kreise.')
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+})
+
 test('Speichern, nach Neuladen öffnen, ändern, kopieren und löschen', async ({ page }) => {
   await page.goto('./')
   const title = page.getByLabel('Titel der Probe')

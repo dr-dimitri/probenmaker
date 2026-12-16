@@ -1,4 +1,5 @@
 import { subjects, type Subject } from './curriculum/grade1'
+import { localId } from './localId'
 import { topicIndex, type Space, type Task } from './tasks/schema'
 
 // Older writing areas have a topic and a printed title. New ones stand on their own.
@@ -98,7 +99,7 @@ export function withTitle(probe: Probe): Probe {
 
 export function addSpace(probe: Probe, style: Space['style']): Probe {
   const space: Space = { type: 'space', style, rows: 4 }
-  return { ...probe, sections: [...probe.sections, { spaceId: crypto.randomUUID(), space }] }
+  return { ...probe, sections: [...probe.sections, { spaceId: localId(), space }] }
 }
 
 export function moveSection(probe: Probe, index: number, offset: 1 | -1): Probe {
