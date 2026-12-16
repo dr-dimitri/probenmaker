@@ -25,9 +25,15 @@ export function acknowledge(state: PoolState, receipt: Receipt) {
   entry.confirmed ??= {}
   entry.confirmed[path] = revision
   const current = active(entry)
-  if (!current || submittedHash !== resultHash) return
+  if (!current) return
   const submitted = change.op === 'set' ? change.value : undefined
   const newer = (entry.edits[path] ?? 0) > proposal.edits[path]
+  if (submittedHash !== resultHash) {
+    // An editorial replacement cannot attest to the value submitted. Even
+    // when the later local edit looks like an untouched field, keep it.
+    if (newer && !entry.bases[path]) entry.bases[path] = { baseHash: null }
+    return
+  }
   // Even a reset to the old original counts as a new input. The accepted
   // value becomes its ancestor before comparing with the latest release.
   if (newer || hash(fields(current)[path]) === resultHash) entry.bases[path] = basis(submitted)

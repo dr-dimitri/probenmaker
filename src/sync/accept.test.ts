@@ -23,7 +23,7 @@ function delta(revision: number, prompt: string, receipts: Receipt[]): Release {
 
 it.each([
   ['', 'B', 'B'], ['C', 'B', 'C'], ['A', 'B', 'A'], ['CB', 'B', 'B'],
-  ['', 'D', 'D'], ['C', 'D', 'C'], ['A', 'D', 'A'], ['', 'X', 'B'],
+  ['', 'D', 'D'], ['C', 'D', 'C'], ['A', 'D', 'A'], ['', 'X', 'B'], ['A', 'X', 'A'],
 ])('nach B folgt lokal %s und zentral %s', (later, incoming, expected) => {
   const { state, row, receipt, proposal } = submitted()
   for (const prompt of later) edit(row, task(prompt))
