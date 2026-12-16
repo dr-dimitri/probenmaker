@@ -85,8 +85,8 @@ export function layout(probe: Probe, measure: Measure): Sheet[] {
     sections.forEach((section, index) => {
       const available = (bottom - start) / sections.length
       const y = start + available * index
-      label(String(page * 3 + index + 1) + '.', margin, y, 15, true, accent)
-      const lines = wrap(section.title, right - margin - 32, 15, measure)
+      const lines = wrap(section.title ?? '', right - margin - 32, 15, measure)
+      if (lines.length) label(String(page * 3 + index + 1) + '.', margin, y, 15, true, accent)
       lines.forEach((text, i) => label(text, margin + 32, y + 20 * i, 15, true))
       fillSpace(sheet, y + 20 * lines.length, y + available - 28, sectionSpace(section, subject.id).style)
     })

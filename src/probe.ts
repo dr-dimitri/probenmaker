@@ -1,13 +1,26 @@
-import { subjects, type Area, type Subject, type Topic } from './curriculum/grade1'
+import { subjects, type Subject } from './curriculum/grade1'
 import { topicIndex, type Space, type Task } from './tasks/schema'
-import { defaultStyle } from './rulings'
 
-export interface Section {
+// Older writing areas have a topic and a printed title. New ones stand on their own.
+interface TopicSection {
   topicId: string
   title: string
   area: string
   task?: Task
   space?: Space
+  spaceId?: never
+}
+
+interface FreeSpace {
+  spaceId: string
+  space: Space
+  topicId?: never
+  title?: never
+  area?: never
+  task?: never
+}
+
+export type Section = (TopicSection | FreeSpace) & {
   points?: number
   pageBreak?: boolean
 }
@@ -30,7 +43,13 @@ export function examTitle(subject: Subject) {
 }
 
 export function sectionId(section: Section) {
+  if (section.spaceId !== undefined) return 'space:' + section.spaceId
   return section.task?.id ?? section.topicId
+}
+
+export function commonArea(sections: Section[]) {
+  const areas = new Set(sections.map(s => s.area).filter(Boolean))
+  return areas.size === 1 ? [...areas][0] : ''
 }
 
 // Older probes without an explicit style used squares for maths and single lines elsewhere.
@@ -75,16 +94,9 @@ export function withTitle(probe: Probe): Probe {
   return { ...probe, title: probe.title.trim() || fallback(subjectOf(probe)) }
 }
 
-// Keep the chosen text with the probe, even if a future curriculum update renames it.
-export function toggleTopic(probe: Probe, area: Area, topic: Topic, style: Space['style'] = defaultStyle(probe.subjectId)): Probe {
-  const remaining = probe.sections.filter(section => sectionId(section) !== topic.id)
-  if (remaining.length === probe.sections.length) {
-    remaining.push({
-      topicId: topic.id, title: topic.title, area: area.title,
-      space: { type: 'space', style, rows: 4 },
-    })
-  }
-  return { ...probe, sections: remaining }
+export function addSpace(probe: Probe, style: Space['style']): Probe {
+  const space: Space = { type: 'space', style, rows: 4 }
+  return { ...probe, sections: [...probe.sections, { spaceId: crypto.randomUUID(), space }] }
 }
 
 export function moveSection(probe: Probe, index: number, offset: 1 | -1): Probe {

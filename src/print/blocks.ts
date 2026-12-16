@@ -153,7 +153,7 @@ export function drawTask(task: Pick<Task, 'prompt' | 'blocks'>, width: number, m
   prompt.forEach((line, i) => drawing.label(line, 0, 13 + i * 18, 14, true))
   let height = 18 * prompt.length
   for (const block of task.blocks) {
-    height += 9
+    if (height) height += 9
     height += blockContent(drawing, height, width, block)
   }
   return { drawing, height }

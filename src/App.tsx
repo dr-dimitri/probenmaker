@@ -133,7 +133,7 @@ export function App() {
 
   function changeSubject(next: Subject) {
     if (next.id === probe.subjectId) return
-    if (probe.sections.length && !confirm('Fach wechseln und die ausgewählten Aufgaben und Themen entfernen?')) return
+    if (probe.sections.length && !confirm('Fach wechseln und die bisherigen Aufgaben und Schreibflächen entfernen?')) return
     const title = probe.template ? examTitle : defaultTitle
     const autoTitle = probe.title === title(subjectOf(probe))
     edit({ ...probe, subjectId: next.id, title: autoTitle ? title(next) : probe.title, sections: [] })

@@ -1,11 +1,10 @@
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { ChevronDown, X } from 'lucide-react'
-import { subjectOf, toggleTopic, type Probe } from './probe'
 import { Drawing, mm } from './print/drawing'
 import { Marks } from './print/Preview'
 import { drawSpace } from './print/space'
-import { defaultStyle, rulingIds, rulingLabel, rulings, rulingSize } from './rulings'
-import { topicIndex, type Space } from './tasks/schema'
+import { rulingIds, rulingLabel, rulings, rulingSize } from './rulings'
+import type { Space } from './tasks/schema'
 
 type Style = Space['style']
 type Props =
@@ -56,37 +55,24 @@ export function SpaceSelect(props: Props) {
 }
 
 interface DialogProps {
-  probe: Probe
-  onChange: (probe: Probe) => void
+  onSelect: (style: Style) => void
   onClose: () => void
 }
 
-export function SpaceDialog({ probe, onChange, onClose }: DialogProps) {
+export function SpaceDialog({ onSelect, onClose }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const subject = subjectOf(probe)
-  const preset = defaultStyle(subject.id)
   useEffect(() => {
     const element = dialog.current!
     element.showModal()
     return () => element.close()
   }, [])
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const entry = topicIndex.get(String(form.get('topic')))
-    if (!entry) return
-    onChange(toggleTopic(probe, entry.area, entry.topic, form.get('style') as Style))
-    onClose()
-  }
-
   function choice(style: Style) {
-    return <label className="ruling-choice" key={style}>
-      <input type="radio" name="style" value={style} defaultChecked={style === preset} />
+    return <button type="button" className="ruling-choice" key={style} onClick={() => onSelect(style)}>
       <Sample style={style} />
       {style === 'blank' ? <span>Zeichenfläche</span> :
         <span>Lineatur {rulings[style].code} <small>{rulingSize(style)}</small></span>}
-    </label>
+    </button>
   }
 
   return <dialog ref={dialog} className="task-dialog space-dialog panel" aria-labelledby="space-heading" onCancel={onClose}>
@@ -94,27 +80,12 @@ export function SpaceDialog({ probe, onChange, onClose }: DialogProps) {
       <h2 id="space-heading">Schreibfläche hinzufügen</h2>
       <button className="icon-btn" aria-label="Schließen" onClick={onClose}><X /></button>
     </div>
-    <form onSubmit={submit}>
-      <label className="field">{subject.name} · Thema
-        <select name="topic" required defaultValue="">
-          <option value="" disabled>Thema wählen</option>
-          {subject.areas.map(area => <optgroup key={area.number} label={area.title}>
-            {area.topics.map(topic => <option key={topic.id} value={topic.id}
-              disabled={probe.sections.some(s => s.topicId === topic.id && !s.task)}>{topic.title}</option>)}
-          </optgroup>)}
-        </select>
-      </label>
-      <div className="ruling-groups">
-        {groups.map(group => <fieldset key={group.label}>
-          <legend>{group.label}</legend>
-          {group.ids.map(choice)}
-        </fieldset>)}
-        <fieldset><legend>Ohne Lineatur</legend>{choice('blank')}</fieldset>
-      </div>
-      <div className="toolbar justify-end mt-5">
-        <button type="button" className="btn plain" onClick={onClose}>Abbrechen</button>
-        <button type="submit" className="btn primary">Einfügen</button>
-      </div>
-    </form>
+    <div className="ruling-groups">
+      {groups.map(group => <fieldset key={group.label}>
+        <legend>{group.label}</legend>
+        {group.ids.map(choice)}
+      </fieldset>)}
+      <fieldset><legend>Ohne Lineatur</legend>{choice('blank')}</fieldset>
+    </div>
   </dialog>
 }

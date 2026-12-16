@@ -128,6 +128,9 @@ muss in kleinere Aufgaben aufgeteilt werden. Vorschau und PDF nutzen die
 gleichen Positionen, Schriftmaße und Umbrüche.
 
 Die `.probenmaker.json` ist eine separate Sicherung einer konkreten Probe.
-Version 2 bewahrt auch die eingesetzten Aufgaben, Bilddaten, abweichenden
-Punkte und Umbrüche auf. Beim Öffnen entsteht ein unabhängiger Entwurf.
+Die Sicherung bewahrt die eingesetzten Aufgaben, Bilddaten, abweichenden
+Punkte und Umbrüche auf. Proben mit freien Schreibflächen verwenden Version 3.
+Jede dieser Flächen hat eine eigene `spaceId` und einen `space`-Baustein.
+Nur Aufgaben und ältere Themenabschnitte tragen eine `topicId`.
+Version 1 und 2 bleiben lesbar. Beim Öffnen entsteht ein unabhängiger Entwurf.
 Der Aufgabenpool des Geräts bleibt dabei unverändert.

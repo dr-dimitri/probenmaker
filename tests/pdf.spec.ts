@@ -3,20 +3,19 @@ import { insertSpace } from './space'
 import { test, expect } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
 
-test('A4-Vorschau und Download enthalten zwei Seiten mit den gewählten Themen', async ({ page }, info) => {
+test('Schreibblatt zeigt und exportiert vier freie Schreibflächen auf zwei Seiten', async ({ page }, info) => {
   await page.goto('./')
   await page.getByLabel('Vorlage').selectOption('plain')
   const title = 'Größen und Zahlen – Übung für die erste Klasse'
   await page.getByLabel('Titel der Probe').fill(title)
   await page.getByLabel('Datum').fill('2026-12-17')
-  for (const id of ['1.1', '1.2', '1.3', '3.2']) {
-    await insertSpace(page, 'mathematik/' + id)
-  }
+  for (const ruling of ['7', '7', '5', 'R']) await insertSpace(page, ruling)
   await page.getByRole('button', { name: 'Vorschau' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('img')).toHaveCount(2)
-  await expect(dialog.getByRole('img').last()).toContainText('Größen schätzen und einordnen')
+  await expect(dialog.getByRole('img').last()).toContainText('Seite 2 von 2')
+  await expect(dialog.getByRole('img').last()).not.toContainText(/Schreibfläche|Lineatur|Kästchen/)
   const received = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'PDF exportieren' }).click()
   const download = await received

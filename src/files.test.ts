@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { subjects } from './curriculum/grade1'
 import { backup, fitsBackup, readBackup } from './files'
-import { newExam, newProbe, toggleTopic } from './probe'
+import { addSpace, commonArea, moveSection, newExam, newProbe, sectionId } from './probe'
 import { fillExample, updatedCopy } from './tasks/catalog'
 
 it('liest bisherige Sicherungen und sichert auch mehrere Aufgaben desselben Themas', async () => {
@@ -20,13 +20,15 @@ it('liest bisherige Sicherungen und sichert auch mehrere Aufgaben desselben Them
 it('aktualisiert alte Poolaufgaben nur in einer Kopie und übernimmt die Bewertung', async () => {
   const example = fillExample(newExam())
   expect(updatedCopy(example)).toBeUndefined()
-  const old = { ...example.sections[0].task!, card: '4e', prompt: 'Alte Aufgabenfassung' }
-  example.sections[0] = { ...example.sections[0], task: old, points: 0 }
+  const [first, second] = example.sections
+  if (!first.task || !second.task) throw new Error('Fehlende Beispielaufgaben')
+  const old = { ...first.task, card: '4e', prompt: 'Alte Aufgabenfassung' }
+  example.sections[0] = { ...first, task: old, points: 0 }
   const renamed = {
     ...old, id: 'karten-minus', topicId: 'mathematik/1.3', points: 7, card: '3b',
     blocks: [{ type: 'space' as const, style: 'grid' as const, rows: 4 }],
   }
-  example.sections[1] = { ...example.sections[1], task: renamed, topicId: renamed.topicId, pageBreak: true }
+  example.sections[1] = { ...second, task: renamed, topicId: renamed.topicId, pageBreak: true }
   const restored = await readBackup(backup(example).file)
   const updated = updatedCopy(restored)!
   expect(updated.changed).toEqual([1, 2])
@@ -39,12 +41,12 @@ it('aktualisiert alte Poolaufgaben nur in einer Kopie und übernimmt die Bewertu
   await expect(readBackup(backup(updated.probe).file)).resolves.toEqual(updated.probe)
 })
 
-it('überträgt die Abschnitte aller Fächer ohne lokale Speicherkennung', async () => {
+it('liest bisherige Themenabschnitte aller Fächer und erhält ihre Überschriften', async () => {
   for (const subject of subjects) {
-    let probe = newProbe(subject)
-    for (const area of subject.areas) {
-      for (const topic of area.topics) probe = toggleTopic(probe, area, topic)
-    }
+    const probe = newProbe(subject)
+    probe.sections = subject.areas.flatMap(area => area.topics.map(topic => ({
+      topicId: topic.id, title: topic.title, area: area.title,
+    })))
     const restored = await readBackup(backup(probe).file)
     expect(restored).toEqual(probe)
   }
@@ -52,7 +54,8 @@ it('überträgt die Abschnitte aller Fächer ohne lokale Speicherkennung', async
 
 it('lehnt ungültige Daten und doppelte oder fremde Themen ab', async () => {
   const area = subjects[0].areas[0]
-  const probe = toggleTopic(newProbe(), area, area.topics[0])
+  const probe = newProbe()
+  probe.sections.push({ topicId: area.topics[0].id, title: area.topics[0].title, area: area.title })
   for (const invalid of [
     { ...probe, date: '2026-02-31' },
     { ...probe, subjectId: 'hsu' },
@@ -61,4 +64,25 @@ it('lehnt ungültige Daten und doppelte oder fremde Themen ab', async () => {
     await expect(readBackup(backup(invalid).file)).rejects.toThrow()
   }
   await expect(readBackup(new Blob(['{}']))).rejects.toThrow()
+})
+
+it('sichert identische Schreibflächen unabhängig von Themen, Punkten und Reihenfolge', async () => {
+  const probe = addSpace(addSpace(newExam(), 'gridR'), 'gridR')
+  const [first, second] = probe.sections
+  expect(sectionId(first)).not.toBe(sectionId(second))
+  expect(first).not.toHaveProperty('topicId')
+  expect(first).not.toHaveProperty('title')
+  first.points = 3
+  const moved = moveSection(probe, 0, 1)
+  expect(moved.sections).toEqual([second, first])
+  const saved = backup(moved).file
+  expect(JSON.parse(await saved.text()).version).toBe(3)
+  expect(await readBackup(saved)).toEqual(moved)
+  const mixed = addSpace(fillExample(newExam()), 'blank')
+  expect(commonArea(mixed.sections)).toBe('Zahlen und Operationen')
+  expect(await readBackup(backup(mixed).file)).toEqual(mixed)
+  for (const invalid of [[first, first], [{ ...first, topicId: 'mathematik/1.1' }], [{ ...first, space: undefined }]]) {
+    const file = new Blob([JSON.stringify({ format: 'probenmaker', version: 3, grade: 1, probe: { ...probe, sections: invalid } })])
+    await expect(readBackup(file)).rejects.toThrow()
+  }
 })

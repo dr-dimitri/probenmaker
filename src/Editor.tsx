@@ -1,11 +1,12 @@
 import { useState, type DragEvent } from 'react'
 import { ArrowDown, ArrowUp, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
 import {
-  addTask, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
+  addSpace, addTask, commonArea, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
   type Probe, type Section,
 } from './probe'
 import { writingSpace, type Space, type Task } from './tasks/schema'
 import { SpaceDialog, SpacePreview, SpaceSelect } from './SpaceSelect'
+import { rulings } from './rulings'
 import { contentWidth } from './print/duplex'
 import { PointsField } from './PointsField'
 import { fillExample } from './tasks/catalog'
@@ -51,11 +52,11 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
   const [target, setTarget] = useState<number>()
   const [addingSpace, setAddingSpace] = useState(false)
   const fallback = duplex ? examTitle(subject) : defaultTitle(subject)
-  const area = new Set(sections.map(s => s.area)).size === 1 ? sections[0].area : ''
+  const area = commonArea(sections)
   const hasTasks = sections.some(s => s.task)
 
-  function update(i: number, patch: Partial<Section>) {
-    onChange({ ...probe, sections: sections.map((s, j) => i === j ? { ...s, ...patch } : s) })
+  function update(i: number, section: Section) {
+    onChange({ ...probe, sections: sections.map((s, j) => i === j ? section : s) })
   }
 
   function changeTemplate(value: string) {
@@ -105,7 +106,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
         <label className="field">Vorlage
           <select value={probe.template ?? 'plain'} onChange={e => changeTemplate(e.target.value)}>
             <option value="duplex">Leistungsnachweis · A4 beidseitig</option>
-            <option value="plain" disabled={hasTasks}>Schreibblatt · nur Themen</option>
+            <option value="plain" disabled={hasTasks}>Schreibblatt · A4</option>
           </select>
         </label>
         <label className="field">Datum <span className="optional">(optional)</span>
@@ -122,18 +123,21 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
         </label>}
       </div>
       <div className="selected-title">
-        <h3 aria-live="polite">{duplex ? 'Aufgaben' : 'Ausgewählte Themen'} <span>{sections.length}</span></h3>
+        <h3 aria-live="polite">{duplex ? 'Aufgaben' : 'Schreibflächen'} <span>{sections.length}</span></h3>
         <button className="link space-picker" onClick={() => setAddingSpace(true)} aria-haspopup="dialog">
-          <Plus size={15} />{duplex ? 'Schreibfläche' : 'Thema hinzufügen'}
+          <Plus size={15} />Schreibfläche
         </button>
         {duplex && <strong aria-live="polite">{totalPoints(probe)} {totalPoints(probe) === 1 ? 'Punkt' : 'Punkte'}</strong>}
       </div>
-      {addingSpace && <SpaceDialog probe={probe} onChange={onChange} onClose={() => setAddingSpace(false)} />}
+      {addingSpace && <SpaceDialog onSelect={style => {
+        onChange(addSpace(probe, style))
+        setAddingSpace(false)
+      }} onClose={() => setAddingSpace(false)} />}
       {!sections.length ? (
         <div className="empty">
           <img src={notebook} width="186" height="136" alt="" />
-          <h4>{duplex ? 'Deine Vorlage ist noch leer' : 'Noch keine Themen ausgewählt'}</h4>
-          <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle oben „Thema hinzufügen“ für eine Schreibfläche.'}</p>
+          <h4>Deine Vorlage ist noch leer</h4>
+          <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle über „+ Schreibfläche“ ein Muster aus.'}</p>
           {duplex && subject.id === 'mathematik' &&
             <button className="btn" onClick={() => onChange(fillExample(probe))}>
               Beispiel mit 8 Aufgaben laden
@@ -143,6 +147,9 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
         <ol className="grid gap-3">
           {sections.map((s, i) => {
             const space = sectionSpace(s, subject.id)
+            const title = s.title ?? (space.style === 'blank' ? 'Zeichenfläche' :
+              rulings[space.style].guides ? 'Linien' : 'Kästchen')
+            const label = s.title ?? 'Schreibfläche ' + (i + 1)
             return <li className={'draft-card' + (target === i ? ' drag-in' : '')} key={sectionId(s)}
               onDragOver={event => dragOver(event, i)} onDrop={event => drop(event, i)}>
               <div className="section-item">
@@ -152,23 +159,23 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
                 }}><GripVertical size={17} /></span>
                 <span className="number">{i + 1}</span>
                 <div className="grow min-w-0">
-                  {s.title !== s.area && <p className="detail">{s.area}</p>}
-                  <strong>{s.title}</strong>
+                  {s.area && s.title !== s.area && <p className="detail">{s.area}</p>}
+                  <strong>{title}</strong>
                 </div>
                 <div className="flex items-center actions">
-                  {duplex && <PointsField label={'Punkte für ' + s.title} standard={s.task?.points}
-                    points={s.points} onChange={points => update(i, { points })} />}
-                  <button className="icon-btn" aria-label={s.title + ' nach oben'} disabled={!i}
+                  {duplex && <PointsField label={'Punkte für ' + label} standard={s.task?.points}
+                    points={s.points} onChange={points => update(i, { ...s, points })} />}
+                  <button className="icon-btn" aria-label={label + ' nach oben'} disabled={!i}
                     onClick={() => onChange(moveSection(probe, i, -1))}><ArrowUp /></button>
-                  <button className="icon-btn" aria-label={s.title + ' nach unten'} disabled={i === sections.length - 1}
+                  <button className="icon-btn" aria-label={label + ' nach unten'} disabled={i === sections.length - 1}
                     onClick={() => onChange(moveSection(probe, i, 1))}><ArrowDown /></button>
-                  <button className="icon-btn" aria-label={s.title + ' entfernen'}
+                  <button className="icon-btn" aria-label={label + ' entfernen'}
                     onClick={() => onChange({ ...probe, sections: sections.filter(item => item !== s) })}><X /></button>
                 </div>
               </div>
               <div className="draft-body">
                 {!duplex ? <>
-                  <SpaceSelect value={space.style} onChange={style => update(i, { space: { ...space, style } })} />
+                  <SpaceSelect value={space.style} onChange={style => update(i, { ...s, space: { ...space, style } })} />
                   <p className="detail mt-2">Die Zeilenzahl passt sich dem freien Platz auf dem Schreibblatt an.</p>
                 </> : s.task ? <>
                   <TaskArt task={s.task} />
@@ -177,22 +184,23 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
                     {s.task.blocks.map((block, j) => {
                       const current = writingSpace(block)
                       return current && <SpaceTools key={j} space={current} onUpdate={next => {
+                        if (!s.task) return
                         const replacement = block.type === 'pictures' ? { ...block, writing: next } : next
-                        const task = { ...s.task!, blocks: s.task!.blocks.map((b, k) => k === j ? replacement : b) }
+                        const task = { ...s.task, blocks: s.task.blocks.map((b, k) => k === j ? replacement : b) }
                         checkSize(task)
-                        update(i, { task })
+                        update(i, { ...s, task })
                       }} />
                     })}
                   </details>}
                 </> : <>
                   <SpaceTools space={space} onUpdate={next => {
-                    checkSize({ title: s.title, prompt: s.title, blocks: [next] })
-                    update(i, { space: next })
+                    checkSize({ title, prompt: s.title ?? '', blocks: [next] })
+                    update(i, { ...s, space: next })
                   }} />
                   <SpacePreview space={space} width={contentWidth(false)} />
                 </>}
                 {duplex && i > 0 && <label className="break-choice">
-                  <input type="checkbox" checked={!!s.pageBreak} onChange={e => update(i, { pageBreak: e.target.checked })} />
+                  <input type="checkbox" checked={!!s.pageBreak} onChange={e => update(i, { ...s, pageBreak: e.target.checked })} />
                   Auf neuer Seite beginnen
                 </label>}
               </div>

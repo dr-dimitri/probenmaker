@@ -61,7 +61,7 @@ export function Library({ records, loading, onOpen, onDelete, onImport }: Props)
                 <div>
                   <h2>{probe.title}</h2>
                   <p className="detail">{subjectOf(probe).name} · {count} {probe.template
-                    ? (count === 1 ? 'Aufgabe' : 'Aufgaben') : (count === 1 ? 'Thema' : 'Themen')} · Geändert am {modified.format(updatedAt)}</p>
+                    ? (count === 1 ? 'Aufgabe' : 'Aufgaben') : (count === 1 ? 'Schreibfläche' : 'Schreibflächen')} · Geändert am {modified.format(updatedAt)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">

@@ -1,4 +1,4 @@
-import { pointsFor, sectionSpace, totalPoints, type Probe, type Section } from '../probe'
+import { commonArea, pointsFor, sectionSpace, totalPoints, type Probe, type Section } from '../probe'
 import type { Task } from '../tasks/schema'
 import { drawTask } from './blocks'
 import { Drawing, blue, gray, ink, mm } from './drawing'
@@ -32,8 +32,7 @@ function heading(c: Drawing, probe: Probe) {
   const title = wrap(probe.title, table - 28, font, c.measure)
   title.forEach((text, i) => c.center(text, width / 2, top + 63 + i * 18, font, true, blue))
   const y = top + 63 + (title.length - 1) * 18
-  const areas = new Set(probe.sections.map(s => s.area))
-  const subtitle = probe.subtitle?.trim() || (areas.size === 1 ? probe.sections[0].area : '')
+  const subtitle = probe.subtitle?.trim() || commonArea(probe.sections)
   const sub = subtitle ? wrap('(' + subtitle + ')', table - 24, 11, c.measure) : []
   sub.forEach((text, i) => c.center(text, width / 2, y + 17 + 14 * i, 11, true, blue))
   if (!sub.length && !probe.sections.length) c.line(width / 2 - 80, y + 18, width / 2 + 80, y + 18, gray, .55)
@@ -42,7 +41,7 @@ function heading(c: Drawing, probe: Probe) {
 
 function taskFor(section: Section, subjectId: string): Pick<Task, 'prompt' | 'blocks'> {
   return section.task ?? {
-    prompt: section.title,
+    prompt: section.title ?? '',
     blocks: [sectionSpace(section, subjectId)],
   }
 }

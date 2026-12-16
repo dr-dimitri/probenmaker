@@ -12,9 +12,11 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
    mindestens einem der gewählten Themen gehören. Mit dem × entfernst du
    einen Filter. Die Lehrplan-Stichwörter gelten nur für die Themensuche.
 3. Ziehe eine Aufgabe in den Entwurf oder klicke auf das Plus. Über
-   **+ Schreibfläche** wählst du ein Thema und siehst vor dem Einfügen alle
-   Muster. Unter **Linien** stehen die Lineaturen 0 bis 4, unter **Kästchen**
-   R (10 mm), 7 (7 mm) und 5 (5 mm). Die leere Zeichenfläche bleibt verfügbar.
+   **+ Schreibfläche** fügst du mit einem Klick auf ein Muster eine freie Fläche
+   ein. Unter **Linien** stehen die Lineaturen 0 bis 4, unter **Kästchen**
+   R (10 mm), 7 (7 mm) und 5 (5 mm). Auch eine leere Zeichenfläche ist verfügbar.
+   Das gleiche Muster kannst du mehrfach verwenden. Im Ausdruck bleiben die
+   Flächen frei von Überschriften.
 4. Passe Titel, Datum und Punkte an. Im Pool steht der feste Standardwert.
    Im Entwurf kannst du je Aufgabe 0 bis 99 Punkte vergeben. Leere das Feld
    und verlasse es, um wieder den Standardwert zu verwenden.
@@ -50,9 +52,9 @@ Bei längeren Proben kommen weitere Seiten hinzu. Jede Aufgabe bleibt zusammen.
 Die letzte Seite enthält das Feld für die Gesamtpunktzahl und den Abschlussgruß.
 Eine einzelne Aufgabenzeile lässt die Rückseite als zusätzliche Schreibfläche frei.
 
-Das **Schreibblatt** bleibt für ältere Proben und reine Themenlisten verfügbar.
-Über **Thema hinzufügen** wählst du die Lineatur. Die Zeilenzahl richtet
-sich hier automatisch nach dem Platz unter dem jeweiligen Thema.
+Das **Schreibblatt** bietet Platz für bis zu drei Schreibflächen pro Seite.
+Die Zeilenzahl richtet sich hier automatisch nach dem verfügbaren Platz.
+Überschriften aus älteren Proben bleiben erhalten.
 Das Einfügen einer Poolaufgabe wechselt zum Leistungsnachweis.
 
 ## Aufgabenpool erweitern
@@ -85,7 +87,7 @@ Mit **Als Datei sichern** neben dem jeweiligen Eintrag lädst du eine bearbeitba
 oder einem anderen Gerät als neuen Entwurf ein. Bestehende Proben bleiben erhalten.
 
 Die Sicherung enthält alle ausgewählten Aufgaben samt Bildern. Ältere Dateien
-der Version 1 können weiter geöffnet werden. Für Proben mit inzwischen ersetzten
+der Versionen 1 und 2 können weiter geöffnet werden. Für Proben mit inzwischen ersetzten
 Karteikarten schlägt die App eine Kopie mit den aktuellen Aufgaben vor. Sie zeigt
 die betroffenen Nummern vor dem Öffnen an. Das Original bleibt unverändert.
 
