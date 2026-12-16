@@ -4,7 +4,8 @@ import { PDFDocument } from 'pdf-lib'
 
 test('A4-Vorschau und Download enthalten zwei Seiten mit den gewählten Themen', async ({ page }, info) => {
   await page.goto('./')
-  await page.getByRole('combobox').selectOption('mathematik')
+  await page.getByLabel('Vorlage').selectOption('plain')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
   const title = 'Größen und Zahlen – Übung für die erste Klasse'
   await page.getByLabel('Titel der Probe').fill(title)
   await page.getByLabel('Datum').fill('2026-12-17')
@@ -33,6 +34,8 @@ test('A4-Vorschau und Download enthalten zwei Seiten mit den gewählten Themen',
 
 test('auch ein leerer Entwurf lässt sich direkt als PDF exportieren', async ({ page }, info) => {
   await page.goto('./')
+  await page.getByLabel('Fach').selectOption('deutsch')
+  await page.getByLabel('Vorlage').selectOption('plain')
   const received = page.waitForEvent('download')
   await page.getByRole('button', { name: 'PDF exportieren' }).click()
   const download = await received

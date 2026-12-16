@@ -5,6 +5,8 @@ test('Speichern, nach Neuladen öffnen, ändern, kopieren und löschen', async (
   const title = page.getByLabel('Titel der Probe')
   const library = page.getByRole('button', { name: 'Meine Proben' })
   const save = page.getByRole('button', { name: 'Speichern' })
+  await page.getByLabel('Fach').selectOption('deutsch')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
   await title.fill('Meine erste Probe')
   await page.getByLabel('Datum').fill('2026-12-17')
   await page.getByRole('button', { name: 'Gespräche führen' }).click()
@@ -49,6 +51,9 @@ test('ein zweiter Tab kann eine neuere Fassung nicht überschreiben', async ({ p
 
 test('eine Probendatei als unabhängigen Entwurf öffnen', async ({ page }) => {
   await page.goto('./')
+  await page.getByLabel('Fach').selectOption('deutsch')
+  await page.getByLabel('Vorlage').selectOption('plain')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
   await page.getByRole('button', { name: 'Szenen spielen' }).click()
   await page.getByRole('button', { name: 'Speichern' }).click()
   const library = page.getByRole('button', { name: 'Meine Proben' })

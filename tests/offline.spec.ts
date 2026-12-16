@@ -13,7 +13,8 @@ test('Lehrplan, Speicherung und der erste PDF-Download funktionieren offline', a
     await server.close()
   }
   await page.reload()
-  await page.getByRole('combobox').selectOption('hsu')
+  await page.getByLabel('Fach').selectOption('hsu')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
   await page.getByRole('searchbox').fill('Schulweg')
   await page.getByRole('button', { name: 'Sicher unterwegs sein' }).click()
   await page.getByRole('button', { name: 'Speichern' }).click()

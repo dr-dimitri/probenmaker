@@ -6,12 +6,13 @@ import { Library } from './Library'
 import { download } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
-import { defaultTitle, newProbe, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
+import { addTask, defaultTitle, examTitle, newExam, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
+import { pool } from './tasks/catalog'
 import { listProbes, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
 
 export function App() {
-  const [probe, setProbe] = useState(() => newProbe())
+  const [probe, setProbe] = useState(() => newExam())
   const [record, setRecord] = useState<SavedProbe>()
   const [library, setLibrary] = useState(false)
   const [records, setRecords] = useState<SavedProbe[]>([])
@@ -42,7 +43,7 @@ export function App() {
       if (showPreview) setPreview(print)
       else download(print)
     } catch (reason) {
-      const message = reason instanceof Error && reason.message.startsWith('Das Zeichen')
+      const message = reason instanceof RangeError || (reason instanceof Error && reason.message.startsWith('Das Zeichen'))
         ? reason.message : 'PDF konnte nicht erstellt werden. Bitte lade die Seite neu und versuche es erneut.'
       setError(message)
     } finally {
@@ -70,7 +71,7 @@ export function App() {
   }
 
   function open(saved?: SavedProbe, asCopy = false) {
-    const next = saved?.probe ?? newProbe()
+    const next = saved?.probe ?? newExam()
     if (asCopy) startDraft({ ...next, title: ('Kopie von ' + next.title).slice(0, 100) })
     else startDraft(next, saved, false)
   }
@@ -100,15 +101,16 @@ export function App() {
       setRecords(records.filter(s => s.id !== saved.id))
       if (record?.id === saved.id) {
         setRecord(undefined)
-        if (!dirty) setProbe(newProbe())
+        if (!dirty) setProbe(newExam())
       }
     })
   }
 
   function changeSubject(next: Subject) {
-    if (probe.sections.length && !confirm('Fach wechseln und die ausgewählten Themen entfernen?')) return
-    const autoTitle = probe.title === defaultTitle(subjectOf(probe))
-    edit({ ...probe, subjectId: next.id, title: autoTitle ? defaultTitle(next) : probe.title, sections: [] })
+    if (probe.sections.length && !confirm('Fach wechseln und die ausgewählten Aufgaben und Themen entfernen?')) return
+    const title = probe.template ? examTitle : defaultTitle
+    const autoTitle = probe.title === title(subjectOf(probe))
+    edit({ ...probe, subjectId: next.id, title: autoTitle ? title(next) : probe.title, sections: [] })
   }
 
   return (
@@ -154,9 +156,13 @@ export function App() {
               <a href="#start"><ArrowUp size={16} />Zum Anfang</a>
               <a href="#entwurf">Zum Entwurf ({probe.sections.length})<ArrowDown size={16} /></a>
             </div>
-            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject}
+            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} tasks={pool}
+              onPick={task => {
+                const left = probe.sections.filter(s => s.task?.id !== task.id)
+                edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
+              }}
               onTopic={(area, topic) => edit(toggleTopic(probe, area, topic))} />
-            <Editor probe={probe} onChange={edit} onPreview={() => print(true)} />
+            <Editor probe={probe} tasks={pool} onChange={edit} onPreview={() => print(true)} />
           </div>
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}

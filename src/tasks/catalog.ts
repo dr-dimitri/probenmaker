@@ -2,6 +2,9 @@ import raw from './pool.json'
 import { bankSchema, topicIndex, type Task } from './schema'
 
 export const pool = bankSchema.parse(raw).tasks
+export const exampleTasks = [
+  'zehn-fuellen', 'acht-legen', 'haus-sieben', 'nachbarn', 'zahlenreihe', 'punkte-farbe', 'zehn-zerlegen', 'fischteiche',
+].map(id => pool.find(task => task.id === id)!)
 
 function normalize(value: string) {
   return value.toLowerCase().replaceAll('ß', 'ss').replaceAll('ä', 'ae')

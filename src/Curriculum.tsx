@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, BookOpen, Check, ChevronDown, Plus, Search, X } from 'lucide-react'
+import { TaskList } from './tasks/TaskList'
+import type { Task } from './tasks/schema'
 import { searchAreas, subjects, type Area, type Subject, type Topic } from './curriculum/grade1'
 import { subjectOf, type Probe } from './probe'
 
@@ -7,17 +9,20 @@ interface Props {
   probe: Probe
   onSubject: (subject: Subject) => void
   onTopic: (area: Area, topic: Topic) => void
+  tasks: Task[]
+  onPick: (task: Task) => void
 }
 
-export function Curriculum({ probe, onSubject, onTopic }: Props) {
+export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) {
   const subject = subjectOf(probe)
+  const [showPool, setShowPool] = useState(!!probe.template && tasks.some(t => t.topicId.startsWith(subject.id + '/')))
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(['1'])
   const areas = searchAreas(subject, query)
   const filtering = query.trim() !== ''
 
   function topicButton(area: Area, topic: Topic, standalone = false) {
-    const active = probe.sections.some(s => s.topicId === topic.id)
+    const active = probe.sections.some(s => !s.task && s.topicId === topic.id)
     return (
       <button key={topic.id} className={'topic ' + (standalone ? 'standalone' : '')}
         aria-pressed={active} onClick={() => onTopic(area, topic)}>
@@ -31,7 +36,7 @@ export function Curriculum({ probe, onSubject, onTopic }: Props) {
   return (
     <section className="panel syllabus" aria-labelledby="curriculum-title">
       <div className="panel-head">
-        <h2 id="curriculum-title"><BookOpen />Lehrplan</h2>
+        <h2 id="curriculum-title"><BookOpen />Aufgabenpool</h2>
         <a className="link" href={subject.source} target="_blank" rel="noreferrer">
           LehrplanPLUS <ArrowUpRight size={15} />
         </a>
@@ -48,6 +53,11 @@ export function Curriculum({ probe, onSubject, onTopic }: Props) {
           <ChevronDown size={18} />
         </span>
       </label>
+      <div className="bank-switch">
+        <button aria-pressed={showPool} onClick={() => setShowPool(true)}>Aufgaben</button>
+        <button aria-pressed={!showPool} onClick={() => setShowPool(false)}>Lehrplan</button>
+      </div>
+      {showPool ? <TaskList tasks={tasks} probe={probe} onPick={onPick} /> : <>
       <div className="search relative">
         <Search size={18} aria-hidden="true" />
         <input type="search" aria-label="Themen durchsuchen" placeholder="Themen durchsuchen …"
@@ -86,6 +96,7 @@ export function Curriculum({ probe, onSubject, onTopic }: Props) {
           <button className="link" onClick={() => setQuery('')}>Alle Themen anzeigen</button>
         </div>}
       </div>
+      </>}
     </section>
   )
 }

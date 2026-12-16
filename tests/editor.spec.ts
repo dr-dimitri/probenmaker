@@ -5,7 +5,8 @@ test('Lehrplan filtern, Themen übernehmen und sortieren', async ({ page }) => {
   const subject = page.getByRole('combobox', { name: 'Fach' })
   await expect(subject.locator('option')).toHaveCount(13)
   await subject.selectOption('mathematik')
-  await expect(page.getByLabel('Titel der Probe')).toHaveValue('Probe in Mathematik')
+  await expect(page.getByLabel('Titel der Probe')).toHaveValue('Schriftlicher Leistungsnachweis im Fach Mathematik')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
   await page.getByLabel('Themen durchsuchen').fill('geld')
   await page.getByRole('button', { name: 'Mit Größen im Alltag rechnen' }).click()
   await page.getByRole('button', { name: 'Suche löschen' }).click()
@@ -27,6 +28,8 @@ test('Lehrplan filtern, Themen übernehmen und sortieren', async ({ page }) => {
 test('auf schmalen Bildschirmen direkt zum Entwurf und zurück springen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
+  await page.getByLabel('Fach').selectOption('deutsch')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
   await page.getByRole('button', { name: 'Szenen spielen' }).click()
   await page.getByRole('link', { name: 'Zum Entwurf (1)' }).click()
   await expect(page.getByLabel('Titel der Probe')).toBeInViewport()

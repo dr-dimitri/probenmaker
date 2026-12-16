@@ -65,7 +65,8 @@ export function subjectOf(probe: Probe) {
 }
 
 export function withTitle(probe: Probe): Probe {
-  return { ...probe, title: probe.title.trim() || defaultTitle(subjectOf(probe)) }
+  const fallback = probe.template ? examTitle : defaultTitle
+  return { ...probe, title: probe.title.trim() || fallback(subjectOf(probe)) }
 }
 
 // Keep the chosen text with the probe, even if a future curriculum update renames it.

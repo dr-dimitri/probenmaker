@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
 import { addTask, newExam, totalPoints } from '../probe'
-import { pool } from '../tasks/catalog'
+import { exampleTasks, pool } from '../tasks/catalog'
 import { subjects } from '../curriculum/grade1'
 import { renderPdf } from './pdf'
 import { height, width } from './layout'
@@ -15,7 +15,7 @@ const fonts = Promise.all([400, 700].map(weight =>
 it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', async () => {
   const [normal, bold] = await fonts
   const blank = newExam()
-  const filled = pool.slice(0, 8).reduce((p, task) => addTask(p, task), newExam())
+  const filled = exampleTasks.reduce((p, task) => addTask(p, task), newExam())
   filled.title = '2. ' + filled.title
   expect(totalPoints(filled)).toBe(33)
   for (const [name, probe] of [['vorlage', blank], ['mathematik', filled]] as const) {

@@ -1,5 +1,7 @@
 import { subjects } from './curriculum/grade1'
-import type { Probe, Section } from './probe'
+import { sectionId, type Probe } from './probe'
+import { z } from 'zod'
+import { spaceSchema, taskSchema } from './tasks/schema'
 
 export function download({ file, filename }: { file: Blob; filename: string }) {
   const link = document.createElement('a')
@@ -16,7 +18,7 @@ export function filename(title: string, suffix: string) {
 }
 
 export function backup(probe: Probe) {
-  const json = JSON.stringify({ format: 'probenmaker', version: 1, grade: 1, probe }, null, 2)
+  const json = JSON.stringify({ format: 'probenmaker', version: 2, grade: 1, probe }, null, 2)
   return {
     file: new Blob([json], { type: 'application/json' }),
     filename: filename(probe.title, '.probenmaker.json'),
@@ -34,19 +36,40 @@ function isDate(date: unknown): date is string {
   return Number.isFinite(value.getTime()) && value.toISOString().slice(0, 10) === date
 }
 
+const sectionSchema = z.strictObject({
+  topicId: z.string(),
+  title: z.string().refine(isLabel),
+  area: z.string().refine(isLabel),
+  task: taskSchema.optional(),
+  points: z.int().min(0).max(99).optional(),
+  pageBreak: z.boolean().optional(),
+  space: spaceSchema.optional(),
+})
+
+const probeSchema = z.strictObject({
+  subjectId: z.string(),
+  title: z.string().refine(isLabel),
+  date: z.string().refine(isDate),
+  template: z.literal('duplex').optional(),
+  subtitle: z.string().max(80).regex(/^[^\p{Cc}]*$/u).optional(),
+  sections: z.array(sectionSchema).max(250),
+})
+
 // Only accept data fields. Storage keys and revision timestamps never travel with a file.
 export async function readBackup(file: Blob): Promise<Probe> {
   const invalid = new Error('Ungültige Probendatei')
-  if (file.size > 128 * 1024) throw invalid
+  if (file.size > 32 * 1024 * 1024) throw invalid
   const data = JSON.parse(await file.text())
-  if (data?.format !== 'probenmaker' || data.version !== 1 || data.grade !== 1) throw invalid
-  const { subjectId, title, date, sections } = data.probe ?? {}
-  const subject = subjects.find(s => s.id === subjectId)
-  if (!subject || !isLabel(title) || !isDate(date) || !Array.isArray(sections)) throw invalid
+  if (data?.format !== 'probenmaker' || ![1, 2].includes(data.version) || data.grade !== 1) throw invalid
+  const probe = probeSchema.parse(data.probe)
+  const subject = subjects.find(s => s.id === probe.subjectId)
+  if (!subject) throw invalid
   const available = new Set(subject.areas.flatMap(a => a.topics.map(t => t.id)))
-  const checked = sections.map((entry): Section => {
-    if (!available.delete(entry?.topicId) || !isLabel(entry.title) || !isLabel(entry.area)) throw invalid
-    return { topicId: entry.topicId, title: entry.title, area: entry.area }
-  })
-  return { subjectId, title, date, sections: checked }
+  const seen = new Set<string>()
+  for (const section of probe.sections) {
+    if (!available.has(section.topicId) || seen.has(sectionId(section))) throw invalid
+    if (section.task && (section.task.topicId !== section.topicId || section.space || !probe.template)) throw invalid
+    seen.add(sectionId(section))
+  }
+  return probe
 }
