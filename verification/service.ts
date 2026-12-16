@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { testQueue } from './queue'
 import { join } from 'node:path'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { requireIsolation, simulation } from './isolation'
@@ -78,5 +79,6 @@ db.close()
 policy.enabled = () => true
 assert.equal((await send(first)).status, 503)
 for (const worker of workers.slice(1)) worker.close()
+await testQueue(policy, proposal, secret)
 assert.equal(network, 0)
 console.log('Isolation aktiv. 50 parallele Wiederholungen, 20 konkurrierende Anträge, 0 externe Anfragen, 0 echte Branches, 0 echte PRs, 0 ausgelöste Workflows.')

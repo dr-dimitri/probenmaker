@@ -34,6 +34,7 @@ export function database(path: string) {
     CREATE TABLE IF NOT EXISTS tickets (
       id TEXT PRIMARY KEY, job TEXT NOT NULL REFERENCES jobs(id), secret TEXT NOT NULL, digest TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS openings (id TEXT PRIMARY KEY, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS attempts (origin TEXT, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS proofs (proof TEXT PRIMARY KEY, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS uses (origin TEXT, task TEXT, at INTEGER NOT NULL);
