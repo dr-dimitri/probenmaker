@@ -8,7 +8,11 @@ const scratch = mkdtempSync(join(realpathSync(tmpdir()), 'probenmaker-test-'))
 const sentinel = join(scratch, 'blocked')
 writeFileSync(sentinel, 'isolation')
 const env = { PATH: process.env.PATH, HOME: scratch, TMPDIR: scratch, PM_GUARD: sentinel, NODE_ENV: 'test' }
-const args = [process.execPath, '--import', 'tsx', 'verification/service.ts']
+const browser = process.argv[2] === 'browser'
+if (browser) env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH ||
+  join(process.env.HOME, process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright')
+const args = browser ? [process.execPath, 'node_modules/@playwright/test/cli.js', 'test', '-c', 'verification/playwright.config.ts'] :
+  [process.execPath, '--import', 'tsx', 'verification/service.ts']
 let result
 if (process.platform === 'darwin') {
   const profile = `(version 1)(allow default)

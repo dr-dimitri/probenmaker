@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 // Generate the precache list after Vite has copied public files and hashed its chunks.
-const output = new URL('../dist/', import.meta.url)
+const output = process.argv[2] ? pathToFileURL(path.resolve(process.argv[2]) + '/') : new URL('../dist/', import.meta.url)
 const template = await readFile(new URL('./worker.js', import.meta.url), 'utf8')
 const files = await readdir(output, { recursive: true, withFileTypes: true })
 const assets = files.filter(entry => entry.isFile() && entry.name !== 'sw.js')

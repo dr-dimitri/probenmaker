@@ -30,3 +30,7 @@ Den Dienst mit Node 24 oder neuer und `npm run service` hinter einem lokalen HTT
 * Ohne `WRITE_ENABLED=true` oder bei vorhandener Datei `REVIEW_DIR/STOP` werden keine neuen Aufträge oder GitHub-Zugriffe gestartet. Bereits bestätigte Aufträge bleiben gespeichert. Konto- und Kostengrenzen vor dem Einschalten überprüfen.
 
 Bei einem Abbruch findet der nächste Prozess die bekannten Ressourcen über die Vorschlags-ID. Der Dienst erstellt ausschließlich einen Entwurfs-PR mit einer hinzugefügten Datei in `inbox/`. Bereits geschlossene PRs werden nicht neu angelegt. [GitHub-Wartehinweise](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately) sperren die gemeinsame Warteschlange. Die Prüfung nach einem Merge läuft bis zur signierten Veröffentlichung weiter.
+
+## Versand aus der App
+
+Nur der öffentliche Widget-Schlüssel `VITE_TURNSTILE_SITE_KEY` schaltet beim Build den optionalen Versandknopf frei. Ohne Schlüssel bleibt „JSON exportieren“ verfügbar. Erst „Zur Prüfung senden“ speichert die bestätigte Auswahl und startet die Bot-Prüfung. Bei unklarer Antwort fragt die App zuerst nach dem vorhandenen Auftrag. Ein abgelaufener Nachweis erfordert eine neue Prüfung. Die Übersicht unter „Poolstand und Sicherung“ zeigt eingereichte und lokal gespeicherte Vorschläge einschließlich ihrer Kennungen. Das Ergebnis einzelner Felder stammt ausschließlich aus der signierten Veröffentlichung.

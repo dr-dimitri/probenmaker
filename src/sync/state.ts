@@ -20,6 +20,7 @@ export interface Entry {
 }
 
 export interface Proposal {
+  delivery?: import('./delivery').Delivery
   patch: Patch
   edits: Record<string, number>
   hashes: Record<string, string>

@@ -20,7 +20,7 @@ self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
   const url = new URL(request.url)
-  if (url.pathname.endsWith('/manifest.json') || /\/\d+-[a-f0-9]{64}\.json$/.test(url.pathname)) return
+  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('/manifest.json') || /\/\d+-[a-f0-9]{64}\.json$/.test(url.pathname)) return
   url.search = ''
   if (url.href === self.registration.scope) url.pathname += 'index.html'
   event.respondWith((async () => {

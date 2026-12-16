@@ -1,0 +1,11 @@
+import { defineConfig } from '@playwright/test'
+import { requireIsolation } from './isolation'
+
+requireIsolation()
+export default defineConfig({
+  testDir: '.', testMatch: '**/*.spec.ts', workers: 1, use: { locale: 'de-DE', screenshot: 'only-on-failure' },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
+})

@@ -4,6 +4,7 @@ import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
 import { Library } from './Library'
+import { watchDelivery } from './sync/delivery'
 import { watchUpdates } from './sync/update'
 import { ThemeSwitch } from './ThemeSwitch'
 import { download, fitsBackup } from './files'
@@ -29,6 +30,7 @@ export function App() {
   const [poolError, setPoolError] = useState(false)
 
   const ready = !!catalog?.state
+  useEffect(() => { if (ready) return watchDelivery() }, [ready])
   useEffect(() => { if (ready) return watchUpdates() }, [ready])
 
   useEffect(() => watchTasks(current => {

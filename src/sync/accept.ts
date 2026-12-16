@@ -13,7 +13,8 @@ export function confirmations(result: ReturnType<typeof review>, revision: numbe
 
 export function acknowledge(state: PoolState, receipt: Receipt) {
   const { taskId, proposalId, path, submittedHash, resultHash, revision } = receipt
-  const proposal = state.proposals.get(proposalId)
+  const proposal = state.proposals.get(proposalId) ?? [...state.proposals.values()].find(item =>
+    item.delivery?.remote === proposalId && item.hashes[path] === submittedHash)
   const entry = state.entries.get(taskId)
   if (!entry || !proposal || proposal.patch.taskId !== taskId || revision <= proposal.patch.baseRevision ||
     proposal.hashes[path] !== submittedHash || proposal.accepted.some(item => item.path === path)) return

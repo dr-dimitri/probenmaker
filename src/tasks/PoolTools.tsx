@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { Archive, FileDown, FileUp, X } from 'lucide-react'
 import { download } from '../files'
+import { label, siteKey } from '../sync/delivery'
+import { Challenge } from './Challenge'
 import { writePool } from '../storage'
 import { poolFile, readPoolFile, restore } from '../sync/backup'
 import type { PoolState } from '../sync/state'
@@ -9,6 +11,7 @@ export function PoolTools({ state }: { state: PoolState }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [notice, setNotice] = useState('')
+  const [retry, setRetry] = useState<string>()
   const [busy, setBusy] = useState(false)
   const checked = state.meta.checked
   async function importFile(file?: File) {
@@ -24,7 +27,7 @@ export function PoolTools({ state }: { state: PoolState }) {
   return <>
     <button className="icon-btn" aria-label="Poolstand und Sicherung" title="Poolstand und Sicherung"
       onClick={() => { setNotice(''); dialog.current?.showModal() }}><Archive /></button>
-    <dialog ref={dialog} className="task-dialog panel" aria-labelledby="sync-title">
+    <dialog ref={dialog} onClose={() => setRetry(undefined)} className="task-dialog panel" aria-labelledby="sync-title">
       <div className="panel-head"><h2 id="sync-title">Poolstand und Sicherung</h2>
         <button className="icon-btn" aria-label="Schließen" onClick={() => dialog.current?.close()}><X /></button>
       </div>
@@ -42,6 +45,19 @@ export function PoolTools({ state }: { state: PoolState }) {
         }} />
         <button className="btn" disabled={busy} onClick={() => input.current?.click()}><FileUp />Sicherung einlesen</button>
       </div>
+      {state.proposals.size > 0 && <h3 className="mt-4">Vorschläge</h3>}
+      {[...state.proposals.values()].reverse().map(item => {
+        const id = item.patch.proposalId
+        return <div className="proposal-field" key={id}>
+          <strong>{item.patch.taskId} · {label(item)}</strong>
+          <span className="detail">{id}</span>
+          <button className="link" onClick={() => download({ file: new Blob([JSON.stringify(item.patch)],
+            { type: 'application/json' }), filename: item.patch.taskId + '.vorschlag.json' })}>Vorschlag sichern</button>
+          {siteKey && item.delivery?.state === 'challenge' && !item.accepted.length &&
+            (retry === id ? <Challenge id={id} /> :
+              <button className="link" onClick={() => setRetry(id)}>Prüfung wiederholen</button>)}
+        </div>
+      })}
       {notice && <p className="detail mt-3" aria-live="polite">{notice}</p>}
     </dialog>
   </>
