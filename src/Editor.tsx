@@ -1,10 +1,11 @@
 import { useState, type DragEvent } from 'react'
 import { ArrowDown, ArrowUp, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
 import {
-  addTask, defaultTitle, examTitle, moveSection, pointsFor, sectionId, subjectOf, toggleTopic, totalPoints,
+  addTask, defaultTitle, examTitle, moveSection, sectionId, subjectOf, toggleTopic, totalPoints,
   type Probe, type Section,
 } from './probe'
 import { topicIndex, type Space, type Task } from './tasks/schema'
+import { PointsField } from './PointsField'
 import { fillExample } from './tasks/catalog'
 import { checkSize } from './tasks/transfer'
 import { sectionMime, taskMime, TaskArt } from './tasks/TaskList'
@@ -13,6 +14,7 @@ import notebook from './notebook.svg'
 interface Props {
   probe: Probe
   tasks: Task[]
+  overrides: ReadonlyMap<string, number>
   onChange: (probe: Probe) => void
   onPreview: () => void
 }
@@ -48,7 +50,7 @@ function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space
   </>
 }
 
-export function Editor({ probe, tasks, onChange, onPreview }: Props) {
+export function Editor({ probe, tasks, overrides, onChange, onPreview }: Props) {
   const subject = subjectOf(probe)
   const { sections } = probe
   const duplex = !!probe.template
@@ -82,7 +84,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
     setTarget(undefined)
     const task = tasks.find(t => t.id === event.dataTransfer.getData(taskMime))
     if (task) {
-      onChange(addTask(probe, task, index))
+      onChange(addTask(probe, task, index, overrides.get(task.id)))
       return
     }
     const from = sections.findIndex(s => sectionId(s) === event.dataTransfer.getData(sectionMime))
@@ -147,7 +149,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
           <h4>{duplex ? 'Deine Vorlage ist noch leer' : 'Noch keine Themen ausgewählt'}</h4>
           <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle oben „Thema hinzufügen“ für eine Schreibfläche.'}</p>
           {duplex && subject.id === 'mathematik' &&
-            <button className="btn" onClick={() => onChange(fillExample(probe))}>
+            <button className="btn" onClick={() => onChange(fillExample(probe, overrides))}>
               Beispiel mit 8 Aufgaben laden
             </button>}
         </div>
@@ -168,13 +170,8 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
                   <strong>{s.title}</strong>
                 </div>
                 <div className="flex items-center actions">
-                  {duplex && <label className="small-number">
-                    <input type="number" aria-label={'Punkte für ' + s.title} min={0} max={99}
-                      onFocus={e => e.target.select()}
-                      value={s.points ?? (s.task ? pointsFor(s) : '')} placeholder="–"
-                      onChange={e => update(i, { points: e.target.value === '' ? undefined :
-                        Math.max(0, Math.min(99, Math.trunc(e.target.valueAsNumber))) })} /> P.
-                  </label>}
+                  {duplex && <PointsField label={'Punkte für ' + s.title} standard={s.task?.points}
+                    points={s.points} onChange={points => update(i, { points })} />}
                   <button className="icon-btn" aria-label={s.title + ' nach oben'} disabled={!i}
                     onClick={() => onChange(moveSection(probe, i, -1))}><ArrowUp /></button>
                   <button className="icon-btn" aria-label={s.title + ' nach unten'} disabled={i === sections.length - 1}

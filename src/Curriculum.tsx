@@ -11,10 +11,12 @@ interface Props {
   probe: Probe
   onSubject: (subject: Subject) => void
   tasks: Task[]
+  overrides: ReadonlyMap<string, number>
+  onPoints: (task: Task, points?: number) => void
   onPick: (task: Task) => void
 }
 
-export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
+export function Curriculum({ probe, onSubject, tasks, onPick, overrides, onPoints }: Props) {
   const subject = subjectOf(probe)
   const [showPool, setShowPool] = useState(tasks.some(t => t.topicId.startsWith(subject.id + '/')))
   const [selected, setSelected] = useState<string[]>([])
@@ -105,6 +107,7 @@ export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
         {selected.length > 1 && <button className="link" onClick={() => setSelected([])}>Alle entfernen</button>}
       </div>}
       {showPool ? <TaskList key={revision} tasks={tasks} probe={probe} onPick={onPick} onDelete={remove}
+        overrides={overrides} onPoints={onPoints}
         selected={selected} onFilter={id => id ? toggleFilter(id) : setSelected([])} /> : <>
       <p className="detail mt-3">Wähle ein Thema, um die Aufgaben zu filtern. Die Zahl zeigt, wie viele Aufgaben es dazu gibt.</p>
       <div className="search relative">
