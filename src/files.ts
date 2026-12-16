@@ -4,6 +4,9 @@ import { z } from 'zod'
 import { spaceSchema, taskSchema } from './tasks/schema'
 import { checkTask } from './tasks/transfer'
 
+const maxSections = 250
+const maxBytes = 32 * 1024 * 1024
+
 export function download({ file, filename }: { file: Blob; filename: string }) {
   const link = document.createElement('a')
   link.download = filename
@@ -24,6 +27,18 @@ export function backup(probe: Probe) {
     file: new Blob([json], { type: 'application/json' }),
     filename: filename(probe.title, '.probenmaker.json'),
   }
+}
+
+// Keep even a media-heavy draft portable. Leave room for later changes to the title and points.
+export function fitsBackup(probe: Probe) {
+  if (probe.sections.length > maxSections) return false
+  let encodedSize = 0
+  for (const section of probe.sections) {
+    for (const block of section.task?.blocks ?? []) {
+      if (block.type === 'image') encodedSize += block.data.length
+    }
+  }
+  return encodedSize < maxBytes / 2 || backup(probe).file.size <= maxBytes - 65536
 }
 
 function isLabel(text: unknown): text is string {
@@ -53,13 +68,13 @@ const probeSchema = z.strictObject({
   date: z.string().refine(isDate),
   template: z.literal('duplex').optional(),
   subtitle: z.string().max(80).regex(/^[^\p{Cc}]*$/u).optional(),
-  sections: z.array(sectionSchema).max(250),
+  sections: z.array(sectionSchema).max(maxSections),
 })
 
 // Only accept data fields. Storage keys and revision timestamps never travel with a file.
 export async function readBackup(file: Blob): Promise<Probe> {
   const invalid = new Error('Ungültige Probendatei')
-  if (file.size > 32 * 1024 * 1024) throw invalid
+  if (file.size > maxBytes) throw invalid
   const data = JSON.parse(await file.text())
   if (data?.format !== 'probenmaker' || ![1, 2].includes(data.version) || data.grade !== 1) throw invalid
   const probe = probeSchema.parse(data.probe)

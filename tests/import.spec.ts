@@ -2,6 +2,26 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
 
+test('Beispieldateien öffnen und die Bildaufgaben beim passenden Fach finden', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Eigene Aufgaben' }).click()
+  await page.getByText('Datei importieren').click()
+  await page.locator('input[name=pack]').setInputFiles('output/bildaufgaben.aufgaben.json')
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click()
+  await expect(page.getByText('Sterne vergleichen')).toBeVisible()
+  const subject = page.getByRole('combobox', { name: 'Fach' })
+  await subject.selectOption('deutsch')
+  await expect(page.getByText('Sterne vergleichen')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Am Himmel' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  await page.locator('input[type=file]').setInputFiles('output/beispiel-mathematik-klasse-1.probenmaker.json')
+  await expect(page.getByText('33 Punkte')).toBeVisible()
+  await expect(page.getByRole('listitem')).toHaveCount(8)
+  await page.getByRole('button', { name: 'Vorschau' }).click()
+  await expect(page.getByRole('dialog').getByRole('img')).toHaveCount(2)
+})
+
 test('Bildaufgabe anlegen, aus dem Pool sichern und als Kopie in der Probe behalten', async ({ page }, info) => {
   await page.goto('./')
   const own = page.getByRole('button', { name: 'Eigene Aufgaben' })

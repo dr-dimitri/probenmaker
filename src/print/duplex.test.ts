@@ -3,7 +3,8 @@ import { createRequire } from 'node:module'
 import { expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
 import { addTask, newExam, totalPoints } from '../probe'
-import { exampleTasks, pool } from '../tasks/catalog'
+import { fillExample, pool } from '../tasks/catalog'
+import { backup, readBackup } from '../files'
 import { subjects } from '../curriculum/grade1'
 import { renderPdf } from './pdf'
 import { height, width } from './layout'
@@ -15,8 +16,9 @@ const fonts = Promise.all([400, 700].map(weight =>
 it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', async () => {
   const [normal, bold] = await fonts
   const blank = newExam()
-  const filled = exampleTasks.reduce((p, task) => addTask(p, task), newExam())
-  filled.title = '2. ' + filled.title
+  const filled = fillExample(newExam())
+  const saved = backup(filled)
+  expect(await readBackup(saved.file)).toEqual(filled)
   expect(totalPoints(filled)).toBe(33)
   for (const [name, probe] of [['vorlage', blank], ['mathematik', filled]] as const) {
     const { pages, file } = await renderPdf(probe, normal, bold)
@@ -34,16 +36,19 @@ it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', asyn
       expect(text[1]).toContain('6.')
       expect(text[1]).toContain('/33')
     }
-    await mkdir('tmp/pdfs', { recursive: true })
-    await writeFile('tmp/pdfs/' + name + '.pdf', bytes)
+    if (process.env.WRITE_EXAMPLES) {
+      await mkdir('tmp/pdfs', { recursive: true })
+      await writeFile('tmp/pdfs/' + name + '.pdf', bytes)
+    }
   }
+  if (process.env.WRITE_EXAMPLES) await writeFile('tmp/pdfs/mathematik.probenmaker.json', await saved.file.text())
 })
 
 it('platziert alle Aufgaben auch bei mehreren Blättern innerhalb des Satzspiegels', async () => {
   const [normal, bold] = await fonts
   for (const subject of subjects.filter(s => ['mathematik', 'deutsch', 'hsu'].includes(s.id))) {
     const probe = pool.reduce((p, task) => addTask(p, task), newExam(subject))
-    const { pages, file } = await renderPdf(probe, normal, bold)
+    const { pages } = await renderPdf(probe, normal, bold)
     expect(pages.every(sheet => sheet.labels.some(label => /^\d+\.$/.test(label.text)))).toBe(true)
     const numbers = pages.flatMap(sheet => sheet.labels.map(l => l.text).filter(s => /^\d+\.$/.test(s)))
     expect(numbers).toEqual(probe.sections.map((_, i) => (i + 1) + '.'))
@@ -53,7 +58,5 @@ it('platziert alle Aufgaben auch bei mehreren Blättern innerhalb des Satzspiege
         expect(Math.max(line.x1, line.x2)).toBeLessThan(width - 40)
       }
     }
-    await mkdir('tmp/pdfs', { recursive: true })
-    await writeFile('tmp/pdfs/pool-' + subject.id + '.pdf', new Uint8Array(await file.arrayBuffer()))
   }
 })

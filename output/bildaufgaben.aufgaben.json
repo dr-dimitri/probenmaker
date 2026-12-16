@@ -1,0 +1,42 @@
+{
+  "format": "probenmaker-aufgaben",
+  "version": 1,
+  "grade": 1,
+  "tasks": [
+    {
+      "id": "beispiel-sterne-vergleichen",
+      "topicId": "mathematik/1.1",
+      "title": "Sterne vergleichen",
+      "prompt": "Zähle die Sterne. Schreibe die Zahlen auf und kreise die größte Zahl ein.",
+      "points": 4,
+      "blocks": [
+        {
+          "type": "pictures",
+          "items": [
+            { "symbol": "star", "count": 7 },
+            { "symbol": "star", "count": 9 },
+            { "symbol": "star", "count": 4 }
+          ],
+          "answer": "count"
+        }
+      ]
+    },
+    {
+      "id": "beispiel-himmel-woerter",
+      "topicId": "deutsch/3.1",
+      "title": "Am Himmel",
+      "prompt": "Was siehst du am Himmel? Schreibe die Wörter unter die Bilder.",
+      "points": 2,
+      "blocks": [
+        {
+          "type": "pictures",
+          "items": [
+            { "symbol": "sun", "count": 1 },
+            { "symbol": "star", "count": 1 }
+          ],
+          "answer": "word"
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import {
   type Probe, type Section,
 } from './probe'
 import type { Space, Task } from './tasks/schema'
-import { exampleTasks } from './tasks/catalog'
+import { fillExample } from './tasks/catalog'
 import { checkSize } from './tasks/transfer'
 import { sectionMime, taskMime, TaskArt } from './tasks/TaskList'
 import notebook from './notebook.svg'
@@ -134,7 +134,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
           <h4>{duplex ? 'Deine Vorlage ist noch leer' : 'Noch keine Themen ausgewählt'}</h4>
           <p>Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.</p>
           {duplex && subject.id === 'mathematik' &&
-            <button className="btn" onClick={() => onChange(exampleTasks.reduce((p, task) => addTask(p, task), probe))}>
+            <button className="btn" onClick={() => onChange(fillExample(probe))}>
               Beispiel mit 8 Aufgaben laden
             </button>}
         </div>

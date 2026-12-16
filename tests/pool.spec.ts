@@ -11,6 +11,7 @@ test('Leere Vorlage, Beispiel, Punkte und beidseitige Vorschau', async ({ page }
   await expect(sheets.last()).toContainText('Viel Erfolg!')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Beispiel mit 8/ }).click()
+  await expect(page.getByLabel('Titel der Probe')).toHaveValue('2. Schriftlicher Leistungsnachweis im Fach Mathematik')
   await expect(page.getByRole('listitem')).toHaveCount(8)
   await expect(page.getByText('33 Punkte')).toBeVisible()
   await page.getByLabel('Punkte für Zehnerstreifen').fill('5')

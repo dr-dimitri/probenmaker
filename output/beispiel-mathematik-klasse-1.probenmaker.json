@@ -1,0 +1,330 @@
+{
+  "format": "probenmaker",
+  "version": 2,
+  "grade": 1,
+  "probe": {
+    "subjectId": "mathematik",
+    "title": "2. Schriftlicher Leistungsnachweis im Fach Mathematik",
+    "date": "",
+    "sections": [
+      {
+        "topicId": "mathematik/1.2",
+        "area": "Zahlen und Operationen",
+        "title": "Zehnerstreifen",
+        "task": {
+          "id": "zehn-fuellen",
+          "topicId": "mathematik/1.2",
+          "title": "Zehnerstreifen",
+          "prompt": "Wie viel fehlt bis 10? Schreibe die Plusaufgaben.",
+          "points": 3,
+          "card": "4e",
+          "blocks": [
+            {
+              "type": "tens",
+              "filled": [
+                5,
+                9,
+                7
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.2",
+        "area": "Zahlen und Operationen",
+        "title": "Plättchen bis acht",
+        "task": {
+          "id": "acht-legen",
+          "topicId": "mathematik/1.2",
+          "title": "Plättchen bis acht",
+          "prompt": "Ergänze auf 8. Zeichne und rechne.",
+          "points": 3,
+          "card": "4f",
+          "blocks": [
+            {
+              "type": "pictures",
+              "items": [
+                {
+                  "symbol": "circle",
+                  "count": 3
+                },
+                {
+                  "symbol": "circle",
+                  "count": 7
+                },
+                {
+                  "symbol": "circle",
+                  "count": 4
+                }
+              ],
+              "answer": "none"
+            },
+            {
+              "type": "cells",
+              "style": "equations",
+              "rows": [
+                [
+                  3,
+                  "+",
+                  null,
+                  "=",
+                  8
+                ],
+                [
+                  7,
+                  "+",
+                  null,
+                  "=",
+                  8
+                ],
+                [
+                  4,
+                  "+",
+                  null,
+                  "=",
+                  8
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.1",
+        "area": "Zahlen und Operationen",
+        "title": "Zahlenhaus 7",
+        "task": {
+          "id": "haus-sieben",
+          "topicId": "mathematik/1.1",
+          "title": "Zahlenhaus 7",
+          "prompt": "Zerlege die 7.",
+          "points": 5,
+          "half": true,
+          "blocks": [
+            {
+              "type": "house",
+              "roof": 7,
+              "left": [
+                2,
+                6,
+                0,
+                4,
+                3
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.1",
+        "area": "Zahlen und Operationen",
+        "title": "Nachbarzahlen bis 10",
+        "task": {
+          "id": "nachbarn",
+          "topicId": "mathematik/1.1",
+          "title": "Nachbarzahlen bis 10",
+          "prompt": "Welche Zahl kommt davor und danach?",
+          "points": 4,
+          "half": true,
+          "card": "1c/d",
+          "blocks": [
+            {
+              "type": "cells",
+              "style": "boxes",
+              "rows": [
+                [
+                  null,
+                  4,
+                  null
+                ],
+                [
+                  null,
+                  6,
+                  null
+                ],
+                [
+                  null,
+                  3,
+                  null
+                ],
+                [
+                  null,
+                  9,
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.1",
+        "area": "Zahlen und Operationen",
+        "title": "Vorwärts zählen",
+        "task": {
+          "id": "zahlenreihe",
+          "topicId": "mathematik/1.1",
+          "title": "Vorwärts zählen",
+          "prompt": "Zähle von 5 an weiter. Fülle die Lücken.",
+          "points": 5,
+          "card": "1a",
+          "blocks": [
+            {
+              "type": "cells",
+              "style": "boxes",
+              "rows": [
+                [
+                  5,
+                  null,
+                  7,
+                  null,
+                  null,
+                  10,
+                  null,
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.2",
+        "area": "Zahlen und Operationen",
+        "title": "Rechenfelder zum Anmalen",
+        "task": {
+          "id": "punkte-farbe",
+          "topicId": "mathematik/1.2",
+          "title": "Rechenfelder zum Anmalen",
+          "prompt": "Male für die erste Zahl blaue Punkte, für die zweite rote. Rechne.",
+          "points": 4,
+          "card": "3e",
+          "blocks": [
+            {
+              "type": "counters",
+              "pairs": [
+                [
+                  5,
+                  3
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  1,
+                  9
+                ]
+              ],
+              "mode": "color"
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.2",
+        "area": "Zahlen und Operationen",
+        "title": "Die Zehn zerlegen",
+        "task": {
+          "id": "zehn-zerlegen",
+          "topicId": "mathematik/1.2",
+          "title": "Die Zehn zerlegen",
+          "prompt": "Ergänze jede Rechnung zur 10.",
+          "points": 6,
+          "card": "4e",
+          "blocks": [
+            {
+              "type": "cells",
+              "style": "equations",
+              "rows": [
+                [
+                  4,
+                  "+",
+                  null,
+                  "=",
+                  10
+                ],
+                [
+                  2,
+                  "+",
+                  null,
+                  "=",
+                  10
+                ],
+                [
+                  3,
+                  "+",
+                  null,
+                  "=",
+                  10
+                ],
+                [
+                  8,
+                  "+",
+                  null,
+                  "=",
+                  10
+                ],
+                [
+                  6,
+                  "+",
+                  null,
+                  "=",
+                  10
+                ],
+                [
+                  1,
+                  "+",
+                  null,
+                  "=",
+                  10
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.3",
+        "area": "Zahlen und Operationen",
+        "title": "Fische im Teich",
+        "task": {
+          "id": "fischteiche",
+          "topicId": "mathematik/1.3",
+          "title": "Fische im Teich",
+          "prompt": "Schreibe zu jedem Bild eine Plusaufgabe mit Ergebnis.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "pictures",
+              "items": [
+                {
+                  "symbol": "fish",
+                  "count": 2,
+                  "second": 4
+                },
+                {
+                  "symbol": "fish",
+                  "count": 5,
+                  "second": 2
+                },
+                {
+                  "symbol": "fish",
+                  "count": 3,
+                  "second": 6
+                }
+              ],
+              "answer": "sum"
+            }
+          ]
+        }
+      }
+    ],
+    "template": "duplex"
+  }
+}

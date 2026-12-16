@@ -1,10 +1,16 @@
 import raw from './pool.json'
+import { addTask, examTitle, subjectOf, type Probe } from '../probe'
 import { bankSchema, topicIndex, type Task } from './schema'
 
 export const pool = bankSchema.parse(raw).tasks
-export const exampleTasks = [
+const exampleTasks = [
   'zehn-fuellen', 'acht-legen', 'haus-sieben', 'nachbarn', 'zahlenreihe', 'punkte-farbe', 'zehn-zerlegen', 'fischteiche',
 ].map(id => pool.find(task => task.id === id)!)
+
+export function fillExample(probe: Probe) {
+  const title = probe.title === examTitle(subjectOf(probe)) ? '2. ' + probe.title : probe.title
+  return exampleTasks.reduce((p, task) => addTask(p, task), { ...probe, title })
+}
 
 function normalize(value: string) {
   return value.toLowerCase().replaceAll('ß', 'ss').replaceAll('ä', 'ae')

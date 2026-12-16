@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Check, Download, FolderOpen, PencilLine, Plus, Save
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Library } from './Library'
-import { download } from './files'
+import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
 import { addTask, defaultTitle, examTitle, newExam, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
@@ -41,6 +41,11 @@ export function App() {
   }, [dirty])
 
   function edit(next: Probe) {
+    if (next.sections.length > probe.sections.length && !fitsBackup(next)) {
+      setError('Die Probe ist zu groß für eine Sicherung. Verteile die Aufgaben auf mehrere Proben.')
+      return
+    }
+    setError('')
     setDirty(true)
     setProbe(next)
   }

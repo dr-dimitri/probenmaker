@@ -1,15 +1,17 @@
 import { expect, it } from 'vitest'
 import { subjects } from './curriculum/grade1'
-import { backup, readBackup } from './files'
-import { addTask, newExam, newProbe, toggleTopic } from './probe'
-import { pool } from './tasks/catalog'
+import { backup, fitsBackup, readBackup } from './files'
+import { newExam, newProbe, toggleTopic } from './probe'
+import { fillExample } from './tasks/catalog'
 
 it('liest bisherige Sicherungen und sichert auch mehrere Aufgaben desselben Themas', async () => {
   const old = newProbe()
   await expect(readBackup(new Blob([JSON.stringify({
     format: 'probenmaker', version: 1, grade: 1, probe: old,
   })]))).resolves.toEqual(old)
-  const probe = pool.slice(0, 8).reduce((p, task) => addTask(p, task), newExam())
+  const probe = fillExample(newExam())
+  expect(fitsBackup(probe)).toBe(true)
+  expect(fitsBackup({ ...probe, sections: Array(251).fill(probe.sections[0]) })).toBe(false)
   probe.sections[0].points = 10
   probe.sections[4].pageBreak = true
   await expect(readBackup(backup(probe).file)).resolves.toEqual(probe)
