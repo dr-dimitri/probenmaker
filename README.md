@@ -79,12 +79,24 @@ Aufgabe mit deinem neuen Text. Der Auftrag darf bis zu 150 Zeichen lang sein.
   oben **Speichern**. Nur diese Probe erhält den neuen Text. Punkte, Bilder,
   Schreibflächen und der Auftrag im Pool bleiben erhalten.
 
-Bei einer mitgelieferten Aufgabe speichert die App die vollständige angepasste
-Fassung in diesem Browser. Bei einem Update hat diese Kopie Vorrang vor der Vorlage
-mit derselben Kennung. So passen Zahlen und Bilder weiter zu deinem Auftrag.
-Entfällt die Vorlage, bleibt die Kopie als eigene Aufgabe im Pool. Unter
-**Aufgabe ansehen → Original verwenden** kannst du nach Bestätigung die lokale
-Anpassung löschen, solange es eine mitgelieferte Vorlage gibt.
+## Pool aktualisieren und Änderungen vorschlagen
+
+Bei eingerichtetem Datenabruf lädt die App im Hintergrund freigegebene Änderungen.
+Du kannst sofort mit dem letzten geprüften Stand arbeiten. Ändert sich zentral
+ein anderes Feld, etwa der Titel, bleibt dein eigener Auftrag erhalten. Bei zwei
+unterschiedlichen Aufträgen siehst du unter **Aufgabe ansehen** beide Fassungen.
+Mit **Original verwenden** kannst du nach Bestätigung die zentrale Fassung übernehmen.
+Entfällt eine zentral gepflegte Aufgabe, bleibt deine Anpassung im Pool.
+
+Unter **Aufgabe ansehen → Änderung vorschlagen** wählst du die gewünschten
+Felder oder eine ganze neue Aufgabe aus. **JSON exportieren** funktioniert offline.
+Bei aktiviertem Versand geht die Auswahl nach **Zur Prüfung senden** und einer
+Bot-Prüfung an die Redaktion. Bitte verwende nur eigenes, weitergabefähiges
+Material ohne personenbezogene Daten. Spätere Änderungen bleiben lokal erhalten.
+
+Das Archivsymbol **Poolstand und Sicherung** zeigt den letzten Abgleich und den
+Stand deiner Vorschläge. Hier kannst du eigene Aufgaben, Varianten und Vorschläge
+gemeinsam sichern. Das Einlesen einer Sicherung verschickt keine Vorschläge.
 
 Für eine Sicherung außerhalb des Browsers wähle **Aufgabe ansehen → Aufgabe sichern**.
 Die Datei lässt sich über **Eigene Aufgaben → Datei importieren** wieder einlesen.
@@ -177,8 +189,9 @@ die betroffenen Nummern vor dem Öffnen an. Das Original bleibt unverändert.
 ## Ohne Internet arbeiten
 
 Nach dem ersten vollständigen Laden der gebauten App sind auch Suche, Speichern,
-Vorschau und PDF-Export offline verfügbar. Nur die Links zu externen Quellen
-benötigen Internet. Die App hat kein Backend und lädt keine Proben hoch.
+Vorschau und PDF-Export offline verfügbar. Für externe Links, den optionalen
+Poolabgleich und direkte Einreichungen ist eine Verbindung erforderlich.
+Die App lädt keine Proben hoch.
 
 Für den Offlinebetrieb einmal `npm run build` und dann `npm run preview` ausführen.
 Alternativ den Inhalt von `dist/` auf einem statischen HTTPS-Host bereitstellen.
@@ -210,3 +223,9 @@ Ab Node.js 22.18 mit `npm ci` installieren. `npm run check` prüft die Typen und
   Nach dem Build prüft `npm run test:e2e` die PC-Ansicht in Chromium und WebKit.
 - `WRITE_EXAMPLES=1 npm test` erzeugt die PDFs und die zugehörige
   Probendatei für einen Vergleich unter `tmp/pdfs/`.
+
+Die [Synchronisation](docs/synchronisation.md) und der [optionale Einreichungsdienst](docs/einreichungen.md)
+sind getrennt konfigurierbar. Ohne Freischaltung bleiben beide Netzwege aus.
+Die Freigabeprüfung umfasst zusätzlich `npm run test:service` und `npm run test:flow`
+in einer vom Internet getrennten Testumgebung. Die Veröffentlichung verlangt eine
+erfolgreiche Prüfung für den aktuellen Commit auf `main`.

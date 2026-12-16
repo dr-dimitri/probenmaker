@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const root = process.cwd()
@@ -23,6 +23,8 @@ if (process.platform === 'darwin') {
       (subpath ${JSON.stringify(join(process.env.HOME, '.ssh'))})
       (literal ${JSON.stringify(join(process.env.HOME, '.git-credentials'))}))`
   result = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, ...args], { env, stdio: 'inherit' })
+} else if (process.platform === 'linux' && Object.keys(networkInterfaces()).join() === 'lo') {
+  result = spawnSync(args[0], args.slice(1), { env, stdio: 'inherit' })
 } else if (process.platform === 'linux') {
   // CI creates its network namespace before dropping privileges. Developer
   // machines must support unprivileged user/network namespaces or fail closed.

@@ -5,6 +5,7 @@ on:
     - cron: '17 * * * *'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: pool-publication
   cancel-in-progress: false
@@ -15,6 +16,13 @@ jobs:
     environment: pool
     timeout-minutes: 15
     steps:
+      - name: Erfolgreiche Freigabeprüfung für diesen Hauptbranch-Stand verlangen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow checks.yml --branch main \
+            --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
+          test "$result" = success
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
