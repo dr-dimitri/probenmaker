@@ -1,0 +1,173 @@
+{
+  "format": "probenmaker-aufgaben",
+  "version": 1,
+  "grade": 1,
+  "tasks": [
+    {
+      "id": "zehn-fuellen", "topicId": "mathematik/1.2", "title": "Zehnerstreifen", "points": 3, "card": "4e",
+      "prompt": "Wie viel fehlt bis 10? Schreibe die Plusaufgaben.",
+      "blocks": [{"type":"tens","filled":[5,9,7]}]
+    },
+    {
+      "id": "acht-legen", "topicId": "mathematik/1.2", "title": "Plättchen bis acht", "points": 3, "card": "4f",
+      "prompt": "Zeichne Plättchen dazu, bis es jeweils 8 sind. Ergänze die Rechnung.",
+      "blocks": [{"type":"pictures","items":[{"symbol":"circle","count":3},{"symbol":"circle","count":7},{"symbol":"circle","count":4}],"answer":"none"},
+                 {"type":"cells","style":"equations","rows":[[3,"+",null,"=",8],[7,"+",null,"=",8],[4,"+",null,"=",8]]}]
+    },
+    {
+      "id": "haus-sieben", "topicId": "mathematik/1.1", "title": "Zahlenhaus 7", "points": 5, "half": true,
+      "prompt": "Zerlege die 7.",
+      "blocks": [{"type":"house","roof":7,"left":[2,6,0,4,3]}]
+    },
+    {
+      "id": "nachbarn", "topicId": "mathematik/1.1", "title": "Nachbarzahlen bis 10", "points": 4, "card": "1c/d", "half": true,
+      "prompt": "Welche Zahl kommt davor und danach?",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[null,4,null],[null,6,null],[null,3,null],[null,9,null]]}]
+    },
+    {
+      "id": "zahlenreihe", "topicId": "mathematik/1.1", "title": "Vorwärts zählen", "points": 5, "card": "1a",
+      "prompt": "Zähle von 5 an weiter. Fülle die Lücken.",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[5,null,7,null,null,10,null,null]]}]
+    },
+    {
+      "id": "punkte-farbe", "topicId": "mathematik/1.2", "title": "Rechenfelder zum Anmalen", "points": 4, "card": "3e",
+      "prompt": "Male die erste Zahl blau, die zweite rot. Rechne dann.",
+      "blocks": [{"type":"counters","mode":"color","pairs":[[5,3],[2,6],[4,3],[1,9]]}]
+    },
+    {
+      "id": "zehn-zerlegen", "topicId": "mathematik/1.2", "title": "Die Zehn zerlegen", "points": 6, "card": "4e",
+      "prompt": "Ergänze jede Rechnung zur 10.",
+      "blocks": [{"type":"cells","style":"equations","rows":[[4,"+",null,"=",10],[2,"+",null,"=",10],[3,"+",null,"=",10],[8,"+",null,"=",10],[6,"+",null,"=",10],[1,"+",null,"=",10]]}]
+    },
+    {
+      "id": "fischteiche", "topicId": "mathematik/1.3", "title": "Fische im Teich", "points": 3,
+      "prompt": "Zähle die beiden Fischgruppen. Schreibe jeweils eine Plusaufgabe.",
+      "blocks": [{"type":"pictures","items":[{"symbol":"fish","count":2,"second":4},{"symbol":"fish","count":5,"second":2},{"symbol":"fish","count":3,"second":6}],"answer":"sum"}]
+    },
+    {
+      "id": "rueckwaerts", "topicId": "mathematik/1.1", "title": "Rückwärts zählen", "points": 5, "card": "1b",
+      "prompt": "Zähle von 7 zurück bis 0. Ergänze die Reihe.",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[7,null,5,null,null,null,1,null]]}]
+    },
+    {
+      "id": "zweier", "topicId": "mathematik/1.1", "title": "Zweierschritte", "points": 6, "card": "1e",
+      "prompt": "Springe immer um 2 weiter.",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[6,8,null,null,14,null],[7,9,null,13,null,null]]}]
+    },
+    {
+      "id": "groesser", "topicId": "mathematik/1.1", "title": "Zahlen vergleichen", "points": 4, "card": "1h",
+      "prompt": "Kreise in jeder Zeile die größere Zahl ein.",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[7,4],[12,16],[19,9],[3,8]]}], "half": true
+    },
+    {
+      "id": "haus-zehn", "topicId": "mathematik/1.1", "title": "Zahlenhaus 10", "points": 5, "half": true, "card": "4e",
+      "prompt": "Fülle das Haus der 10.",
+      "blocks": [{"type":"house","roof":10,"left":[9,7,5,4,2]}]
+    },
+    {
+      "id": "bilder-zaehlen", "topicId": "mathematik/1.1", "title": "Mengen zählen", "points": 3,
+      "prompt": "Wie viele sind es? Schreibe die Zahl in das Kästchen.",
+      "blocks": [{"type":"pictures","items":[{"symbol":"apple","count":6},{"symbol":"flower","count":4},{"symbol":"star","count":9}],"answer":"count"}]
+    },
+    {
+      "id": "punkte-lesen", "topicId": "mathematik/1.2", "title": "Rechnen mit Plättchen", "points": 2, "card": "3f",
+      "prompt": "Wie viele Punkte sind es zusammen? Schreibe die Rechnung.",
+      "blocks": [{"type":"counters","mode":"read","pairs":[[3,4],[2,5]]}]
+    },
+    {
+      "id": "plus-zehn", "topicId": "mathematik/1.2", "title": "Plus bis 10", "points": 5, "card": "4a",
+      "prompt": "Rechne die Plusaufgaben.",
+      "blocks": [{"type":"cells","style":"equations","rows":[[5,"+",5,"=",null],[1,"+",9,"=",null],[3,"+",7,"=",null],[4,"+",3,"=",null],[2,"+",6,"=",null]]}]
+    },
+    {
+      "id": "minus-zehn", "topicId": "mathematik/1.2", "title": "Minus bis 10", "points": 5, "card": "4b",
+      "prompt": "Ziehe ab und schreibe das Ergebnis auf.",
+      "blocks": [{"type":"cells","style":"equations","rows":[[10,"-",5,"=",null],[10,"-",9,"=",null],[10,"-",7,"=",null],[7,"-",4,"=",null],[8,"-",6,"=",null]]}]
+    },
+    {
+      "id": "doppelte", "topicId": "mathematik/1.2", "title": "Das Doppelte", "points": 5, "card": "4c",
+      "prompt": "Schreibe unter jede Zahl das Doppelte.",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[4,5,7,9,10],[null,null,null,null,null]]}]
+    },
+    {
+      "id": "haelfte", "topicId": "mathematik/1.2", "title": "Die Hälfte", "points": 6, "card": "4d",
+      "prompt": "Schreibe unter jede Zahl ihre Hälfte.",
+      "blocks": [{"type":"cells","style":"boxes","rows":[[6,8,10,14,18,20],[null,null,null,null,null,null]]}]
+    },
+    {
+      "id": "karten-plus", "topicId": "mathematik/1.3", "title": "Sammelkarten sammeln", "points": 2, "card": "3a",
+      "prompt": "Wie viele Karten haben sie zusammen?",
+      "blocks": [{"type":"text","text":"Mia hat 5 Karten. Tim hat 3 Karten."},{"type":"space","style":"grid","rows":2},{"type":"space","style":"lines","rows":1}]
+    },
+    {
+      "id": "karten-minus", "topicId": "mathematik/1.3", "title": "Karten verschenken", "points": 2, "card": "3b",
+      "prompt": "Wie viele Karten bleiben übrig?",
+      "blocks": [{"type":"text","text":"Ole hat 8 Karten. Er verschenkt 3 Karten."},{"type":"space","style":"grid","rows":2},{"type":"space","style":"lines","rows":1}]
+    },
+    {
+      "id": "karten-gleich", "topicId": "mathematik/1.3", "title": "Gleich viele Karten", "points": 2, "card": "3c",
+      "prompt": "Wie viele Karten fehlen noch?",
+      "blocks": [{"type":"text","text":"Lea hat 7 Karten. Ben hat 3 Karten. Ben möchte genauso viele Karten wie Lea."},{"type":"space","style":"grid","rows":3}]
+    },
+    {
+      "id": "geschichte", "topicId": "mathematik/1.3", "title": "Eigene Rechengeschichte", "points": 2, "card": "3d",
+      "prompt": "Male eine Geschichte zur Rechnung 8 - 6.",
+      "blocks": [{"type":"space","style":"blank","rows":5},{"type":"cells","style":"equations","rows":[[8,"-",6,"=",null]]}]
+    },
+    {
+      "id": "plus-zwanzig", "topicId": "mathematik/1.2", "title": "Plus bis 20", "points": 3, "card": "8c",
+      "prompt": "Rechne über die 10. Zeige einen Rechenweg.",
+      "blocks": [{"type":"cells","style":"equations","rows":[[7,"+",8,"=",null],[9,"+",4,"=",null],[5,"+",6,"=",null]]},{"type":"space","style":"grid","rows":3}]
+    },
+    {
+      "id": "minus-zwanzig", "topicId": "mathematik/1.2", "title": "Minus bis 20", "points": 3, "card": "8d",
+      "prompt": "Ziehe ab. Zeige einen Rechenweg.",
+      "blocks": [{"type":"cells","style":"equations","rows":[[15,"-",7,"=",null],[14,"-",9,"=",null],[11,"-",8,"=",null]]},{"type":"space","style":"grid","rows":3}]
+    },
+    {
+      "id": "muster", "topicId": "mathematik/2.4", "title": "Formenmuster", "points": 4,
+      "prompt": "Setze das Muster fort.",
+      "blocks": [{"type":"pattern","items":["square","triangle","circle","square","triangle","circle",null,null,null,null]}]
+    },
+    {
+      "id": "figuren", "topicId": "mathematik/2.2", "title": "Dreiecke finden", "points": 3,
+      "prompt": "Male alle Dreiecke aus.",
+      "blocks": [{"type":"pattern","items":["triangle","circle","triangle","square","square","triangle","circle"]}]
+    },
+    {
+      "id": "anlaute", "topicId": "deutsch/4.4", "title": "Anlaute hören", "points": 4,
+      "prompt": "Mit welchem Buchstaben beginnt das Wort?",
+      "blocks": [{"type":"pictures","items":[{"symbol":"apple","count":1},{"symbol":"flower","count":1},{"symbol":"fish","count":1},{"symbol":"sun","count":1}],"answer":"letter"}]
+    },
+    {
+      "id": "bildwoerter", "topicId": "deutsch/3.1", "title": "Wörter zu Bildern", "points": 3,
+      "prompt": "Schreibe das passende Wort unter jedes Bild.",
+      "blocks": [{"type":"pictures","items":[{"symbol":"fish","count":1},{"symbol":"sun","count":1},{"symbol":"apple","count":1}],"answer":"word"}]
+    },
+    {
+      "id": "satz", "topicId": "deutsch/3.1", "title": "Satz abschreiben", "points": 2,
+      "prompt": "Schreibe den Satz ab.",
+      "blocks": [{"type":"text","text":"Mila malt eine Sonne."},{"type":"space","style":"primary","rows":2}]
+    },
+    {
+      "id": "lesen", "topicId": "deutsch/2.3", "title": "Lesen und malen", "points": 3,
+      "prompt": "Lies und male.",
+      "blocks": [{"type":"text","text":"Male eine rote Blume. Über der Blume ist eine gelbe Sonne."},{"type":"space","style":"blank","rows":6}]
+    },
+    {
+      "id": "silben", "topicId": "deutsch/4.3", "title": "Silben zählen", "points": 3,
+      "prompt": "Wie viele Silben hörst du? Schreibe die Zahl auf.",
+      "blocks": [{"type":"pictures","items":[{"symbol":"star","count":1},{"symbol":"apple","count":1},{"symbol":"flower","count":1}],"answer":"count"}]
+    },
+    {
+      "id": "wetter", "topicId": "hsu/3.3", "title": "Das Wetter heute", "points": 2,
+      "prompt": "Wie ist das Wetter heute? Male es und schreibe ein Wort dazu.",
+      "blocks": [{"type":"space","style":"blank","rows":4},{"type":"space","style":"primary","rows":1}]
+    },
+    {
+      "id": "pflanze", "topicId": "hsu/3.1", "title": "Teile einer Pflanze", "points": 3,
+      "prompt": "Zeichne eine Pflanze mit Wurzel, Stängel und Blüte.",
+      "blocks": [{"type":"space","style":"blank","rows":7}]
+    }
+  ]
+}
