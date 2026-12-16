@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { confirmed, siteKey } from '../sync/delivery'
+import { confirmed, requestProof, siteKey } from '../sync/delivery'
 
 interface Turnstile {
   render: (node: HTMLElement, options: Record<string, unknown>) => string
@@ -17,6 +17,21 @@ export function Challenge({ id }: { id: string }) {
     let closed = false, widget: string | undefined
     const failed = () => {
       if (!closed) setMessage('Prüfung nicht möglich. Du kannst die Datei exportieren oder die Prüfung unter „Poolstand und Sicherung“ wiederholen.')
+    }
+    if (!siteKey) {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 45_000)
+      setMessage('Der Browser prüft den Versand. Bitte kurz warten …')
+      void requestProof(id, controller.signal).then(async token => {
+        if (closed) return
+        const receipt = await confirmed(id, token)
+        if (closed) return
+        if (receipt?.state === 'challenge') return failed()
+        if (receipt?.state === 'rejected') return setMessage('Der Vorschlag wurde abgelehnt.')
+        setMessage((receipt?.remote ? 'Privat eingegangen. ' : 'Eingang noch nicht bestätigt. ') +
+          'Den Versandstatus findest du unter „Poolstand und Sicherung“.')
+      }).catch(failed).finally(() => clearTimeout(timeout))
+      return () => { closed = true; clearTimeout(timeout); controller.abort() }
     }
     const timeout = setTimeout(failed, 15_000)
     const script = document.createElement('script')

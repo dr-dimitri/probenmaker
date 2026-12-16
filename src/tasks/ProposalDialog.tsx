@@ -3,7 +3,7 @@ import { FileDown, X } from 'lucide-react'
 import { download } from '../files'
 import { writePool } from '../storage'
 import { differences, propose, storeProposal } from '../sync/patch'
-import { authorize, siteKey } from '../sync/delivery'
+import { authorize, canSend, siteKey } from '../sync/delivery'
 import { Challenge } from './Challenge'
 import type { Entry, Proposal } from '../sync/state'
 
@@ -71,8 +71,9 @@ export function ProposalDialog({ entry, revision, onClose }: Selection & { onClo
           typeof change.value === 'string' ? change.value : JSON.stringify(change.value)}
       </label>)}
     </fieldset>
-    {siteKey ? <p className="detail mt-3">Beim Senden prüft Cloudflare Turnstile die Anfrage.
-      Die Auswahl geht zunächst privat an die Redaktion.</p> :
+    {canSend ? <p className="detail mt-3">{siteKey ? 'Beim Senden prüft Cloudflare Turnstile die Anfrage.' :
+      'Dein Browser löst beim Senden eine kurze Rechenaufgabe als Spamschutz.'}
+      {' '}Die Auswahl geht privat an die Redaktion. Du brauchst kein GitHub-Konto.</p> :
       <p className="detail mt-3">Direkter Versand ist nicht eingerichtet. Du kannst die Auswahl als Datei weitergeben.</p>}
     {approved && (approved.delivery?.state === 'challenge' ? <Challenge id={approved.patch.proposalId} /> :
       <p className="detail mt-3">Bereits eingereicht. Den Status findest du unter „Poolstand und Sicherung“.</p>)}
@@ -80,7 +81,7 @@ export function ProposalDialog({ entry, revision, onClose }: Selection & { onClo
     <div className="toolbar justify-end mt-4">
       <button className="btn plain" onClick={onClose} disabled={busy}>{approved ? 'Fertig' : 'Abbrechen'}</button>
       <button className="btn primary" disabled={!selected.length || busy} onClick={() => save()}><FileDown />JSON exportieren</button>
-      {siteKey && !approved && <button className="btn primary" disabled={!selected.length || busy}
+      {canSend && !approved && <button className="btn primary" disabled={!selected.length || busy}
         onClick={() => save(true)}>Zur Prüfung senden</button>}
     </div>
   </dialog>

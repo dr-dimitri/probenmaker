@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Archive, FileDown, FileUp, X } from 'lucide-react'
 import { download } from '../files'
-import { label, siteKey } from '../sync/delivery'
+import { canSend, label } from '../sync/delivery'
 import { Challenge } from './Challenge'
 import { writePool } from '../storage'
 import { poolFile, readPoolFile, restore } from '../sync/backup'
@@ -53,7 +53,7 @@ export function PoolTools({ state }: { state: PoolState }) {
           <span className="detail">{id}</span>
           <button className="link" onClick={() => download({ file: new Blob([JSON.stringify(item.patch)],
             { type: 'application/json' }), filename: item.patch.taskId + '.vorschlag.json' })}>Vorschlag sichern</button>
-          {siteKey && item.delivery?.state === 'challenge' && !item.accepted.length &&
+          {canSend && item.delivery?.state === 'challenge' && !item.accepted.length &&
             (retry === id ? <Challenge id={id} /> :
               <button className="link" onClick={() => setRetry(id)}>Prüfung wiederholen</button>)}
         </div>

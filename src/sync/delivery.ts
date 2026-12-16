@@ -5,8 +5,14 @@ import { digest, hash } from './contract'
 import { storeProposal } from './patch'
 import type { PoolState, Proposal } from './state'
 import { retryDelay } from './update'
+import { inbox } from './inbox'
+import { solve } from './proof'
 
 export const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
+const remote = import.meta.env.VITE_INBOX_ORIGIN ?? inbox
+const endpoint = siteKey ? '' : remote
+export const canSend = Boolean(siteKey || remote)
+const options = { cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' } as const
 const response = z.strictObject({ id: z.uuidv4(), state: z.enum(['waiting', 'review', 'merged', 'rejected']) })
 export interface Delivery {
   state: z.infer<typeof response>['state'] | 'challenge'
@@ -23,7 +29,7 @@ export function label(proposal: Proposal) {
   if (proposal.accepted.length) return 'Teilweise übernommen'
   switch (proposal.delivery?.state) {
     case 'challenge': return 'Wartend · Prüfung erforderlich'
-    case 'waiting': return 'Wartend'
+    case 'waiting': return proposal.delivery.remote ? 'Privat eingegangen · Abholung ausstehend' : 'Wartend'
     case 'review': return 'Zur Prüfung eingegangen'
     case 'merged': return 'Geprüft · Veröffentlichung ausstehend'
     case 'rejected': return 'Abgelehnt'
@@ -46,6 +52,17 @@ export function authorize(state: PoolState, proposal: Proposal) {
 // Proofs never enter IndexedDB. A reload can follow receipts but cannot send
 // another POST without a fresh, explicit verification.
 const proofs = new Map<string, { token: string; until: number }>()
+
+export async function requestProof(id: string, signal: AbortSignal) {
+  const proposal = (await readPool()).proposals.get(id)
+  if (!remote || siteKey || proposal?.delivery?.state !== 'challenge') throw new Error('Vorschlag nicht bereit')
+  const payload = new TextEncoder().encode(JSON.stringify(proposal.patch))
+  const result = await fetch(remote + '/api/challenge', { ...options, method: 'POST', signal,
+    headers: { 'X-Status-Secret': proposal.delivery.secret, 'X-Patch-Digest': digest(payload) } })
+  if (!result.ok) throw new Error('Prüfung nicht verfügbar')
+  return solve((await result.json()).challenge, signal)
+}
+
 export async function confirmed(id: string, token: string) {
   proofs.set(id, { token, until: Date.now() + 270_000 })
   await writePool(state => {
@@ -56,6 +73,7 @@ export async function confirmed(id: string, token: string) {
     }
   })
   await follow(id)
+  return (await readPool()).proposals.get(id)?.delivery
 }
 
 async function follow(id: string) {
@@ -68,16 +86,15 @@ async function follow(id: string) {
     const delivery = proposal.delivery
     if (delivery.next > Date.now() || ['challenge', 'merged', 'rejected'].includes(delivery.state)) return
     const headers = { 'X-Status-Secret': delivery.secret }
-    const options = { cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' } as const
     try {
-      let result = await fetch('/api/status/' + id, { ...options, headers, signal: AbortSignal.timeout(10_000) })
+      let result = await fetch(endpoint + '/api/status/' + id, { ...options, headers, signal: AbortSignal.timeout(10_000) })
       if (result.status === 404 && !delivery.remote) {
         const proof = proofs.get(id)
         if (!proof || proof.until <= Date.now()) {
           delivery.state = 'challenge'
         } else {
-          result = await fetch('/api/proposals', { ...options, method: 'POST', signal: AbortSignal.timeout(15_000),
-            headers: { ...headers, 'Content-Type': 'application/json', 'X-Turnstile': proof.token },
+          result = await fetch(endpoint + '/api/proposals', { ...options, method: 'POST', signal: AbortSignal.timeout(15_000),
+            headers: { ...headers, 'Content-Type': 'application/json', [siteKey ? 'X-Turnstile' : 'X-Proof']: proof.token },
             body: JSON.stringify(proposal.patch) })
           if (result.status === 403) delivery.state = 'challenge'
           if ([400, 409, 413].includes(result.status)) delivery.state = 'rejected'
@@ -88,7 +105,7 @@ async function follow(id: string) {
         delivery.remote = row.id
         delivery.state = row.state
         delivery.attempts = 0
-        delivery.next = Date.now() + (row.state === 'waiting' ? 15_000 : 300_000)
+        delivery.next = Date.now() + (siteKey && row.state === 'waiting' ? 15_000 : 300_000)
         proofs.delete(id)
       } else if (['challenge', 'rejected'].includes(delivery.state)) proofs.delete(id)
       else delivery.next = Date.now() + retryDelay(delivery.attempts++, Number(result.headers.get('Retry-After')) * 1000)
@@ -103,7 +120,7 @@ async function follow(id: string) {
 }
 
 export function watchDelivery() {
-  if (!siteKey) return
+  if (!canSend) return
   let busy = false
   async function check() {
     if (busy) return
