@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, ChevronDown, PencilLine, Plus, Search, X } from 'lucide-react'
 import type { Probe } from '../probe'
 import { download } from '../files'
+import { hash } from '../sync/contract'
 import { savePoolTask } from '../storage'
 import { pack } from './transfer'
 import { topicIndex, type Task } from './schema'
@@ -25,6 +26,7 @@ interface Props {
 
 export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete, onSaved }: Props) {
   const { tasks } = catalog
+  const [compareId, setCompareId] = useState<string>()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string[]>([])
   const [selection, setSelection] = useState<Selection>()
@@ -74,6 +76,8 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
               <strong>{task.title}</strong>
               <span className="detail">{topicIndex.get(task.topicId)!.topic.title}
                 {local && <span className="task-origin">{customized ? 'Angepasst' : 'Eigene Aufgabe'}</span>}
+                {entry?.deleted ? ' · Zentral entfernt' : entry?.retry ? ' · Erneute Prüfung' :
+                  entry?.conflicts.length ? ' · Zwei Fassungen' : ''}
               </span>
               {!!evidence?.length && <span className="search-match">{evidence.join(' · ')}</span>}
             </span>
@@ -100,6 +104,27 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
                 {customized ? 'Original verwenden' : 'Aus Pool löschen'}
               </button>
             </div>}
+            {open.includes(task.id) && entry && (entry.local || entry.variants.length > 0) &&
+              <div className="grid gap-3 mt-3">
+                {entry.local && entry.central && !entry.retry && !entry.conflicts.length &&
+                  <button className="link" aria-expanded={compareId === task.id}
+                    onClick={() => setCompareId(compareId === task.id ? undefined : task.id)}>
+                    Zentrale Fassung {compareId === task.id ? 'ausblenden' : 'ansehen'}
+                  </button>}
+                {entry.local && entry.central && (entry.retry || !!entry.conflicts.length || compareId === task.id) && <div>
+                  <h4>Zentrale Fassung · {entry.central.title} · {entry.central.points} P.</h4>
+                  <TaskArt task={entry.central} />
+                  <button className="link" onClick={() => download({ file: pack([entry.central!]),
+                    filename: task.id + '.zentral.aufgaben.json' })}>Zentrale Fassung sichern</button>
+                </div>}
+                {entry.variants.map((variant, index) => variant && hash(variant) !== hash(entry.central) &&
+                  hash(variant) !== hash(task) && <div key={index}>
+                    <h4>Gesicherte Fassung · {variant.title} · {variant.points} P.</h4>
+                    <TaskArt task={variant} />
+                    <button className="link" onClick={() => download({ file: pack([variant], !!entry.central),
+                      filename: task.id + '.variante.aufgaben.json' })}>Variante sichern</button>
+                  </div>)}
+              </div>}
           </details>
         </div>
       })}

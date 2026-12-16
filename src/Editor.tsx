@@ -58,7 +58,7 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
   const [editing, setEditing] = useState<number>()
   const fallback = duplex ? examTitle(subject) : defaultTitle(subject)
   const area = commonArea(sections)
-  const sampleSize = exampleSize(subject.id)
+  const sampleSize = exampleSize(subject.id, tasks)
   const hasTasks = sections.some(s => s.task)
 
   function update(i: number, section: Section) {
@@ -153,6 +153,7 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
           <img src={notebook} width="186" height="136" alt="" />
           <h4>Deine Vorlage ist noch leer</h4>
           <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle über „+ Schreibfläche“ ein Muster aus.'}</p>
+          {duplex && sampleSize < exampleSize(subject.id) && <p>Das Beispiel ist nur noch teilweise oder nicht mehr verfügbar.</p>}
           {duplex && sampleSize > 0 &&
             <button className="btn" onClick={() => onChange(fillExample(probe, tasks))}>
               Beispiel mit {sampleSize} Aufgaben laden

@@ -108,7 +108,7 @@ export function App() {
   }
 
   function startDraft(next: Probe, original?: SavedProbe, modified = true) {
-    const updated = updatedCopy(next)
+    const updated = updatedCopy(next, catalog?.tasks)
     if (updated) {
       const positions = updated.changed.join(', ')
       if (!confirm('Für die Positionen ' + positions + ' gibt es neue Aufgaben. Eine Kopie mit diesen Aufgaben öffnen? Das Original bleibt erhalten.')) return

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ListFilter, Plus, Search, X } from 'lucide-react'
 import { TaskList } from './tasks/TaskList'
+import { PoolTools } from './tasks/PoolTools'
 import { NewTask } from './tasks/NewTask'
 import type { TaskPool } from './tasks/catalog'
 import { topicIndex, type Task } from './tasks/schema'
@@ -44,7 +45,7 @@ export function Curriculum({ probe, onSubject, catalog, onPick }: Props) {
   async function remove(task: Task) {
     const reset = catalog.local.get(task.id) === 'customized'
     const question = reset
-      ? 'Deine Anpassung von „' + task.title + '“ löschen und die aktuelle App-Vorlage verwenden?'
+      ? 'Deine Anpassung von „' + task.title + '“ löschen und die aktuelle zentrale Fassung verwenden?'
       : '„' + task.title + '“ aus dem Pool löschen?'
     if (!confirm(question + ' Deine Proben behalten die Aufgabe.')) return
     try {
@@ -80,7 +81,10 @@ export function Curriculum({ probe, onSubject, catalog, onPick }: Props) {
     <section className="panel syllabus" aria-labelledby="curriculum-title">
       <div className="panel-head">
         <h2 id="curriculum-title"><BookOpen />Aufgabenpool</h2>
-        <button className="link" onClick={() => setDialog(true)}><Plus size={16} />Eigene Aufgaben</button>
+        <div className="flex items-center gap-2">
+          <button className="link" onClick={() => setDialog(true)}><Plus size={16} />Eigene Aufgaben</button>
+          {catalog.state && <PoolTools state={catalog.state} />}
+        </div>
       </div>
       {dialog && <NewTask subject={subject} topicId={selected.at(-1)} catalog={catalog} onClose={() => setDialog(false)} onSaved={added} />}
       {message && <div className="task-notice">

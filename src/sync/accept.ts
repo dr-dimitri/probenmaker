@@ -11,7 +11,7 @@ export function confirmations(result: ReturnType<typeof review>, revision: numbe
   }))
 }
 
-function acknowledge(state: PoolState, receipt: Receipt) {
+export function acknowledge(state: PoolState, receipt: Receipt) {
   const { taskId, proposalId, path, submittedHash, resultHash, revision } = receipt
   const proposal = state.proposals.get(proposalId)
   const entry = state.entries.get(taskId)

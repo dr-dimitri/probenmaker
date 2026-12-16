@@ -37,13 +37,13 @@ const renamed = new Map([
 ])
 
 // Original records stay untouched. Only offer a new version of old bundled tasks.
-export function updatedCopy(probe: Probe) {
+export function updatedCopy(probe: Probe, tasks = pool) {
   const changed: number[] = []
   const sections = probe.sections.map((section, index) => {
     const old = section.task
     if (!old || !('card' in old)) return section
     const id = renamed.get(old.id) ?? old.id
-    const replacement = pool.find(task => task.id === id && task.topicId === old.topicId)
+    const replacement = tasks.find(task => task.id === id && task.topicId === old.topicId)
     if (!replacement) return section
     changed.push(index + 1)
     const task = structuredClone(replacement)
@@ -68,8 +68,9 @@ const examples = new Map<string, { ids: string[]; subtitle?: string }>([
   }],
 ])
 
-export function exampleSize(subjectId: string) {
-  return examples.get(subjectId)?.ids.length ?? 0
+export function exampleSize(subjectId: string, tasks = pool) {
+  const ids = examples.get(subjectId)?.ids ?? []
+  return ids.filter(id => tasks.some(task => task.id === id && topicIndex.get(task.topicId)?.subject.id === subjectId)).length
 }
 
 function exampleTitle(subject: Subject) {
@@ -95,7 +96,11 @@ export function fillExample(probe: Probe, tasks = pool) {
   const subject = subjectOf(probe)
   if (probe.title === examTitle(subject)) draft.title = exampleTitle(subject)
   if (example.subtitle && !probe.subtitle?.trim()) draft.subtitle = example.subtitle
-  return example.ids.reduce((p, id) => addTask(p, tasks.find(task => task.id === id)!), draft)
+  const filled = example.ids.reduce((p, id) => {
+    const task = tasks.find(candidate => candidate.id === id)
+    return task ? addTask(p, task) : p
+  }, draft)
+  return filled.sections.length ? filled : probe
 }
 
 const tileText = (item: Tile | null) => item === null ? '□' : typeof item === 'string' ? item : 'Bild'
