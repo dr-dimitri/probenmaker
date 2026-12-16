@@ -1,0 +1,33 @@
+name: Private Vorschläge abholen
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 */4 * * *'
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: eingang
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: >-
+      github.repository == 'dr-dimitri/probenmaker-eingang' && github.ref == 'refs/heads/main' &&
+      github.event.repository.private && vars.INBOX_ENABLED == 'true' &&
+      (github.event_name == 'schedule' || github.actor_id == '87113560')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Posteingang prüfen und Vorschläge als private Issues ablegen
+        run: node abholen.mjs
+        env:
+          INBOX_SIGNING_KEY: ${{ secrets.INBOX_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}

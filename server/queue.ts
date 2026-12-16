@@ -1,33 +1,9 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { parsePatch } from '../src/sync/patch'
 import { atomic, target, type Policy } from './gate'
-
-export interface Provider {
-  call(path: string, method?: 'GET' | 'POST' | 'PUT', body?: unknown): Promise<Response>
-}
-
-class Retry extends Error {
-  constructor(readonly until: number, readonly global = false) { super('Wiederholung') }
-}
-class Permanent extends Error {}
-
-export async function checked(response: Response, now: number, attempts: number, optional = false) {
-  if (response.status === 404 && optional) return null
-  const headers = response.headers
-  const body = await response.json().catch(() => undefined)
-  const retry = Number(headers.get('retry-after')) * 1000
-  const reset = Number(headers.get('x-ratelimit-reset')) * 1000
-  if (response.status === 429 || (response.status === 403 && (retry || headers.get('x-ratelimit-remaining') === '0' ||
-      /rate limit/i.test(body?.message ?? '')))) {
-    const until = Math.max(now + retry, reset)
-    throw new Retry(until > now ? until : now + 60_000 * 2 ** Math.min(attempts, 6), true)
-  }
-  if (response.status >= 500) throw new Retry(now + Math.min(3600_000, 5000 * 2 ** attempts))
-  if (!response.ok) throw new Permanent()
-  if (!body) throw new Error('Antwort fehlt')
-  return body
-}
+import { checked, draft, Permanent, Retry, type Provider } from './draft'
+export { checked, type Provider } from './draft'
 
 interface Job {
   id: string; patch: string; attempts: number; state: string; step: string; pr: number | null
@@ -71,30 +47,11 @@ export async function processOne(db: DatabaseSync, policy: Policy,
       const response = await api.call('/repos/' + target + path, method, body)
       return checked(response, policy.now(), job.attempts, optional)
     }
-    const branch = 'vorschlag/' + job.id
-    const path = 'inbox/' + job.id + '.json'
     const repo = await request('')
     if (!repo.private || repo.full_name !== target || repo.default_branch !== 'main') throw new Permanent()
     const main = await request('/branches/main')
     if (!main.protected) throw new Permanent()
-    const find = '/pulls?state=all&base=main&head=' + encodeURIComponent('dr-dimitri:' + branch)
-    const existing = job.pr ? [await request('/pulls/' + job.pr)] : await request(find)
-    if (!Array.isArray(existing) || existing.length > 1) throw new Permanent()
-    let pr = existing[0]
-    if (!pr) {
-      const ref = await request('/git/ref/heads/' + branch, 'GET', undefined, true)
-      if (!ref) await request('/git/refs', 'POST', { ref: 'refs/heads/' + branch, sha: main.commit.sha })
-      checkpoint('branch')
-      const file = await request('/contents/' + path + '?ref=' + encodeURIComponent(branch), 'GET', undefined, true)
-      const content = Buffer.from(JSON.stringify(patch, null, 2) + '\n')
-      const sha = createHash('sha1').update('blob ' + content.length + '\0').update(content).digest('hex')
-      if (file && file.sha !== sha) throw new Permanent()
-      if (!file) await request('/contents/' + path, 'PUT', { message: 'Aufgabenvorschlag zur Prüfung',
-        branch, content: content.toString('base64') })
-      checkpoint('file')
-      const diff = await request('/compare/main...' + encodeURIComponent(branch))
-      if (diff.files?.length !== 1 || diff.files[0].filename !== path || diff.files[0].status !== 'added' ||
-          diff.files[0].sha !== sha || diff.ahead_by !== 1) throw new Permanent()
+    const result = await draft(target, main.commit.sha, job, patch, request, () => {
       const now = policy.now()
       atomic(db, () => {
         const recent = (start: number) => Number(db.prepare('SELECT count(*) n FROM openings WHERE at>? AND id<>?')
@@ -103,15 +60,10 @@ export async function processOne(db: DatabaseSync, policy: Policy,
             recent(now - 86400_000) >= Math.min(policy.limits.ci, policy.limits.daily)) throw new Retry(now + 60_000)
         db.prepare('INSERT OR REPLACE INTO openings VALUES(?,?)').run(job.id, now)
       })
-      pr = await request('/pulls', 'POST', { title: 'Aufgabenvorschlag zur Prüfung', head: branch, base: 'main',
-        draft: true, body: 'Bitte die einzelne JSON-Datei prüfen. Die Freigabe erfolgt separat.' })
-    }
-    if (!Number.isSafeInteger(pr.number) || pr.head?.ref !== branch || pr.base?.ref !== 'main' ||
-        pr.head?.repo?.full_name !== target) throw new Permanent()
-    const state = pr.state === 'closed' ? pr.merged_at ? 'merged' : 'rejected' : 'review'
+    }, checkpoint)
     renew()
     db.prepare("UPDATE jobs SET step='pr',state=?,pr=?,next=?,attempts=0 WHERE id=?")
-      .run(state, pr.number, policy.now() + 15 * 60_000, job.id)
+      .run(result.state, result.pr, policy.now() + 15 * 60_000, job.id)
   } catch (reason) {
     atomic(db, () => {
       if (!db.prepare('SELECT 1 FROM lock WHERE owner=?').get(owner)) return
