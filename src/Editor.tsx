@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react'
-import { ArrowDown, ArrowUp, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eraser, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
 import {
   addSpace, addTask, commonArea, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
   type Probe, type Section,
@@ -18,6 +18,7 @@ interface Props {
   probe: Probe
   tasks: Task[]
   onChange: (probe: Probe) => void
+  onClear: () => void
   onPreview: () => void
 }
 
@@ -45,7 +46,7 @@ function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space
   </>
 }
 
-export function Editor({ probe, tasks, onChange, onPreview }: Props) {
+export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
   const subject = subjectOf(probe)
   const { sections } = probe
   const duplex = !!probe.template
@@ -101,7 +102,12 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
       onDrop={event => drop(event, sections.length)} onDragEnd={() => setTarget(undefined)}>
       <div className="panel-head">
         <h2 id="editor-title"><FilePenLine />Probenentwurf</h2>
-        <button className="link" onClick={onPreview}><Eye size={16} /> Vorschau</button>
+        <div className="flex items-center gap-5">
+          <button className="link clear-draft" onClick={onClear} disabled={!sections.length}>
+            <Eraser size={16} />Probe leeren
+          </button>
+          <button className="link" onClick={onPreview}><Eye size={16} /> Vorschau</button>
+        </div>
       </div>
       <div className="fields">
         <label className="field">Vorlage

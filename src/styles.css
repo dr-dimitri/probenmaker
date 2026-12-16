@@ -272,6 +272,9 @@ summary:hover { text-decoration: underline; }
 .section-item strong { font-weight: 620; }
 .detail { margin-bottom: 2px; }
 .editor .link { gap: 6px; }
+.clear-draft { color: var(--muted); }
+.clear-draft:enabled:hover { color: var(--danger); }
+.clear-draft:disabled { text-decoration: none; }
 body:has(dialog[open]) { overflow: hidden; }
 .task-notice {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 9px;

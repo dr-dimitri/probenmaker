@@ -62,6 +62,11 @@ In Deutsch und HSU lädt **Beispiel mit 6 Aufgaben laden** die unten verlinkte
 Probe zum Fach. Beide Beispiele passen mit den Standardwerten auf zwei A4-Seiten.
 Ein bereits eingetragener Titel, Untertitel und das Datum bleiben erhalten.
 
+Mit **Probe leeren** neben **Vorschau** entfernst du nach Bestätigung alle
+Aufgaben und Schreibflächen aus dem Entwurf. Fach, Vorlage, Titel, Untertitel
+und Datum bleiben erhalten. Bei einer geöffneten gespeicherten Probe arbeitest
+du anschließend in einem neuen Entwurf weiter. Die gespeicherte Fassung bleibt erhalten.
+
 | Datei | Verwendung |
 | --- | --- |
 | [Leere A4-Vorlage](output/pdf/probenvorlage-klasse-1.pdf) | Eine Seite mit fünf freien Feldern und Punktespalte |

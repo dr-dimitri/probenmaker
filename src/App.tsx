@@ -154,6 +154,13 @@ export function App() {
     edit(draftForSubject(probe, next))
   }
 
+  function clearDraft() {
+    const notice = record ? ' Die gespeicherte Probe bleibt erhalten.' : ''
+    if (!confirm('Alle Aufgaben und Schreibflächen aus dem Entwurf entfernen? Die Kopfangaben bleiben erhalten.' + notice)) return
+    setRecord(undefined)
+    edit({ ...probe, sections: [] })
+  }
+
   return (
     <>
       <header className="top">
@@ -202,7 +209,7 @@ export function App() {
                 const left = probe.sections.filter(s => s.task?.id !== task.id)
                 edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
               }} />
-            <Editor probe={probe} tasks={tasks} onChange={edit} onPreview={() => print(true)} />
+            <Editor probe={probe} tasks={tasks} onChange={edit} onClear={clearDraft} onPreview={() => print(true)} />
           </div>
           {generating && <Generator initialSubject={subjectOf(probe)} tasks={tasks}
             onClose={() => setGenerating(false)} onApply={startDraft} />}
