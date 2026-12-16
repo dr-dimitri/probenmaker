@@ -50,7 +50,7 @@ function subject(id: string, name: string, sections: Section[], grades = '1/2'):
 
 const reading: Entry[] = [
   ['2.1', 'Bücher und Leseerfahrungen', 'Bibliothek Lesetagebuch Vorlesen'],
-  ['2.2', 'Buchstaben, Silben und Wörter lesen', 'Lesefertigkeit Laute Anlaut Lesefluss'],
+  ['2.2', 'Buchstaben, Silben und Wörter lesen', 'Lesefertigkeit Laute Anlaut Lesefluss Suchgitter'],
   ['2.3', 'Sätze und Texte verstehen', 'Lesefähigkeit Leseverständnis Sinn'],
   ['2.4', 'Texte erschließen', 'Geschichten Gedichte Figuren Medien'],
   ['2.5', 'Texte vortragen und vorstellen', 'präsentieren vorlesen'],
@@ -76,8 +76,8 @@ export const subjects: Subject[] = [
     ['4', 'Sprache und Sprachgebrauch', [
       ['4.1', 'Verständigung untersuchen', 'Kommunikation'],
       ['4.2', 'Sprachen und Dialekte vergleichen', 'Mehrsprachigkeit'],
-      ['4.3', 'Wörter, Sätze und Texte untersuchen', 'Grammatik Wortarten Nomen Verben Adjektive Silben'],
-      ['4.4', 'Richtig schreiben', 'Rechtschreibung Laute Anlaute Buchstaben Großschreibung'],
+      ['4.3', 'Wörter, Sätze und Texte untersuchen', 'Grammatik Wortarten Nomen Namenwörter Artikel Verben Adjektive Silben Satzbau Satzzeichen Fragezeichen'],
+      ['4.4', 'Richtig schreiben', 'Rechtschreibung Laute Anlaute Buchstaben Großschreibung Diktat Grundwortschatz'],
     ]],
   ]),
   subject('mathematik', 'Mathematik', [
@@ -109,16 +109,16 @@ export const subjects: Subject[] = [
       ['1.2', 'Medien und Konsum im Alltag', 'Werbung Wünsche'],
     ]],
     ['2', 'Körper und Gesundheit', [
-      ['2.1', 'Körper und Ernährung', 'Sinne Zähne Hygiene gesund'],
+      ['2.1', 'Körper und Ernährung', 'Sinne Zähne Zahnpflege Hygiene gesund Obst Gemüse'],
       ['2.2', 'Gefühle und Wohlbefinden'],
     ]],
     ['3', 'Natur und Umwelt', [
       ['3.1', 'Pflanzen, Tiere und ihre Lebensräume', 'Wiese Hecke Bäume Wald'],
       ['3.2', 'Stoffe und Energie', 'Materialien'],
-      ['3.3', 'Wasser, Luft und Wetter', 'Temperatur Regen'],
+      ['3.3', 'Wasser, Luft und Wetter', 'Temperatur Regen Wind'],
     ]],
     ['4', 'Zeit und Wandel', [
-      ['4.1', 'Tage, Monate und Jahreszeiten', 'Kalender Woche Uhr Zeit'],
+      ['4.1', 'Tage, Monate und Jahreszeiten', 'Kalender Woche Wochentage Wochenende Tagesablauf Uhr Zeit Frühling Sommer Herbst Winter'],
       ['4.2', 'Früher und heute', 'Vergangenheit Wandel'],
       ['4.3', 'Wirklichkeit und Erfindung', 'Fakten Fiktion'],
     ]],

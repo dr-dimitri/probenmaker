@@ -290,6 +290,144 @@
       "blocks": [{"type":"pictures","items":[{"symbol":"star","count":1},{"symbol":"apple","count":1},{"symbol":"flower","count":1}],"answer":"count"}]
     },
     {
+      "id": "de-paare", "topicId": "deutsch/2.2", "title": "Große und kleine Buchstaben", "points": 5,
+      "prompt": "Verbinde große und kleine Buchstaben in Paaren.",
+      "blocks": [{"type":"match","left":["R","M","B","D","L"],"right":["d","b","l","r","m"]}]
+    },
+    {
+      "id": "de-silben-lesen", "topicId": "deutsch/2.2", "title": "Silben lesen und Bilder erkennen", "points": 3,
+      "prompt": "Lies die Silben. Kreuze das Wort zum Bild an.",
+      "blocks": [{"type":"choices","rows":[{"cue":{"symbol":"nose"},"options":["Ha-se","Na-se","Va-se"]},{"cue":{"symbol":"flower"},"options":["Blu-me","Blu-se","Bir-ne"]},{"cue":{"symbol":"cloud"},"options":["Wel-le","Wol-le","Wol-ke"]}]}]
+    },
+    {
+      "id": "de-wort-bild", "topicId": "deutsch/2.2", "title": "Bild und Wort verbinden", "points": 4,
+      "prompt": "Verbinde jedes Bild mit dem passenden Wort.",
+      "blocks": [{"type":"match","left":[{"symbol":"mouse"},{"symbol":"tree"},{"symbol":"ball"},{"symbol":"book"}],"right":["Ball","Buch","Baum","Maus"]}]
+    },
+    {
+      "id": "de-suchgitter", "topicId": "deutsch/2.2", "title": "Vier Wörter im Suchgitter", "points": 4,
+      "prompt": "Finde die vier Wörter. Lies nach rechts oder nach unten. Kreise sie ein.",
+      "blocks": [{"type":"wordGrid","words":["HUT","NASE","MOND","LUPE"],"rows":["AMONDLNB","RLEIPUAS","HUTMERSA","PDLUKMEI","SMLUPEOR"]}]
+    },
+    {
+      "id": "de-malen-baum", "topicId": "deutsch/2.3", "title": "Lesen und zeichnen am Baum", "points": 3,
+      "prompt": "Lies genau. Male das Bild.",
+      "blocks": [{"type":"text","text":"Im Garten steht ein Baum. Zwei Äpfel hängen am Baum. Unter dem Baum liegt ein Ball."},
+                 {"type":"space","style":"blank","rows":5}]
+    },
+    {
+      "id": "de-zettel", "topicId": "deutsch/2.3", "title": "Leseverständnis am Frühstückstisch", "points": 3,
+      "prompt": "Lies den Zettel. Kreuze für jede Frage eine Antwort an.",
+      "blocks": [{"type":"text","text":"Ida, ich bin im Garten. Bring mir bitte das Brot. Dein Papa"},
+                 {"type":"choices","rows":[{"cue":"Wer schreibt?","options":["Ida","Papa"]},{"cue":"Wo ist Papa?","options":["im Garten","im Haus"]},{"cue":"Was soll Ida bringen?","options":["Milch","Brot"]}]}]
+    },
+    {
+      "id": "de-geschichte", "topicId": "deutsch/2.4", "title": "Eine Geschichte und ihre Figuren", "points": 3,
+      "prompt": "Lies die Geschichte. Kreuze an.",
+      "blocks": [{"type":"text","text":"Lilo findet einen kleinen Hund im Regen. Er ist nass und friert. Lilo holt ein Tuch und wickelt ihn ein. Bald ist ihm warm."},
+                 {"type":"choices","rows":[{"cue":"Wer hilft dem Hund?","options":["Lilo","Leo"]},{"cue":"Was holt Lilo?","options":["ein Seil","ein Tuch"]},{"cue":"Warum tut sie das?","options":["zum Wärmen","zum Spielen"]}]}]
+    },
+    {
+      "id": "de-schrift-mm", "topicId": "deutsch/3.1", "title": "Druckschrift mit M und m", "points": 4,
+      "prompt": "Schreibe die Buchstaben und Silben in die Zeile.",
+      "blocks": [{"type":"table","rows":[["M","m","Ma","mi"]]},
+                 {"type":"space","style":"line0","rows":1}]
+    },
+    {
+      "id": "de-abschreiben", "topicId": "deutsch/3.1", "title": "Bildwörter in Druckschrift", "points": 3,
+      "prompt": "Schreibe die Wörter unter die richtigen Bilder.",
+      "blocks": [{"type":"table","rows":[["Maus","Haus","Mond"]]},
+                 {"type":"pictures","items":[{"symbol":"house","count":1},{"symbol":"moon","count":1},{"symbol":"mouse","count":1}],"answer":"word"}]
+    },
+    {
+      "id": "de-bildsatz", "topicId": "deutsch/3.2", "title": "Ein eigener Satz zum Bild", "points": 2,
+      "prompt": "Schreibe einen Satz mit beiden Bildwörtern.",
+      "blocks": [{"type":"table","rows":[[{"symbol":"mouse"},{"symbol":"house"}]]},
+                 {"type":"space","style":"primary","rows":2}]
+    },
+    {
+      "id": "de-einladung", "topicId": "deutsch/3.2", "title": "Eine Einladung schreiben", "points": 3,
+      "prompt": "Lade ein Kind zum Spielen ein. Schreibe auch, wann und wo ihr euch trefft.",
+      "blocks": [{"type":"space","style":"primary","rows":3}]
+    },
+    {
+      "id": "de-text-pruefen", "topicId": "deutsch/3.3", "title": "Einen Text verbessern", "points": 2,
+      "prompt": "Ein Satz passt nicht. Streiche ihn durch. Schreibe einen passenden Satz dazu.",
+      "blocks": [{"type":"text","text":"Mira ist im Wald. Sie hört einen Vogel. Die Suppe ist heiß. Mira schaut in den Baum."},
+                 {"type":"space","style":"primary","rows":2}]
+    },
+    {
+      "id": "de-artikel-wetter", "topicId": "deutsch/4.3", "title": "Artikel zu Wetterwörtern", "points": 4,
+      "prompt": "Welcher Artikel passt? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Wind","options":["der","die","das"]},{"cue":"Wolke","options":["der","die","das"]},{"cue":"Wetter","options":["der","die","das"]},{"cue":"Regen","options":["der","die","das"]}]}]
+    },
+    {
+      "id": "de-artikel-koerper", "topicId": "deutsch/4.3", "title": "Artikel zum Körper", "points": 4,
+      "prompt": "Kreuze den passenden Artikel an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Auge","options":["der","die","das"]},{"cue":"Zahn","options":["der","die","das"]},{"cue":"Nase","options":["der","die","das"]},{"cue":"Ohr","options":["der","die","das"]}]}]
+    },
+    {
+      "id": "de-artikel-wiese", "topicId": "deutsch/4.3", "title": "Artikel auf der Wiese", "points": 4,
+      "prompt": "Kreuze für jedes Wort den richtigen Artikel an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Biene","options":["der","die","das"]},{"cue":"Gras","options":["der","die","das"]},{"cue":"Klee","options":["der","die","das"]},{"cue":"Blume","options":["der","die","das"]}]}]
+    },
+    {
+      "id": "de-satzzeichen", "topicId": "deutsch/4.3", "title": "Satzzeichen für Fragen und Aussagen", "points": 4,
+      "prompt": "Wie endet der Satz? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Wo ist mein Stift","options":["Punkt (.)","Fragezeichen (?)"]},{"cue":"Er liegt im Regal","options":["Punkt (.)","Fragezeichen (?)"]},{"cue":"Mia spitzt den Stift","options":["Punkt (.)","Fragezeichen (?)"]},{"cue":"Kann ich ihn haben","options":["Punkt (.)","Fragezeichen (?)"]}]}]
+    },
+    {
+      "id": "de-satzbau", "topicId": "deutsch/4.3", "title": "Satzbau mit Wortkarten", "points": 4,
+      "prompt": "Bilde Sätze mit Punkt. Beginne mit dem Namen.",
+      "blocks": [{"type":"table","rows":[["ein Buch","Nina","liest"]]},
+                 {"type":"space","style":"primary","rows":1},
+                 {"type":"table","rows":[["malt","ein Haus","Oli"]]},
+                 {"type":"space","style":"primary","rows":1}]
+    },
+    {
+      "id": "de-nomen", "topicId": "deutsch/4.3", "title": "Nomen erkennen", "points": 4,
+      "prompt": "Wo ist das Nomen? Kreuze in jeder Zeile ein Wort an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"1","options":["leise","Hut","laufen"]},{"cue":"2","options":["Lampe","klein","lesen"]},{"cue":"3","options":["lachen","bunt","Tor"]},{"cue":"4","options":["schnell","Tisch","malen"]}]}]
+    },
+    {
+      "id": "de-silben-paar", "topicId": "deutsch/4.3", "title": "Silben zu Wörtern verbinden", "points": 4,
+      "prompt": "Verbinde die Silben zu Wörtern.",
+      "blocks": [{"type":"match","left":["Rau","Blu","Ki","Ha"],"right":["me","fen","pe","no"]}]
+    },
+    {
+      "id": "de-verben", "topicId": "deutsch/4.3", "title": "Verben im Satz", "points": 3,
+      "prompt": "Welches Verb passt? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Der Ball …","options":["liest","rollt"]},{"cue":"Die Biene …","options":["fliegt","malt"]},{"cue":"Mila … ein Buch.","options":["regnet","liest"]}]}]
+    },
+    {
+      "id": "de-anlaute", "topicId": "deutsch/4.4", "title": "Anlaute bei Tieren", "points": 3,
+      "prompt": "Sprich die Tiernamen. Schreibe den ersten Buchstaben zum Bild.",
+      "blocks": [{"type":"pictures","items":[{"symbol":"mouse","count":1},{"symbol":"bee","count":1},{"symbol":"fish","count":1}],"answer":"letter"}]
+    },
+    {
+      "id": "de-selbstlaute", "topicId": "deutsch/4.4", "title": "Selbstlaute in Bildwörtern", "points": 3,
+      "prompt": "Welcher Selbstlaut fehlt? Schreibe ihn auf die Linien.",
+      "blocks": [{"type":"table","rows":[[{"symbol":"book"},{"symbol":"ball"},{"symbol":"moon"}],["B_ch","B_ll","M_nd"],[null,null,null]]}]
+    },
+    {
+      "id": "de-nomen-gross", "topicId": "deutsch/4.4", "title": "Großschreibung bei Nomen", "points": 3,
+      "prompt": "Schreibe die drei Wortpaare richtig ab. Achte auf die Nomen.",
+      "blocks": [{"type":"table","rows":[["der mond","die maus","das buch"]]},
+                 {"type":"space","style":"primary","rows":2}]
+    },
+    {
+      "id": "de-satzanfang", "topicId": "deutsch/4.4", "title": "Großschreibung am Satzanfang", "points": 3,
+      "prompt": "Schreibe den Text ab. Achte auf jeden Satzanfang.",
+      "blocks": [{"type":"text","text":"wir malen. dann lesen wir. nun ist Pause."},
+                 {"type":"space","style":"primary","rows":3}]
+    },
+    {
+      "id": "de-merkworte", "topicId": "deutsch/4.4", "title": "Merkdiktat mit vier Wörtern", "points": 4,
+      "prompt": "Lies die Wörter. Decke sie ab und schreibe sie aus dem Kopf.",
+      "blocks": [{"type":"table","rows":[["Hose","Lupe","Ofen","Kino"]]},
+                 {"type":"space","style":"primary","rows":2}]
+    },
+    {
       "id": "wetter", "topicId": "hsu/3.3", "title": "Das Wetter heute", "points": 2,
       "prompt": "Wie ist das Wetter heute? Male es und schreibe ein Wort dazu.",
       "blocks": [{"type":"space","style":"blank","rows":4},
@@ -299,6 +437,137 @@
       "id": "pflanze", "topicId": "hsu/3.1", "title": "Teile einer Pflanze", "points": 3,
       "prompt": "Zeichne eine Pflanze mit Wurzel, Stängel und Blüte.",
       "blocks": [{"type":"space","style":"blank","rows":7}]
+    },
+    {
+      "id": "hsu-nachbartage", "topicId": "hsu/4.1", "title": "Wochentage von gestern bis morgen", "points": 6,
+      "prompt": "Welcher Tag war gestern? Welcher ist morgen?",
+      "blocks": [{"type":"table","headers":["Gestern","Heute","Morgen"],"rows":[[null,"Montag",null],[null,"Donnerstag",null],[null,"Sonntag",null]]}]
+    },
+    {
+      "id": "hsu-wochenende", "topicId": "hsu/4.1", "title": "Wochentage und Wochenende", "points": 4,
+      "prompt": "Wann ist bei uns normalerweise Schule? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Mittwoch","options":["Schultag","Wochenende"]},{"cue":"Samstag","options":["Schultag","Wochenende"]},{"cue":"Sonntag","options":["Schultag","Wochenende"]},{"cue":"Freitag","options":["Schultag","Wochenende"]}]}]
+    },
+    {
+      "id": "hsu-wochenplan", "topicId": "hsu/4.1", "title": "Einen Wochenplan lesen", "points": 3,
+      "prompt": "Schau auf den Wochenplan und kreuze an.",
+      "blocks": [{"type":"table","headers":["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"],"rows":[["Musik","Turnen","Malen","Lesen","Tanz"]]},
+                 {"type":"choices","rows":[{"cue":"Wann ist Musik?","options":["Montag","Freitag"]},{"cue":"Was ist am Dienstag?","options":["Malen","Turnen"]},{"cue":"Wann ist Tanz?","options":["Freitag","Mittwoch"]}]}]
+    },
+    {
+      "id": "hsu-tag", "topicId": "hsu/4.1", "title": "Tagesablauf in der Schule", "points": 3,
+      "prompt": "Lies von Tonis Tag. Was macht er wann? Kreuze an.",
+      "blocks": [{"type":"text","text":"Toni steht um 7 Uhr auf. Um 10 Uhr hat er Pause. Um 20 Uhr geht er ins Bett."},
+                 {"type":"choices","rows":[{"cue":"Früh am Morgen","options":["Pause","Aufstehen"]},{"cue":"Später am Vormittag","options":["Pause","Schlafen"]},{"cue":"Am Abend","options":["Aufstehen","Schlafen"]}]}]
+    },
+    {
+      "id": "hsu-nachbarmonate", "topicId": "hsu/4.1", "title": "Monate vor und nach einem Monat", "points": 6,
+      "prompt": "Schreibe die Monate davor und danach in die Tabelle.",
+      "blocks": [{"type":"table","headers":["Davor","Monat","Danach"],"rows":[[null,"Januar",null],[null,"Mai",null],[null,"Dezember",null]]}]
+    },
+    {
+      "id": "hsu-monatssuche", "topicId": "hsu/4.1", "title": "Monate im Suchgitter", "points": 5,
+      "prompt": "Markiere vier Monate. Lies nach rechts und nach unten. Welcher kommt im Jahr zuerst? Schreibe ihn auf.",
+      "blocks": [{"type":"wordGrid","words":["MAI","JULI","MÄRZ","JUNI"],"rows":["GMÄRZELM","PTOSNRBA","JUNILRAI","LEKMAUTO","ABJULIEN"]},
+                 {"type":"space","style":"primary","rows":1}]
+    },
+    {
+      "id": "hsu-jahreszeiten", "topicId": "hsu/4.1", "title": "Monate und Jahreszeiten verbinden", "points": 4,
+      "prompt": "Verbinde jeden Monat mit seiner Jahreszeit.",
+      "blocks": [{"type":"match","left":["Januar","April","Juli","Oktober"],"right":["Sommer","Herbst","Frühling","Winter"]}]
+    },
+    {
+      "id": "hsu-jahr", "topicId": "hsu/4.1", "title": "Reihenfolge der Monate", "points": 4,
+      "prompt": "Welcher Monat ist gemeint? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Erster Monat","options":["Januar","Juni"]},{"cue":"Fünfter Monat","options":["März","Mai"]},{"cue":"Achter Monat","options":["August","April"]},{"cue":"Letzter Monat","options":["November","Dezember"]}]}]
+    },
+    {
+      "id": "hsu-kalender", "topicId": "hsu/4.1", "title": "Im Kalender eine Woche lesen", "points": 3,
+      "prompt": "Hier stehen die Schultage einer Woche im Mai. Kreuze an.",
+      "blocks": [{"type":"table","headers":["Mo","Di","Mi","Do","Fr"],"rows":[["12","13","14","15","16"]]},
+                 {"type":"choices","rows":[{"cue":"Welcher Tag ist der 14. Mai?","options":["Montag","Mittwoch"]},{"cue":"Welches Datum hat der Freitag?","options":["16. Mai","15. Mai"]},{"cue":"Welcher Tag ist der 18. Mai?","options":["Samstag","Sonntag"]}]}]
+    },
+    {
+      "id": "hsu-jahreslauf", "topicId": "hsu/4.1", "title": "Der Apfelbaum im Jahreslauf", "points": 4,
+      "prompt": "Der Apfelbaum verändert sich. Verbinde die Bilder mit den Jahreszeiten.",
+      "blocks": [{"type":"match","left":[{"symbol":"autumnTree"},{"symbol":"winterTree"},{"symbol":"springTree"},{"symbol":"summerTree"}],"right":["Frühling","Sommer","Herbst","Winter"]}]
+    },
+    {
+      "id": "hsu-wetterbilder", "topicId": "hsu/3.3", "title": "Wetterzeichen verstehen", "points": 4,
+      "prompt": "Was zeigen die Wetterzeichen? Verbinde.",
+      "blocks": [{"type":"match","left":[{"symbol":"sun"},{"symbol":"cloud"},{"symbol":"rain"},{"symbol":"snow"}],"right":["Regen","Schnee","Wolken","Sonne"]}]
+    },
+    {
+      "id": "hsu-wetterwoche", "topicId": "hsu/3.3", "title": "Eine Wettertabelle auswerten", "points": 3,
+      "prompt": "Lies die Wettertabelle. Kreuze an.",
+      "blocks": [{"type":"table","headers":["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"],"rows":[[{"symbol":"sun"},{"symbol":"rain"},{"symbol":"snow"},{"symbol":"rain"},{"symbol":"sun"}]]},
+                 {"type":"choices","rows":[{"cue":"Wann schneit es?","options":["Dienstag","Mittwoch"]},{"cue":"Wie oft regnet es?","options":["zwei Tage","drei Tage"]},{"cue":"Wetter am Freitag?","options":["Wolken","Sonne"]}]}]
+    },
+    {
+      "id": "hsu-wind", "topicId": "hsu/3.3", "title": "Wind und bewegte Luft", "points": 3,
+      "prompt": "Woran erkennst du Wind? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Das Windrad …","options":["steht still","dreht sich"]},{"cue":"Die Fahne …","options":["flattert","hängt schlaff"]},{"cue":"Die Blätter …","options":["liegen ruhig","wirbeln herum"]}]}]
+    },
+    {
+      "id": "hsu-wiese", "topicId": "hsu/3.1", "title": "Tiere und Pflanzen der Wiese", "points": 4,
+      "prompt": "Was ist ein Tier? Was ist eine Pflanze? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Biene","options":["Tier","Pflanze"]},{"cue":"Klee","options":["Tier","Pflanze"]},{"cue":"Gras","options":["Tier","Pflanze"]},{"cue":"Schnecke","options":["Tier","Pflanze"]}]}]
+    },
+    {
+      "id": "hsu-pflanzenteile", "topicId": "hsu/3.1", "title": "Aufgaben der Pflanzenteile", "points": 3,
+      "prompt": "Was macht welcher Teil einer Sonnenblume? Verbinde.",
+      "blocks": [{"type":"match","left":["Wurzel","Stängel","Blüte"],"right":["trägt die Blüte","lockt Bienen an","nimmt Wasser auf"]}]
+    },
+    {
+      "id": "hsu-bohne", "topicId": "hsu/3.1", "title": "Vom Samen zur Bohnenpflanze", "points": 4,
+      "prompt": "Wie wächst eine Bohne? Verbinde die Schritte.",
+      "blocks": [{"type":"match","left":["Zuerst","Dann","Danach","Zuletzt"],"right":["Blätter wachsen.","Die Pflanze blüht.","Ich säe die Bohne.","Die Wurzel wächst."]}]
+    },
+    {
+      "id": "hsu-koerperbau", "topicId": "hsu/3.1", "title": "Merkmale von Tieren", "points": 3,
+      "prompt": "Welches Merkmal passt zu dem Tier? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":{"symbol":"bird"},"options":["Fell","Federn"]},{"cue":{"symbol":"bee"},"options":["Flügel","Flossen"]},{"cue":{"symbol":"mouse"},"options":["Fell","Schuppen"]}]}]
+    },
+    {
+      "id": "hsu-sinne", "topicId": "hsu/2.1", "title": "Sinnesorgane und Sinne", "points": 3,
+      "prompt": "Welcher Sinn passt zu welchem Körperteil? Verbinde.",
+      "blocks": [{"type":"match","left":[{"symbol":"eye"},{"symbol":"ear"},{"symbol":"nose"}],"right":["hören","riechen","sehen"]}]
+    },
+    {
+      "id": "hsu-sinnesreise", "topicId": "hsu/2.1", "title": "Mit den Sinnen im Garten", "points": 4,
+      "prompt": "Wie nimmst du das wahr? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Ein Vogel singt.","options":["riechen","hören"]},{"cue":"Die Rose duftet.","options":["riechen","sehen"]},{"cue":"Der Stein ist rau.","options":["hören","fühlen"]},{"cue":"Das Blatt ist grün.","options":["sehen","riechen"]}]}]
+    },
+    {
+      "id": "hsu-fruehstueck", "topicId": "hsu/2.1", "title": "Obst und Gemüse zum Frühstück", "points": 4,
+      "prompt": "Was gehört zum Obst? Was zum Gemüse? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Birne","options":["Obst","Gemüse"]},{"cue":"Karotte","options":["Obst","Gemüse"]},{"cue":"Radieschen","options":["Obst","Gemüse"]},{"cue":"Apfel","options":["Obst","Gemüse"]}]}]
+    },
+    {
+      "id": "hsu-zaehne", "topicId": "hsu/2.1", "title": "Zähne und Zahnpflege", "points": 3,
+      "prompt": "Kreuze in jeder Zeile an, was du dafür brauchst.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Zum Abbeißen","options":["Backenzähne","Schneidezähne"]},{"cue":"Zum Zermahlen","options":["Backenzähne","Schneidezähne"]},{"cue":"Zum Putzen","options":["Kamm","Zahnbürste"]}]}]
+    },
+    {
+      "id": "hsu-gefuehle", "topicId": "hsu/2.2", "title": "Gefühle und Wohlbefinden", "points": 2,
+      "prompt": "Noas Turm fällt um. Wie könnte sich Noa fühlen? Was könnte Noa helfen? Schreibe oder male.",
+      "blocks": [{"type":"table","headers":["Gefühl","Hilfe"],"rows":[[null,null]],"writing":{"type":"space","style":"blank","rows":4}}]
+    },
+    {
+      "id": "hsu-plan", "topicId": "hsu/5.1", "title": "Orientierung auf dem Schulhof", "points": 3,
+      "prompt": "Schau auf den Plan des Schulhofs. Kreuze an.",
+      "blocks": [{"type":"table","rows":[[{"symbol":"tree"},"Bank","Tor"],["Beet","Teich","Zaun"],["Hof","Schule","Bus"]]},
+                 {"type":"choices","rows":[{"cue":"Was ist links von der Bank?","options":["Baum","Tor"]},{"cue":"Was ist über dem Teich?","options":["Schule","Bank"]},{"cue":"Was ist oben rechts?","options":["Tor","Bus"]}]}]
+    },
+    {
+      "id": "hsu-gemeinschaft", "topicId": "hsu/1.1", "title": "Regeln in der Klasse", "points": 3,
+      "prompt": "Wie klappt es in der Klasse? Kreuze an.",
+      "blocks": [{"type":"choices","rows":[{"cue":"Ein Kind spricht.","options":["warten","reinrufen"]},{"cue":"Zwei Kinder, ein Spiel","options":["streiten","teilen"]},{"cue":"Ein Stift fällt herunter.","options":["helfen","auslachen"]}]}]
+    },
+    {
+      "id": "hsu-herbst", "topicId": "hsu/3.1", "title": "Ein Blatt genau ansehen", "points": 2,
+      "prompt": "Zeichne das Blatt ab. Achte auf die lange Ader in der Mitte und auf die Seitenadern.",
+      "blocks": [{"type":"table","rows":[[{"symbol":"leaf"},null]],"writing":{"type":"space","style":"blank","rows":4}}]
     }
   ]
 }

@@ -22,7 +22,7 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
    und verlasse es, um wieder den Standardwert zu verwenden.
    Ziehe am Griff oder benutze die Pfeile zum
    Sortieren. **Schreibflächen anpassen** ändert Art und Zeilenzahl in dieser
-   Probe, auch für die Wörter unter Bildern. Mit **Auf neuer Seite beginnen**
+   Probe, auch für Wörter unter Bildern und leere Tabellenfelder. Mit **Auf neuer Seite beginnen**
    kannst du den Umbruch vorgeben.
 5. Prüfe die Seiten in der **Vorschau**. **PDF exportieren** lädt die Fassung
    direkt herunter, auch ohne vorheriges Speichern. Wähle zum Drucken DIN A4
@@ -40,6 +40,9 @@ eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
 | [Rechnen und Geld](output/pdf/rechnen-und-geld.pdf) | Sieben Aufgaben bis 20 auf zwei A4-Seiten mit 27 Punkten |
 | [Rechnen und Geld zum Bearbeiten](output/rechnen-und-geld.probenmaker.json) | **Meine Proben → Datei öffnen** |
 | [Lösungen zu Rechnen und Geld](docs/loesungen-rechnen-und-geld.md) | Lösungen und Punkte für die Beispielprobe und 17 weitere Aufgaben |
+| [Deutsch · Buchstaben, Wörter und Sätze](output/pdf/deutsch-lesen-schreiben.pdf) | Sechs Aufgaben, 22 Punkte · [Bearbeitbare Probe](output/deutsch-lesen-schreiben.probenmaker.json) |
+| [HSU · Woche, Jahr und Wetter](output/pdf/hsu-zeit-wetter.pdf) | Sechs Aufgaben, 25 Punkte · [Bearbeitbare Probe](output/hsu-zeit-wetter.probenmaker.json) |
+| [Lösungen und Lehrplanthemen für Deutsch und HSU](docs/loesungen-deutsch-hsu.md) | Beide Beispielproben und 38 weitere Aufgaben mit Bewertungsvorschlägen |
 | [Zwei neue Bildaufgaben](output/bildaufgaben.aufgaben.json) | **Eigene Aufgaben → Datei importieren**, danach in Mathematik und Deutsch verfügbar |
 
 ## Vorlagen
@@ -63,7 +66,7 @@ Das Einfügen einer Poolaufgabe wechselt zum Leistungsnachweis.
 
 ## Aufgabenpool erweitern
 
-Mitgeliefert sind 50 Aufgaben für Mathematik, fünf für Deutsch und zwei für
+Mitgeliefert sind 50 Aufgaben für Mathematik, 30 für Deutsch und 27 für
 Heimat- und Sachunterricht. Alle mitgelieferten Aufgaben und Illustrationen
 sind eigene Entwürfe. Der [Leitfaden](AGENTS.md) gilt auch für neue Inhalte.
 
@@ -71,6 +74,11 @@ In Mathematik findest du über die Suche nach **Zahlenmauern** fünf Aufgaben
 mit unterschiedlichen Lücken und Zahlenräumen. **Geld** zeigt alle zehn Aufgaben
 zu Euro und Cent. Mit **Wechselgeld** oder **Preisrätsel** kannst du die Auswahl
 eingrenzen.
+
+Wähle in Deutsch **Lehrplan** und suche nach **Artikel**. Über **Wörter, Sätze
+und Texte untersuchen** findest du unter anderem Artikel zu Wetterwörtern.
+Für die Wetterbeobachtung in HSU wähle **Wasser, Luft und Wetter**. Wochenpläne
+und Kalender gehören zu **Tage, Monate und Jahreszeiten**.
 
 Über **Eigene Aufgaben → Aufgabe anlegen** kannst du ein Thema wählen, einen
 Auftrag eingeben und ein zugeschnittenes PNG- oder JPEG-Bild mit einer Schreibfläche

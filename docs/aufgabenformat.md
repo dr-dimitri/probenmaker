@@ -16,6 +16,9 @@ Format. Seine Kennungen sind im Editor bereits belegt.
 2. Ermittle Fach, Lernbereich und Thema im [Themenkatalog](../src/curriculum/grade1.ts).
    Die Kennung setzt sich aus Fachkürzel und Themenziffer zusammen, etwa
    `mathematik/1.2`. Überprüfe die Zuordnung in `topicIndex`.
+   Entscheidend ist, was die Kinder zeigen sollen. Das Bestimmen von Artikeln
+   zu Wetterwörtern gehört zu `deutsch/4.3`, die Auswertung einer Wettertabelle
+   zu `hsu/3.3`. Weitere Beispiele stehen in der [Themenübersicht mit Lösungen](loesungen-deutsch-hsu.md).
 3. Übertrage den gedruckten Auftrag nach `prompt`. Prüfe, welche Zahlen,
    Zeichen und Bilder tatsächlich vorgegeben sind. Markiere freie Felder in
    Zahlenreihen oder Rechnungen durch `null`. Eine gedruckte Null bleibt `0`.
@@ -83,6 +86,10 @@ doppelten, bereits belegten oder ungültigen Kennung vollständig zurück.
 | `cells` | `style` ist `boxes` für Kästchen oder `equations` für Rechnungen. `rows` enthält 1–10 Arrays mit je 1–12 Feldern. Ein Feld enthält eine Zahl von 0 bis 100, bis zu drei Zeichen oder `null`. Beispiel für eine freie Ergebnislinie ist `[[6,"+",2,"=",null]]`. |
 | `pictures` | `items` enthält 1–4 Gruppen mit `symbol` und `count` von 1 bis 10. `answer` ist `count`, `letter`, `word`, `sum`, `difference` oder `none`. Bei `sum` gibt `second` die Anzahl in der zweiten Bildreihe an, zusammen höchstens 10. Bei `difference` werden von den `count` Bildern genau `second` durchgestrichen. Sonst entfällt `second`. Bei `none` sind bis zu 8 Symbole je Zeichenfeld möglich. |
 | `pattern` | `items` enthält bis zu 10 Symbole oder `null` für eine Lücke. |
+| `match` | `left` und `right` enthalten jeweils 2–5 Einträge. Beide Spalten müssen gleich lang sein und jeder Eintrag darf in seiner Spalte nur einmal vorkommen. |
+| `choices` | `rows` enthält 1–6 Zeilen mit einem Hinweis `cue` und 2–3 verschiedenen Texten in `options` mit bis zu je 22 Zeichen. Die Kästchen bleiben leer. |
+| `table` | `rows` enthält 1–6 Zeilen mit jeweils 2–5 Feldern. Alle Zeilen und die optionale Kopfzeile `headers` sind gleich breit. Überschriften haben bis zu 18 Zeichen. `null` erzeugt eine Schreibfläche. |
+| `wordGrid` | `rows` enthält 2–10 gleich lange Buchstabenreihen mit je 2–12 Großbuchstaben von A bis Z, Ä, Ö oder Ü. Die 1–6 verschiedenen Suchwörter in `words` müssen je genau einmal nach rechts oder unten zu lesen sein. |
 | `tens` | `filled` enthält 1–6 Anzahlen von 0 bis 10. Pro Wert erscheinen ein Zehnerstreifen und eine Ergänzungsaufgabe. |
 | `counters` | `pairs` enthält bis zu 6 Paare wie `[[3,4],[5,2]]` mit Summe bis 10. `mode` ist `color` zum Ausmalen oder `read` zum Ablesen. |
 | `house` | `roof` enthält die Zielzahl bis 20. `left` enthält bis zu 8 vorgegebene Summanden. Die rechte Spalte bleibt frei. |
@@ -92,11 +99,40 @@ doppelten, bereits belegten oder ungültigen Kennung vollständig zurück.
 | `image` | `alt` beschreibt das Bild in bis zu 120 Zeichen. `heightMm` reserviert 10–125 mm Höhe. `data` enthält die Bilddaten als PNG- oder JPEG-Data-URL in Base64, bis 3 Millionen Zeichen und 8 Megapixel. |
 
 Unterstützte Symbole sind `apple`, `fish`, `sun`, `flower`, `star`, `circle`,
-`square`, `triangle`, `ball`, `kite` und `ice`. Für ein einzelnes Bild kannst du **Aufgabe anlegen**
+`square`, `triangle`, `ball`, `kite`, `ice`, `moon`, `mouse`, `tree`, `house`,
+`cloud`, `rain`, `snow`, `bee`, `leaf`, `bird`, `eye`, `nose`, `ear` und `book`.
+Ein Apfelbaum im Jahreslauf lässt sich mit `springTree`, `summerTree`,
+`autumnTree` und `winterTree` darstellen.
+
+Für ein einzelnes Bild kannst du **Aufgabe anlegen**
 nutzen und die Aufgabe anschließend über **Aufgabe sichern** exportieren.
 Dabei werden JPEG und PNG bis 16 MiB direkt im Browser neu kodiert. Für importierte
 Bilddaten entferne private Metadaten bereits vor dem Einbetten. Fremde URLs,
 frei eingegebener SVG-Code und HTML werden nicht als Bilder geladen.
+
+### Verbinden, Ankreuzen, Tabellen und Suchgitter
+
+Für beide Spalten bei `match`, den Hinweis bei `choices` und die Tabellenfelder
+kannst du Text mit bis zu 48 Zeichen oder ein Bild wie `{"symbol":"nose"}`
+verwenden. Bei Zuordnungen gib beide Spalten in Druckreihenfolge an. Mische die
+rechte Spalte von Hand und prüfe, ob jede Zuordnung eindeutig ist. Trage die
+Lösungen nur in das separate Lösungsblatt ein.
+
+```json
+{"type":"match","left":[{"symbol":"nose"},{"symbol":"ear"}],"right":["hören","riechen"]}
+```
+
+```json
+{"type":"choices","rows":[{"cue":"Wolke","options":["der","die","das"]}]}
+```
+
+```json
+{"type":"table","headers":["Gestern","Heute","Morgen"],"rows":[[null,"Montag",null]]}
+```
+
+```json
+{"type":"wordGrid","words":["TAG","OMA"],"rows":["TO","AM","GA"]}
+```
 
 ### Zahlenmauern und Geld
 
@@ -132,9 +168,10 @@ positiv und ganzzahlig sein. Im Beispiel kostet ein zusätzlicher Ball 4 Euro.
 ## Schreibflächen
 
 Eine Zeile in `rows` ist eine vollständige Schreibzeile oder eine Reihe Kästchen.
-Bei `pictures` mit `answer` gleich `word` lässt sich mit `writing` ein
-`space`-Baustein für die Fläche unter jedem Bild angeben. Ohne diese Angabe
-erscheint unter jedem Bild eine Zeile der Lineatur 1.
+Bei `pictures` mit `answer` gleich `word` und bei `table` mit leeren Feldern
+legt `writing` einen `space`-Baustein für alle Antwortflächen im selben Block fest.
+Standard ist eine Zeile der Lineatur 1. Für ein Zeichenfeld eignet sich
+`"writing":{"type":"space","style":"blank","rows":4}`.
 
 | Gruppe | Lineatur | `style` | Druckmaß bei 100 % |
 | --- | --- | --- | --- |

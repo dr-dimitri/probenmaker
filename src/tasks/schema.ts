@@ -11,7 +11,32 @@ export const spaceSchema = z.strictObject({
   style: z.enum([...rulingIds, 'blank'] as const),
   rows: z.int().min(1).max(10),
 })
-const symbol = z.enum(['apple', 'fish', 'sun', 'flower', 'star', 'circle', 'square', 'triangle', 'ball', 'kite', 'ice'])
+const symbol = z.enum([
+  'apple', 'fish', 'sun', 'flower', 'star', 'circle', 'square', 'triangle', 'ball', 'kite', 'ice',
+  'moon', 'mouse', 'tree', 'house', 'cloud', 'rain', 'snow', 'bee', 'leaf', 'bird', 'eye', 'nose', 'ear', 'book',
+  'springTree', 'summerTree', 'autumnTree', 'winterTree',
+])
+const tile = z.union([text(48), z.strictObject({ symbol })])
+const column = z.array(tile).min(2).max(5)
+  .refine(items => new Set(items.map(item => JSON.stringify(item))).size === items.length)
+const letters = z.string().regex(/^[A-ZÄÖÜ]{2,12}$/)
+
+// Only left to right and top to bottom. A search word needs exactly one location.
+const wordGrid = z.strictObject({
+  type: z.literal('wordGrid'),
+  words: many(letters, 6),
+  rows: z.array(letters).min(2).max(10),
+}).refine(({ rows, words }) => {
+  if (!rows.length || new Set(words).size !== words.length || !rows.every(row => row.length === rows[0].length)) return false
+  const columns = [...rows[0]].map((_, i) => rows.map(row => row[i]).join(''))
+  return words.every(word => {
+    let found = 0
+    for (const line of [...rows, ...columns]) {
+      for (let i = 0; i < line.length; i++) if (line.startsWith(word, i)) found++
+    }
+    return found === 1
+  })
+})
 const cell = z.union([number(100), text(3), z.null()])
 const image = z.strictObject({
   type: z.literal('image'), alt: text(120),
@@ -25,6 +50,25 @@ export const blockSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('text'), text: text(240) }),
   spaceSchema,
   image,
+  wordGrid,
+  z.strictObject({
+    type: z.literal('match'), left: column, right: column,
+  }).refine(b => b.left.length === b.right.length),
+  z.strictObject({
+    type: z.literal('choices'),
+    rows: many(z.strictObject({
+      cue: tile,
+      options: z.array(text(22)).min(2).max(3).refine(options => new Set(options).size === options.length),
+    }), 6),
+  }),
+  z.strictObject({
+    type: z.literal('table'),
+    headers: z.array(text(18)).min(2).max(5).optional(),
+    rows: many(z.array(tile.nullable()).min(2).max(5), 6),
+    writing: spaceSchema.optional(),
+  }).refine(({ headers, rows, writing }) =>
+    rows.every(row => row.length === (headers ?? rows[0]).length) &&
+    (!writing || rows.some(row => row.includes(null)))),
   wallsSchema,
   moneySchema,
   z.strictObject({
@@ -80,11 +124,13 @@ export const bankSchema = z.strictObject({
 export type Task = z.infer<typeof taskSchema>
 export type Block = z.infer<typeof blockSchema>
 export type SymbolName = z.infer<typeof symbol>
+export type Tile = z.infer<typeof tile>
 export type Space = z.infer<typeof spaceSchema>
 
 export function writingSpace(block: Block): Space | undefined {
   if (block.type === 'space') return block
-  if (block.type === 'pictures' && block.answer === 'word') {
+  if ((block.type === 'pictures' && block.answer === 'word') ||
+      (block.type === 'table' && block.rows.some(row => row.includes(null)))) {
     return block.writing ?? { type: 'space', rows: 1, style: 'primary' }
   }
 }

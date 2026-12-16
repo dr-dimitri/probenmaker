@@ -185,7 +185,8 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
                       const current = writingSpace(block)
                       return current && <SpaceTools key={j} space={current} onUpdate={next => {
                         if (!s.task) return
-                        const replacement = block.type === 'pictures' ? { ...block, writing: next } : next
+                        const replacement = block.type === 'pictures' || block.type === 'table'
+                          ? { ...block, writing: next } : next
                         const task = { ...s.task, blocks: s.task.blocks.map((b, k) => k === j ? replacement : b) }
                         checkSize(task)
                         update(i, { ...s, task })

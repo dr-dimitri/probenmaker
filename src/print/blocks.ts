@@ -4,6 +4,7 @@ import { Drawing, gray, ink, mm } from './drawing'
 import { wrap, type Measure } from './layout'
 import { symbol } from './symbols'
 import { drawMoney, drawPrices, drawWalls } from './math'
+import { drawChoices, drawMatch, drawTable, drawWordGrid } from './exercises'
 
 type Cells = Extract<Block, { type: 'cells' }>
 type Pictures = Extract<Block, { type: 'pictures' }>
@@ -104,6 +105,10 @@ function blockContent(c: Drawing, y: number, w: number, block: Block): number {
     case 'space': return drawSpace(c, 0, y, w, block)
     case 'cells': return cells(c, y, w, block)
     case 'pictures': return pictures(c, y, w, block)
+    case 'match': return drawMatch(c, y, w, block)
+    case 'choices': return drawChoices(c, y, w, block)
+    case 'table': return drawTable(c, y, w, block)
+    case 'wordGrid': return drawWordGrid(c, y, w, block)
     case 'walls': return drawWalls(c, y, w, block)
     case 'money': return drawMoney(c, y, w, block)
     case 'prices': return drawPrices(c, y, w, block)

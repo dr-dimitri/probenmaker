@@ -180,3 +180,35 @@ it('druckt die neue Matheprobe mit Bildern, Zahlenmauern und Geld auf zwei Seite
     await writeFile('tmp/pdfs/rechnen-und-geld.probenmaker.json', await saved.file.text())
   }
 })
+
+it.each([
+  {
+    subject: 'deutsch', name: 'deutsch-lesen-schreiben', subtitle: 'Buchstaben, Wörter und Sätze', points: 22,
+    ids: ['de-paare', 'de-silben-lesen', 'de-selbstlaute', 'de-zettel', 'de-artikel-wetter', 'de-satzbau'],
+  },
+  {
+    subject: 'hsu', name: 'hsu-zeit-wetter', subtitle: 'Woche, Jahr und Wetter', points: 25,
+    ids: ['hsu-nachbartage', 'hsu-jahr', 'hsu-jahreszeiten', 'hsu-monatssuche', 'hsu-wetterwoche', 'hsu-wind'],
+  },
+])('öffnet und druckt die Fachprobe $subject mit drei Aufgaben pro Seite', async example => {
+  const exam = newExam(subjects.find(s => s.id === example.subject)!)
+  const probe = example.ids.reduce((p, id) => addTask(p, pool.find(task => task.id === id)!), exam)
+  probe.subtitle = example.subtitle
+  const saved = backup(probe)
+  expect(await readBackup(saved.file)).toEqual(probe)
+  expect(probe.sections.map(s => s.task?.id)).toEqual(example.ids)
+  expect(totalPoints(probe)).toBe(example.points)
+  const [normal, bold] = await fonts
+  const { pages, file } = await renderPdf(probe, normal, bold)
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const pdf = await PDFDocument.load(bytes)
+  expect(pdf.getPages().map(p => p.getSize())).toEqual([{ width, height }, { width, height }])
+  const labels = pages.map(sheet => sheet.labels.map(label => label.text))
+  expect(labels.map(page => page.filter(text => /^\d+\.$/.test(text)))).toEqual([['1.', '2.', '3.'], ['4.', '5.', '6.']])
+  expect(labels[1]).toContain('/' + example.points)
+  if (process.env.WRITE_EXAMPLES) {
+    await mkdir('tmp/pdfs', { recursive: true })
+    await writeFile('tmp/pdfs/' + example.name + '.pdf', bytes)
+    await writeFile('tmp/pdfs/' + example.name + '.probenmaker.json', await saved.file.text())
+  }
+})

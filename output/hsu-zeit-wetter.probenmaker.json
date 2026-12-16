@@ -1,0 +1,273 @@
+{
+  "format": "probenmaker",
+  "version": 2,
+  "grade": 1,
+  "probe": {
+    "subjectId": "hsu",
+    "title": "Schriftlicher Leistungsnachweis im Fach Heimat- und Sachunterricht",
+    "date": "",
+    "sections": [
+      {
+        "topicId": "hsu/4.1",
+        "area": "Zeit und Wandel",
+        "title": "Wochentage von gestern bis morgen",
+        "task": {
+          "id": "hsu-nachbartage",
+          "topicId": "hsu/4.1",
+          "title": "Wochentage von gestern bis morgen",
+          "prompt": "Welcher Tag war gestern? Welcher ist morgen?",
+          "points": 6,
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Gestern",
+                "Heute",
+                "Morgen"
+              ],
+              "rows": [
+                [
+                  null,
+                  "Montag",
+                  null
+                ],
+                [
+                  null,
+                  "Donnerstag",
+                  null
+                ],
+                [
+                  null,
+                  "Sonntag",
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "hsu/4.1",
+        "area": "Zeit und Wandel",
+        "title": "Reihenfolge der Monate",
+        "task": {
+          "id": "hsu-jahr",
+          "topicId": "hsu/4.1",
+          "title": "Reihenfolge der Monate",
+          "prompt": "Welcher Monat ist gemeint? Kreuze an.",
+          "points": 4,
+          "blocks": [
+            {
+              "type": "choices",
+              "rows": [
+                {
+                  "cue": "Erster Monat",
+                  "options": [
+                    "Januar",
+                    "Juni"
+                  ]
+                },
+                {
+                  "cue": "Fünfter Monat",
+                  "options": [
+                    "März",
+                    "Mai"
+                  ]
+                },
+                {
+                  "cue": "Achter Monat",
+                  "options": [
+                    "August",
+                    "April"
+                  ]
+                },
+                {
+                  "cue": "Letzter Monat",
+                  "options": [
+                    "November",
+                    "Dezember"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "hsu/4.1",
+        "area": "Zeit und Wandel",
+        "title": "Monate und Jahreszeiten verbinden",
+        "task": {
+          "id": "hsu-jahreszeiten",
+          "topicId": "hsu/4.1",
+          "title": "Monate und Jahreszeiten verbinden",
+          "prompt": "Verbinde jeden Monat mit seiner Jahreszeit.",
+          "points": 4,
+          "blocks": [
+            {
+              "type": "match",
+              "left": [
+                "Januar",
+                "April",
+                "Juli",
+                "Oktober"
+              ],
+              "right": [
+                "Sommer",
+                "Herbst",
+                "Frühling",
+                "Winter"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "hsu/4.1",
+        "area": "Zeit und Wandel",
+        "title": "Monate im Suchgitter",
+        "task": {
+          "id": "hsu-monatssuche",
+          "topicId": "hsu/4.1",
+          "title": "Monate im Suchgitter",
+          "prompt": "Markiere vier Monate. Lies nach rechts und nach unten. Welcher kommt im Jahr zuerst? Schreibe ihn auf.",
+          "points": 5,
+          "blocks": [
+            {
+              "type": "wordGrid",
+              "words": [
+                "MAI",
+                "JULI",
+                "MÄRZ",
+                "JUNI"
+              ],
+              "rows": [
+                "GMÄRZELM",
+                "PTOSNRBA",
+                "JUNILRAI",
+                "LEKMAUTO",
+                "ABJULIEN"
+              ]
+            },
+            {
+              "type": "space",
+              "style": "primary",
+              "rows": 1
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "hsu/3.3",
+        "area": "Natur und Umwelt",
+        "title": "Eine Wettertabelle auswerten",
+        "task": {
+          "id": "hsu-wetterwoche",
+          "topicId": "hsu/3.3",
+          "title": "Eine Wettertabelle auswerten",
+          "prompt": "Lies die Wettertabelle. Kreuze an.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Montag",
+                "Dienstag",
+                "Mittwoch",
+                "Donnerstag",
+                "Freitag"
+              ],
+              "rows": [
+                [
+                  {
+                    "symbol": "sun"
+                  },
+                  {
+                    "symbol": "rain"
+                  },
+                  {
+                    "symbol": "snow"
+                  },
+                  {
+                    "symbol": "rain"
+                  },
+                  {
+                    "symbol": "sun"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "choices",
+              "rows": [
+                {
+                  "cue": "Wann schneit es?",
+                  "options": [
+                    "Dienstag",
+                    "Mittwoch"
+                  ]
+                },
+                {
+                  "cue": "Wie oft regnet es?",
+                  "options": [
+                    "zwei Tage",
+                    "drei Tage"
+                  ]
+                },
+                {
+                  "cue": "Wetter am Freitag?",
+                  "options": [
+                    "Wolken",
+                    "Sonne"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "hsu/3.3",
+        "area": "Natur und Umwelt",
+        "title": "Wind und bewegte Luft",
+        "task": {
+          "id": "hsu-wind",
+          "topicId": "hsu/3.3",
+          "title": "Wind und bewegte Luft",
+          "prompt": "Woran erkennst du Wind? Kreuze an.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "choices",
+              "rows": [
+                {
+                  "cue": "Das Windrad …",
+                  "options": [
+                    "steht still",
+                    "dreht sich"
+                  ]
+                },
+                {
+                  "cue": "Die Fahne …",
+                  "options": [
+                    "flattert",
+                    "hängt schlaff"
+                  ]
+                },
+                {
+                  "cue": "Die Blätter …",
+                  "options": [
+                    "liegen ruhig",
+                    "wirbeln herum"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "template": "duplex",
+    "subtitle": "Woche, Jahr und Wetter"
+  }
+}

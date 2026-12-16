@@ -1,0 +1,273 @@
+{
+  "format": "probenmaker",
+  "version": 2,
+  "grade": 1,
+  "probe": {
+    "subjectId": "deutsch",
+    "title": "Schriftlicher Leistungsnachweis im Fach Deutsch",
+    "date": "",
+    "sections": [
+      {
+        "topicId": "deutsch/2.2",
+        "area": "Lesen, Texte und Medien",
+        "title": "Große und kleine Buchstaben",
+        "task": {
+          "id": "de-paare",
+          "topicId": "deutsch/2.2",
+          "title": "Große und kleine Buchstaben",
+          "prompt": "Verbinde große und kleine Buchstaben in Paaren.",
+          "points": 5,
+          "blocks": [
+            {
+              "type": "match",
+              "left": [
+                "R",
+                "M",
+                "B",
+                "D",
+                "L"
+              ],
+              "right": [
+                "d",
+                "b",
+                "l",
+                "r",
+                "m"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "deutsch/2.2",
+        "area": "Lesen, Texte und Medien",
+        "title": "Silben lesen und Bilder erkennen",
+        "task": {
+          "id": "de-silben-lesen",
+          "topicId": "deutsch/2.2",
+          "title": "Silben lesen und Bilder erkennen",
+          "prompt": "Lies die Silben. Kreuze das Wort zum Bild an.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "choices",
+              "rows": [
+                {
+                  "cue": {
+                    "symbol": "nose"
+                  },
+                  "options": [
+                    "Ha-se",
+                    "Na-se",
+                    "Va-se"
+                  ]
+                },
+                {
+                  "cue": {
+                    "symbol": "flower"
+                  },
+                  "options": [
+                    "Blu-me",
+                    "Blu-se",
+                    "Bir-ne"
+                  ]
+                },
+                {
+                  "cue": {
+                    "symbol": "cloud"
+                  },
+                  "options": [
+                    "Wel-le",
+                    "Wol-le",
+                    "Wol-ke"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "deutsch/4.4",
+        "area": "Sprache und Sprachgebrauch",
+        "title": "Selbstlaute in Bildwörtern",
+        "task": {
+          "id": "de-selbstlaute",
+          "topicId": "deutsch/4.4",
+          "title": "Selbstlaute in Bildwörtern",
+          "prompt": "Welcher Selbstlaut fehlt? Schreibe ihn auf die Linien.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  {
+                    "symbol": "book"
+                  },
+                  {
+                    "symbol": "ball"
+                  },
+                  {
+                    "symbol": "moon"
+                  }
+                ],
+                [
+                  "B_ch",
+                  "B_ll",
+                  "M_nd"
+                ],
+                [
+                  null,
+                  null,
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "deutsch/2.3",
+        "area": "Lesen, Texte und Medien",
+        "title": "Leseverständnis am Frühstückstisch",
+        "task": {
+          "id": "de-zettel",
+          "topicId": "deutsch/2.3",
+          "title": "Leseverständnis am Frühstückstisch",
+          "prompt": "Lies den Zettel. Kreuze für jede Frage eine Antwort an.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Ida, ich bin im Garten. Bring mir bitte das Brot. Dein Papa"
+            },
+            {
+              "type": "choices",
+              "rows": [
+                {
+                  "cue": "Wer schreibt?",
+                  "options": [
+                    "Ida",
+                    "Papa"
+                  ]
+                },
+                {
+                  "cue": "Wo ist Papa?",
+                  "options": [
+                    "im Garten",
+                    "im Haus"
+                  ]
+                },
+                {
+                  "cue": "Was soll Ida bringen?",
+                  "options": [
+                    "Milch",
+                    "Brot"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "deutsch/4.3",
+        "area": "Sprache und Sprachgebrauch",
+        "title": "Artikel zu Wetterwörtern",
+        "task": {
+          "id": "de-artikel-wetter",
+          "topicId": "deutsch/4.3",
+          "title": "Artikel zu Wetterwörtern",
+          "prompt": "Welcher Artikel passt? Kreuze an.",
+          "points": 4,
+          "blocks": [
+            {
+              "type": "choices",
+              "rows": [
+                {
+                  "cue": "Wind",
+                  "options": [
+                    "der",
+                    "die",
+                    "das"
+                  ]
+                },
+                {
+                  "cue": "Wolke",
+                  "options": [
+                    "der",
+                    "die",
+                    "das"
+                  ]
+                },
+                {
+                  "cue": "Wetter",
+                  "options": [
+                    "der",
+                    "die",
+                    "das"
+                  ]
+                },
+                {
+                  "cue": "Regen",
+                  "options": [
+                    "der",
+                    "die",
+                    "das"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "deutsch/4.3",
+        "area": "Sprache und Sprachgebrauch",
+        "title": "Satzbau mit Wortkarten",
+        "task": {
+          "id": "de-satzbau",
+          "topicId": "deutsch/4.3",
+          "title": "Satzbau mit Wortkarten",
+          "prompt": "Bilde Sätze mit Punkt. Beginne mit dem Namen.",
+          "points": 4,
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "ein Buch",
+                  "Nina",
+                  "liest"
+                ]
+              ]
+            },
+            {
+              "type": "space",
+              "style": "primary",
+              "rows": 1
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "malt",
+                  "ein Haus",
+                  "Oli"
+                ]
+              ]
+            },
+            {
+              "type": "space",
+              "style": "primary",
+              "rows": 1
+            }
+          ]
+        }
+      }
+    ],
+    "template": "duplex",
+    "subtitle": "Buchstaben, Wörter und Sätze"
+  }
+}

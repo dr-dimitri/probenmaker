@@ -1,6 +1,6 @@
 import raw from './pool.json'
 import { addTask, examTitle, subjectOf, type Probe } from '../probe'
-import { bankSchema, topicIndex, writingSpace, type Task } from './schema'
+import { bankSchema, topicIndex, writingSpace, type Task, type Tile } from './schema'
 import { rulingLabel, rulings } from '../rulings'
 import { matchDetails } from '../search'
 
@@ -37,18 +37,27 @@ export function fillExample(probe: Probe) {
   return exampleTasks.reduce((p, task) => addTask(p, task), { ...probe, title })
 }
 
+const tileText = (item: Tile | null) => item === null ? '□' : typeof item === 'string' ? item : 'Bild'
+
 export function taskMatches(task: Task, query: string) {
   if (!query.trim()) return []
   const { topic } = topicIndex.get(task.topicId)!
   const details = task.blocks.flatMap(block => {
+    if (block.type === 'match') return ['Verbinden', ...block.left.map(tileText), ...block.right.map(tileText)]
+    if (block.type === 'choices') return ['Ankreuzen', ...block.rows.map(row =>
+      [tileText(row.cue), ...row.options].join(' · '))]
+    if (block.type === 'wordGrid') return ['Suchgitter', ...block.words]
     const space = writingSpace(block)
+    const table = block.type === 'table' ? ['Tabelle', ...(block.headers ?? []),
+      ...block.rows.map(row => row.map(tileText).join(' · '))] : []
     if (space) {
       const { style } = space
       const label = style === 'blank' ? 'Zeichenfläche' :
         (rulings[style].guides ? 'Schreiblinien' : 'Kästchen') + ' · ' + rulingLabel(style)
-      return block.type === 'pictures' ? ['Bild', label] : [label]
+      return block.type === 'pictures' ? ['Bild', label] : [...table, label]
     }
     switch (block.type) {
+      case 'table': return table
       case 'text': return [block.text]
       case 'image': return ['Bild', block.alt]
       case 'cells': return [block.style === 'boxes' ? 'Kästchen' : 'Rechnung',
