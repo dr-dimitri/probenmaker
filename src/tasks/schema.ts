@@ -56,7 +56,8 @@ export const blockSchema = z.discriminatedUnion('type', [
     items: many(z.strictObject({ symbol, count: z.int().min(1).max(10), second: number(10).optional() }), 4),
     answer: z.enum(['sum', 'word', 'letter', 'count', 'none']),
   }).refine(p => p.items.every(item => (item.count + (item.second ?? 0) <= 10) &&
-    (p.answer !== 'sum' || item.second !== undefined))),
+    (p.answer === 'sum' ? item.second !== undefined : item.second === undefined) &&
+    (p.answer !== 'none' || item.count <= 8))),
   z.strictObject({ type: z.literal('pattern'), items: many(symbol.nullable(), 10) }),
 ])
 

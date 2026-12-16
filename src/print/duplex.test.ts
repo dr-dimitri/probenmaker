@@ -1,0 +1,58 @@
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { expect, it } from 'vitest'
+import { PDFDocument } from 'pdf-lib'
+import { addTask, newExam, totalPoints } from '../probe'
+import { pool } from '../tasks/catalog'
+import { subjects } from '../curriculum/grade1'
+import { renderPdf } from './pdf'
+import { height, width } from './layout'
+
+const resolve = createRequire(import.meta.url).resolve
+const fonts = Promise.all([400, 700].map(weight =>
+  readFile(resolve('@fontsource/dm-sans/files/dm-sans-latin-' + weight + '-normal.woff'))))
+
+it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', async () => {
+  const [normal, bold] = await fonts
+  const blank = newExam()
+  const filled = pool.slice(0, 8).reduce((p, task) => addTask(p, task), newExam())
+  filled.title = '2. ' + filled.title
+  expect(totalPoints(filled)).toBe(33)
+  for (const [name, probe] of [['vorlage', blank], ['mathematik', filled]] as const) {
+    const { pages, file } = await renderPdf(probe, normal, bold)
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const pdf = await PDFDocument.load(bytes)
+    expect(pdf.getPages().map(p => p.getSize())).toEqual([{ width, height }, { width, height }])
+    const text = pages.map(sheet => sheet.labels.map(label => label.text))
+    expect(text[0]).toContain('Name:')
+    expect(text[1]).not.toContain('Name:')
+    expect(text[1]).toContain('Viel Erfolg!')
+    if (name === 'vorlage') {
+      expect(text.flat().join(' ')).not.toMatch(/Zeichne|Zerlege|Fisch|LISUM/)
+    } else {
+      expect(text[0]).toContain('5.')
+      expect(text[1]).toContain('6.')
+      expect(text[1]).toContain('/33')
+    }
+    await mkdir('tmp/pdfs', { recursive: true })
+    await writeFile('tmp/pdfs/' + name + '.pdf', bytes)
+  }
+})
+
+it('platziert alle Aufgaben auch bei mehreren Blättern innerhalb des Satzspiegels', async () => {
+  const [normal, bold] = await fonts
+  for (const subject of subjects.filter(s => ['mathematik', 'deutsch', 'hsu'].includes(s.id))) {
+    const probe = pool.reduce((p, task) => addTask(p, task), newExam(subject))
+    const { pages, file } = await renderPdf(probe, normal, bold)
+    const numbers = pages.flatMap(sheet => sheet.labels.map(l => l.text).filter(s => /^\d+\.$/.test(s)))
+    expect(numbers).toEqual(probe.sections.map((_, i) => (i + 1) + '.'))
+    for (const sheet of pages) {
+      for (const line of sheet.lines) {
+        expect(Math.max(line.y1, line.y2)).toBeLessThan(height - 50)
+        expect(Math.max(line.x1, line.x2)).toBeLessThan(width - 40)
+      }
+    }
+    await mkdir('tmp/pdfs', { recursive: true })
+    await writeFile('tmp/pdfs/pool-' + subject.id + '.pdf', new Uint8Array(await file.arrayBuffer()))
+  }
+})

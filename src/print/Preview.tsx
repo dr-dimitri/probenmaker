@@ -1,12 +1,27 @@
 import { useEffect, useRef } from 'react'
 import { Download, X } from 'lucide-react'
 import { download } from '../files'
-import { height, width } from './layout'
+import { height, width, type Sheet } from './layout'
 import type { Printable } from './pdf'
 
 interface Props {
   print: Printable
   onClose: () => void
+}
+
+export function Marks({ sheet }: { sheet: Sheet }) {
+  return <>
+    {sheet.art?.map((mark, i) => mark.kind === 'image'
+      ? <image key={i} x={mark.x} y={mark.y} href={mark.data} width={mark.w} height={mark.h}
+          aria-label={mark.alt} preserveAspectRatio="xMidYMid meet" />
+      : <path key={i} transform={'translate(' + mark.x + ' ' + mark.y + ') scale(' + mark.scale + ')'}
+          d={mark.d} fill={mark.fill ?? 'none'} stroke={mark.stroke ?? 'none'} strokeWidth={mark.weight / mark.scale} />)}
+    {sheet.lines.map((line, i) => <line key={i} x1={line.x1} x2={line.x2} y1={line.y1}
+      y2={line.y2} stroke={line.color} strokeWidth={line.thickness} />)}
+    {sheet.labels.map((label, i) => <text key={i} x={label.x} y={label.y}
+      fontSize={label.size} fontWeight={label.bold ? 700 : 400} fill={label.color}
+      xmlSpace="preserve">{label.text}</text>)}
+  </>
 }
 
 export function Preview({ print, onClose }: Props) {
@@ -27,11 +42,7 @@ export function Preview({ print, onClose }: Props) {
       {print.pages.map((sheet, page) => (
         <svg key={page} className="paper" viewBox={'0 0 ' + width + ' ' + height}
           aria-label={'Seite ' + (page + 1)} role="img">
-          {sheet.lines.map((line, i) => <line key={i} x1={line.x1} x2={line.x2} y1={line.y1}
-            y2={line.y2} stroke={line.color} strokeWidth={line.thickness} />)}
-          {sheet.labels.map((label, i) => <text key={i} x={label.x} y={label.y}
-            fontSize={label.size} fontWeight={label.bold ? 700 : 400} fill={label.color}
-            xmlSpace="preserve">{label.text}</text>)}
+          <Marks sheet={sheet} />
         </svg>
       ))}
     </div>

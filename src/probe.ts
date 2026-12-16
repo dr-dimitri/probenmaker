@@ -1,9 +1,14 @@
 import { subjects, type Area, type Subject, type Topic } from './curriculum/grade1'
+import { topicIndex, type Space, type Task } from './tasks/schema'
 
 export interface Section {
   topicId: string
   title: string
   area: string
+  task?: Task
+  space?: Space
+  points?: number
+  pageBreak?: boolean
 }
 
 export interface Probe {
@@ -11,6 +16,38 @@ export interface Probe {
   title: string
   date: string
   sections: Section[]
+  template?: 'duplex'
+  subtitle?: string
+}
+
+export function newExam(subject = subjects.find(s => s.id === 'mathematik')!): Probe {
+  return { ...newProbe(subject), template: 'duplex', title: examTitle(subject) }
+}
+
+export function examTitle(subject: Subject) {
+  return 'Schriftlicher Leistungsnachweis im Fach ' + subject.name
+}
+
+export function sectionId(section: Section) {
+  return section.task?.id ?? section.topicId
+}
+
+export function pointsFor(section: Section) {
+  return section.points ?? section.task?.points ?? 0
+}
+
+export function totalPoints(probe: Probe) {
+  return probe.sections.reduce((sum, section) => sum + pointsFor(section), 0)
+}
+
+export function addTask(probe: Probe, task: Task, index = probe.sections.length): Probe {
+  const entry = topicIndex.get(task.topicId)
+  if (entry?.subject.id !== probe.subjectId || probe.sections.some(s => s.task?.id === task.id)) return probe
+  const sections = [...probe.sections]
+  sections.splice(index, 0, {
+    topicId: task.topicId, area: entry.area.title, title: task.title, task: structuredClone(task),
+  })
+  return { ...probe, template: 'duplex', sections }
 }
 
 export function defaultTitle(subject: Subject) {
@@ -33,7 +70,7 @@ export function withTitle(probe: Probe): Probe {
 
 // Keep the chosen text with the probe, even if a future curriculum update renames it.
 export function toggleTopic(probe: Probe, area: Area, topic: Topic): Probe {
-  const remaining = probe.sections.filter(section => section.topicId !== topic.id)
+  const remaining = probe.sections.filter(section => sectionId(section) !== topic.id)
   if (remaining.length === probe.sections.length) {
     remaining.push({ topicId: topic.id, title: topic.title, area: area.title })
   }
