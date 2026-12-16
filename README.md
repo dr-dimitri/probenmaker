@@ -81,7 +81,8 @@ Aufgabe mit deinem neuen Text. Der Auftrag darf bis zu 150 Zeichen lang sein.
 
 ## Pool aktualisieren und Änderungen vorschlagen
 
-Bei eingerichtetem Datenabruf lädt die App im Hintergrund freigegebene Änderungen.
+Die App prüft beim Start und im laufenden Betrieb ungefähr alle fünf Minuten
+den öffentlichen Aufgabenpool. Sie übernimmt nur signierte, freigegebene Änderungen.
 Du kannst sofort mit dem letzten geprüften Stand arbeiten. Ändert sich zentral
 ein anderes Feld, etwa der Titel, bleibt dein eigener Auftrag erhalten. Bei zwei
 unterschiedlichen Aufträgen siehst du unter **Aufgabe ansehen** beide Fassungen.
@@ -189,8 +190,8 @@ die betroffenen Nummern vor dem Öffnen an. Das Original bleibt unverändert.
 ## Ohne Internet arbeiten
 
 Nach dem ersten vollständigen Laden der gebauten App sind auch Suche, Speichern,
-Vorschau und PDF-Export offline verfügbar. Für externe Links, den optionalen
-Poolabgleich und direkte Einreichungen ist eine Verbindung erforderlich.
+Vorschau und PDF-Export offline verfügbar. Für externe Links, den Poolabgleich
+und direkte Einreichungen ist eine Verbindung erforderlich.
 Die App lädt keine Proben hoch.
 
 Für den Offlinebetrieb einmal `npm run build` und dann `npm run preview` ausführen.
@@ -225,7 +226,9 @@ Ab Node.js 22.18 mit `npm ci` installieren. `npm run check` prüft die Typen und
   Probendatei für einen Vergleich unter `tmp/pdfs/`.
 
 Die [Synchronisation](docs/synchronisation.md) und der [optionale Einreichungsdienst](docs/einreichungen.md)
-sind getrennt konfigurierbar. Ohne Freischaltung bleiben beide Netzwege aus.
+sind getrennt konfigurierbar. Der Standardbuild prüft den öffentlichen Pool.
+Mit `VITE_POOL_KEYS='{}' npm run build` lässt sich ein rein lokaler Build erstellen.
+Der direkte Versand von Vorschlägen bleibt ohne gesonderte Einrichtung aus.
 Die Freigabeprüfung umfasst zusätzlich `npm run test:service` und `npm run test:flow`
 in einer vom Internet getrennten Testumgebung. Die Veröffentlichung verlangt eine
 erfolgreiche Prüfung für den aktuellen Commit auf `main`.

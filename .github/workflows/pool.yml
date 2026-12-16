@@ -1,5 +1,9 @@
 name: Freigegebenen Pool veröffentlichen
 on:
+  workflow_run:
+    workflows: ['Pooländerung freigeben']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
@@ -11,9 +15,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && vars.POOL_ENABLED == 'true'
+    if: >-
+      github.repository == 'dr-dimitri/probenmaker' && github.ref == 'refs/heads/main' &&
+      vars.POOL_ENABLED == 'true' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    environment: pool
     timeout-minutes: 15
     steps:
       - name: Erfolgreiche Freigabeprüfung für diesen Hauptbranch-Stand verlangen
@@ -30,25 +36,38 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - name: Zuletzt erfolgreich freigegebenen Redaktionscommit ermitteln
+        id: approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/freigabe.yml/runs?event=workflow_dispatch&branch=main&actor=dr-dimitri&status=success&per_page=1" \
+            | node --import tsx server/approved-commit.ts >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: steps.approval.outputs.commit
         with:
           repository: dr-dimitri/probenmaker-redaktion
-          ref: main
+          ref: ${{ steps.approval.outputs.commit }}
           path: private-data
           persist-credentials: false
-          token: ${{ secrets.REVIEW_READ_TOKEN }}
+          ssh-key: ${{ secrets.REVIEW_READ_KEY }}
+          sparse-checkout: /approved/
+          sparse-checkout-cone-mode: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: steps.approval.outputs.commit
         with:
           repository: dr-dimitri/probenmaker-pool
           ref: main
           path: public-data
-          token: ${{ secrets.PUBLISH_TOKEN }}
+          ssh-key: ${{ secrets.PUBLISH_KEY }}
       - run: npm run pool:publish -- private-data/approved public-data
+        if: steps.approval.outputs.commit
         env:
           POOL_PRIVATE_KEY: ${{ secrets.POOL_PRIVATE_KEY }}
           POOL_KEY_ID: ${{ vars.POOL_KEY_ID }}
-          POOL_KEYS: ${{ vars.POOL_KEYS }}
       - working-directory: public-data
+        if: steps.approval.outputs.commit
         run: |
           git config user.name "Probenmaker"
           git config user.email "github-actions[bot]@users.noreply.github.com"

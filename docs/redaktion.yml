@@ -13,7 +13,7 @@ jobs:
         with:
           repository: dr-dimitri/probenmaker
           ref: main
-          token: ${{ secrets.APP_READ_TOKEN }}
+          ssh-key: ${{ secrets.APP_READ_KEY }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -24,6 +24,8 @@ jobs:
           ref: main
           path: editorial
           persist-credentials: false
+          sparse-checkout: /approved/
+          sparse-checkout-cone-mode: false
       - name: Einzelne Datendatei ohne Checkout des Vorschlags prüfen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,7 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
-          path=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+          path=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=2" \
+            --jq 'select(length == 1 and .[0].status == "added") | .[0].filename')
           [[ "$path" =~ ^inbox/[a-f0-9-]{36}\.json$ || "$path" =~ ^approved/[0-9]{8}\.json$ ]]
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$path?ref=$HEAD_SHA" | head -c 33554433 > input.json
           ./node_modules/.bin/tsx server/check-inbox.ts editorial/approved input.json "$path"
