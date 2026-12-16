@@ -8,6 +8,7 @@ import { matchDetails } from '../search'
 export const { tasks: pool, grade: poolGrade } = bankSchema.parse(raw)
 
 export interface TaskPool {
+  state?: import('../sync/state').PoolState
   tasks: Task[]
   local: Map<string, 'customized' | 'personal'>
 }

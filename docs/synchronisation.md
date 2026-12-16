@@ -13,3 +13,9 @@ Ein vollständiger Stand hat `previous: null`, eine Änderung nennt die Vorgäng
 ```
 
 Die Tests in `src/sync` enthalten ausführbare Beispiele für Aufgaben, Vorschläge und Übernahmebestätigungen. Bestehende Aufgaben- und Probendateien bleiben eigenständige Formate.
+
+## Redaktionelle Vorschau
+
+Im Aufgabenpool unter „Aufgabe ansehen“ die Änderung auswählen. Die JSON-Datei enthält genau einen Vorschlag für eine Aufgabe. Für neue Aufgaben ist eine vollständige Auswahl erforderlich. Bei geänderten Aufgaben lassen sich einzelne Felder auswählen. Änderungen an Blöcken und Reihenfolge werden in der Redaktion als Gruppe geprüft.
+
+`npm run pool:review -- stand.json eingang.json prompt title` zeigt den Vergleich und die mögliche Teilannahme für Auftrag und Titel. Ohne Feldliste werden alle Felder geprüft. Der private Prüfstand enthält den vollständigen Stand als `pool` und die nach Vorschlags-ID indizierten Entscheidungen als `decisions`. Eine Vorschau verändert keine Datei. Identische Feldwerte erscheinen als `equal`, fremde Änderungen als `conflict`, bereits bearbeitete Felder als `processed`. Nur die Redaktion gibt Änderungen frei.

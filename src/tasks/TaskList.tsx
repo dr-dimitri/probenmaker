@@ -6,6 +6,7 @@ import { savePoolTask } from '../storage'
 import { pack } from './transfer'
 import { topicIndex, type Task } from './schema'
 import { searchTasks, taskMatches, type TaskPool } from './catalog'
+import { ProposalDialog, type Selection } from './ProposalDialog'
 import { PromptDialog } from './PromptDialog'
 import { TaskArt } from './TaskArt'
 
@@ -26,10 +27,12 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
   const { tasks } = catalog
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string[]>([])
+  const [selection, setSelection] = useState<Selection>()
   const [editing, setEditing] = useState<Task>()
   const topics = [...new Set(searchTasks(tasks, probe.subjectId, '').map(task => task.topicId))]
   const matches = searchTasks(tasks, probe.subjectId, query, selected)
   return <>
+    {selection && <ProposalDialog {...selection} onClose={() => setSelection(undefined)} />}
     {editing && <PromptDialog task={editing} scope="pool" onClose={() => setEditing(undefined)}
       onApply={async next => {
         await savePoolTask(next, editing)
@@ -58,6 +61,7 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
         const active = probe.sections.some(s => s.task?.id === task.id)
         const evidence = taskMatches(task, query)
         const local = catalog.local.get(task.id)
+        const entry = catalog.state?.entries.get(task.id)
         const customized = local === 'customized'
         return <div key={task.id} className={'task-card' + (active ? ' picked' : '')}>
           <button className="task-row" draggable={!active}
@@ -87,6 +91,8 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
             <summary>Aufgabe ansehen</summary>
             {open.includes(task.id) && <TaskArt task={task} />}
             {local && <div className="flex flex-wrap gap-4 mt-3">
+              {entry && !entry.deleted && <button className="link" aria-haspopup="dialog"
+                onClick={() => setSelection({ entry, revision: catalog.state!.meta.revision })}>Änderung vorschlagen</button>}
               <button className="link" onClick={() => download({ file: pack([task], customized), filename: task.id + '.aufgaben.json' })}>
                 Aufgabe sichern
               </button>
