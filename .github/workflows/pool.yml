@@ -1,0 +1,51 @@
+name: Freigegebenen Pool veröffentlichen
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: pool-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.POOL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: pool
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dr-dimitri/probenmaker-redaktion
+          ref: main
+          path: private-data
+          persist-credentials: false
+          token: ${{ secrets.REVIEW_READ_TOKEN }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dr-dimitri/probenmaker-pool
+          ref: main
+          path: public-data
+          token: ${{ secrets.PUBLISH_TOKEN }}
+      - run: npm run pool:publish -- private-data/approved public-data
+        env:
+          POOL_PRIVATE_KEY: ${{ secrets.POOL_PRIVATE_KEY }}
+          POOL_KEY_ID: ${{ vars.POOL_KEY_ID }}
+          POOL_KEYS: ${{ vars.POOL_KEYS }}
+      - working-directory: public-data
+        run: |
+          git config user.name "Probenmaker"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- '*.json'
+          if ! git diff --cached --quiet; then
+            git commit -m "Veröffentliche geprüften Stand"
+            git push origin HEAD:main
+          fi

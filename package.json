@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "check": "tsc --noEmit",
     "test": "vitest run src",
-    "pool:review": "tsx server/review.ts"
+    "pool:review": "tsx server/review.ts",
+    "pool:publish": "tsx server/publish.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
