@@ -13,6 +13,7 @@ export interface Entry {
   // Sparse. For an untouched field the verified central value itself is the basis.
   bases: Record<string, Basis>
   edits: Record<string, number>
+  confirmed?: Record<string, number>
   variants: (Task | null)[]
   conflicts: string[]
   retry?: boolean
