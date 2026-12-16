@@ -2,32 +2,84 @@
 
 Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 
-## Proben bearbeiten
+## Die erste Probe erstellen
 
-Im **Editor** ein Fach wählen, nach Stichwörtern suchen und Themen mit dem Plus
-übernehmen. Die Reihenfolge lässt sich per Pfeil ändern. Der Titel ist frei wählbar,
-das Datum optional. Aufgaben und Word-Vorlagen folgen später.
+1. Öffne im **Editor** den Bereich **Aufgaben** und wähle das Fach. Du kannst im
+   Aufgabentext suchen und nach Thema filtern. **Aufgabe ansehen** zeigt die Aufgabe
+   mit Bildern und Schreibflächen.
+2. Ziehe eine Aufgabe in den Entwurf oder klicke auf das Plus. Unter **Lehrplan**
+   kannst du auch ein Thema mit Kästchen, Linien, Erstklasslineatur oder einem
+   freien Zeichenfeld hinzufügen. Das geht in allen 13 Fächern.
+3. Passe Titel, Datum und Punkte an. Ziehe am Griff oder benutze die Pfeile zum
+   Sortieren. **Schreibflächen anpassen** ändert Art und Zeilenzahl in dieser
+   Probe. Mit **Auf neuer Seite beginnen** kannst du den Umbruch vorgeben.
+4. Prüfe die Seiten in der **Vorschau**. **PDF exportieren** lädt die Fassung
+   direkt herunter, auch ohne vorheriges Speichern. Zum Drucken DIN A4,
+   100 % und beidseitigen Druck an der langen Kante wählen.
+
+Mit **Beispiel mit 8 Aufgaben laden** kannst du im leeren Mathematikentwurf
+eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
+
+| Datei | Verwendung |
+| --- | --- |
+| [Leere A4-Vorlage](output/pdf/probenvorlage-klasse-1.pdf) | Vorder- und Rückseite zum Ausdrucken |
+| [Beispiel Mathematik](output/pdf/beispiel-mathematik-klasse-1.pdf) | Derselbe Aufbau mit Aufgaben und leeren Antwortfeldern |
+| [Bearbeitbares Beispiel](output/beispiel-mathematik-klasse-1.probenmaker.json) | **Meine Proben → Datei öffnen** |
+| [Zwei neue Bildaufgaben](output/bildaufgaben.aufgaben.json) | **Eigene Aufgaben → Datei importieren**, danach in Mathematik und Deutsch verfügbar |
+
+## Vorlagen
+
+Der **Leistungsnachweis** ist als zweiseitiges A4-Blatt angelegt. Der Kopf enthält
+Name, Datum und Klasse, darunter Titel und Untertitel. Bleibt der Untertitel leer,
+erscheint der gemeinsame Lernbereich, falls es genau einen gibt. Die linke Spalte
+ist 17 mm breit. Sie enthält Aufgabennummern und Platz für die Bewertung.
+
+Leer hat die Vorlage fünf Felder vorn und drei hinten. Beim Befüllen passen sich
+die Zeilen an den Platzbedarf an. Zwei geeignete kurze Aufgaben stehen nebeneinander.
+Bei längeren Proben kommen weitere Seiten hinzu. Jede Aufgabe bleibt zusammen.
+Die letzte Seite enthält das Feld für die Gesamtpunktzahl und den Abschlussgruß.
+Eine einzelne Aufgabenzeile lässt die Rückseite als zusätzliche Schreibfläche frei.
+
+Das **Schreibblatt** bleibt für ältere Proben und reine Themenlisten verfügbar.
+Das Einfügen einer Poolaufgabe wechselt zum Leistungsnachweis.
+
+## Aufgabenpool erweitern
+
+Mitgeliefert sind 26 Aufgaben für Mathematik, fünf für Deutsch und zwei für
+Heimat- und Sachunterricht. Davon sind 21 Bearbeitungen von frei lizenzierten
+[LISUM-Karteikarten](src/tasks/QUELLEN.md). Auf den betreffenden PDF-Seiten
+verlinkt der Quellenhinweis das Original und die Lizenz.
+
+Über **Eigene Aufgaben → Aufgabe anlegen** kannst du ein Thema wählen, einen
+Auftrag eingeben und ein zugeschnittenes PNG- oder JPEG-Bild mit einer Schreibfläche
+kombinieren. Das Bild wird im Browser verarbeitet. Prüfe vorher, ob Namen,
+Handschrift oder Lösungen im Bild zu sehen sind. Die App erkennt sie nicht automatisch.
+
+Für Aufgaben mit mehreren Bausteinen gibt es das [Aufgabenformat](docs/aufgabenformat.md).
+Eine `.aufgaben.json` kann mehrere Aufgaben und Fächer enthalten. **Aufgabe ansehen**
+bietet bei eigenen Aufgaben auch **Aufgabe sichern** und **Aus Pool löschen**.
+Bereits eingefügte Aufgaben bleiben als Kopien im Entwurf und in gespeicherten Proben.
+
+## Speichern und übertragen
 
 **Speichern** legt den aktuellen Entwurf in IndexedDB ab. Unter **Meine Proben**
 kannst du ihn wieder öffnen, als separate Kopie weiterbearbeiten oder löschen.
 Änderungen an einer geöffneten Probe werden erst beim erneuten Speichern übernommen.
 Der Speicher ist an Browserprofil und Webadresse einschließlich Port gebunden.
-Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können Proben
+Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können eigene Aufgaben und Proben
 verloren gehen.
 
 Mit **Als Datei sichern** neben dem jeweiligen Eintrag lädst du eine bearbeitbare
 `.probenmaker.json` herunter. **Datei öffnen** liest die Sicherung auf diesem
 oder einem anderen Gerät als neuen Entwurf ein. Bestehende Proben bleiben erhalten.
 
-**Vorschau** zeigt das schlichte A4-Layout. **PDF exportieren** lädt die aktuelle
-Fassung direkt herunter, auch ohne vorheriges Speichern. Jeder Abschnitt bekommt
-Platz zum Schreiben, in Mathematik mit Kästchen. Ein Entwurf ohne Themen ergibt
-ein leeres Schreibblatt. Die PDF-Datei und die Schriftarten werden lokal verarbeitet.
+Die Sicherung enthält alle ausgewählten Aufgaben samt Bildern. Ältere Dateien
+der Version 1 können weiter geöffnet werden.
 
 ## Ohne Internet arbeiten
 
 Nach dem ersten vollständigen Laden der gebauten App sind auch Suche, Speichern,
-Vorschau und PDF-Export offline verfügbar. Nur die Links zu den Originallehrplänen
+Vorschau und PDF-Export offline verfügbar. Nur die Links zu externen Quellen
 benötigen Internet. Die App hat kein Backend und lädt keine Proben hoch.
 
 Für den Offlinebetrieb einmal `npm run build` und dann `npm run preview` ausführen.
@@ -58,3 +110,5 @@ Ab Node.js 22.18 mit `npm ci` installieren. `npm run check` prüft die Typen und
 - `npm run preview` zeigt den letzten Build im Browser an.
 - `npx playwright install chromium webkit` installiert die Testbrowser einmalig.
   Nach dem Build prüft `npm run test:e2e` die Desktop- und Mobilansicht.
+- `WRITE_EXAMPLES=1 npm test` erzeugt die PDFs und die zugehörige
+  Probendatei für einen Vergleich unter `tmp/pdfs/`.
