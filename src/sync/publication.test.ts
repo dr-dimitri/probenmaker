@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { mkdtemp, readFile, readdir } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pool } from '../tasks/catalog'
@@ -8,6 +8,7 @@ import { curve, filename, verifyFile, verifyManifest } from './manifest'
 import { applyRelease } from './accept'
 import { edit, initialState } from './state'
 import { propose } from './patch'
+import { readJournal } from '../../server/journal'
 
 async function signing(id: string) {
   const pair = await crypto.subtle.generateKey(curve, true, ['sign', 'verify']) as CryptoKeyPair
@@ -26,7 +27,7 @@ it('veröffentlicht nur vollständige Stände, holt nach und erlaubt einen Schl�
   await publish(dir, journal, keys, first)
   const one = await read()
   journal.push({ kind: 'update', version: 1, tasks: [{ ...pool[0], prompt: 'D' }], deleted: [pool[1].id] })
-  await expect(publish(dir, journal, keys, next, () => { throw new Error('Abbruch') })).rejects.toThrow()
+  await expect(publish(dir, journal, keys, next, { interrupt() { throw new Error('Abbruch') } })).rejects.toThrow()
   expect(await read()).toEqual(one)
   const result = await publish(dir, journal, keys, next)
   const head = await verifyManifest(await read(), keys)
@@ -52,6 +53,35 @@ it('veröffentlicht nur vollständige Stände, holt nach und erlaubt einen Schl�
   await publish(dir, [...journal, { kind: 'update', version: 1, tasks: pool.slice(0, 2),
     restore: [pool[1].id], deleted: [] }], keys, next)
   expect((await read()).revision).toBe(3)
+})
+
+it('bindet den Startbestand und erlaubt pro Freigabe nur eine neue Revision oder dieselbe Wiederholung', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'freigabe-'))
+  const signer = await signing('key')
+  const send = (journal: unknown[]) => publish(dir, journal, { key: signer.public }, signer, { single: true })
+  const initial = { version: 1, kind: 'update', tasks: [], deleted: [] }
+  const next = { ...initial, deleted: [pool[0].id] }
+  await expect(send([])).rejects.toThrow('eigene Freigabe')
+  await expect(send([initial, next])).rejects.toThrow('eigene Freigabe')
+  expect(await readdir(dir)).toEqual([])
+  const first = await send([initial])
+  expect(first.pool.tasks).toHaveLength(107)
+  const manifest = () => readFile(join(dir, 'manifest.json'), 'utf8')
+  const published = await manifest()
+  expect(JSON.parse(published).history).toBe('a7eef4f9695b4bd6ae806af343e014275406ee2178d301e2bdd71c4f1a869a61')
+  await send([initial])
+  await expect(send([next])).rejects.toThrow('Veränderte Historie')
+  await expect(send([initial, next, initial])).rejects.toThrow('eigene Freigabe')
+  expect(await manifest()).toBe(published)
+  expect((await send([initial, next])).pool.revision).toBe(2)
+})
+
+it('folgt im Freigabejournal keinen verlinkten Ordnern oder Dateien', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'verweise-'))
+  await symlink(dir, join(dir, 'approved'), 'dir')
+  await expect(readJournal(join(dir, 'approved')).next()).rejects.toThrow('Freigabeordner')
+  await symlink(join(dir, 'approved'), join(dir, '00000001.json'))
+  await expect(readJournal(dir).next()).rejects.toThrow('Freigabedatei')
 })
 
 it('lässt die Redaktion vor der ersten Freigabe starten und verhindert Lücken im Journal', async () => {

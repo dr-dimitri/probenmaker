@@ -83,7 +83,7 @@ async function immutable(directory: string, release: Release) {
 // Replay the reviewed, append-only journal. The public branch never contains
 // patch bodies, private filenames, decisions or signing material.
 export async function publish(directory: string, journal: unknown[], keys: Keys,
-  signing: { id: string; key: CryptoKey }, interrupt?: () => void) {
+  signing: { id: string; key: CryptoKey }, options: { single?: boolean; interrupt?: () => void } = {}) {
   const file = join(directory, 'manifest.json')
   const old = await readFile(file, 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error
@@ -91,6 +91,9 @@ export async function publish(directory: string, journal: unknown[], keys: Keys,
   })
   const head = old ? await verifyManifest(JSON.parse(old), keys) : undefined
   if (head && head.revision > journal.length) throw new Error('Verkürzte Historie')
+  if (options.single && (!journal.length || journal.length > (head?.revision ?? 0) + 1)) {
+    throw new Error('Für jede neue Revision ist eine eigene Freigabe nötig')
+  }
   let state = baseline()
   for (const task of state.pool.tasks) await validateTask(task)
   let history = hash(state.pool)
@@ -108,7 +111,7 @@ export async function publish(directory: string, journal: unknown[], keys: Keys,
     }
     deltas.push(await immutable(directory, result.delta))
     if (deltas.length > 32) deltas.shift()
-    interrupt?.()
+    options.interrupt?.()
     const full = await immutable(directory, state.pool)
     const manifest = await sign({ version: 1, revision, previous: revision - 1,
       key: signing.id, deltas, full, history }, signing.key)

@@ -5,6 +5,7 @@ import { advance, baseline } from './publication'
 
 // Preview, CI and publication must use the same ordering and reject gaps.
 export async function* readJournal(directory: string) {
+  if (!(await lstat(directory)).isDirectory()) throw new Error('Ungültiger Freigabeordner')
   let index = 0
   for (const name of (await readdir(directory)).sort()) {
     if (name === '.gitkeep') continue
