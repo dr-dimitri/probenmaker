@@ -1,6 +1,7 @@
 import raw from './pool.json'
 import { addTask, examTitle, subjectOf, type Probe } from '../probe'
 import { bankSchema, topicIndex, type Task } from './schema'
+import { matchDetails } from '../search'
 
 export const pool = bankSchema.parse(raw).tasks
 const exampleTasks = [
@@ -12,24 +13,26 @@ export function fillExample(probe: Probe) {
   return exampleTasks.reduce((p, task) => addTask(p, task), { ...probe, title })
 }
 
-function normalize(value: string) {
-  return value.toLowerCase().replaceAll('ß', 'ss').replaceAll('ä', 'ae')
-    .replaceAll('ö', 'oe').replaceAll('ü', 'ue')
+export function taskMatches(task: Task, query: string) {
+  if (!query.trim()) return []
+  const { topic } = topicIndex.get(task.topicId)!
+  const details = task.blocks.flatMap(block => {
+    switch (block.type) {
+      case 'text': return [block.text]
+      case 'image': return ['Bild', block.alt]
+      case 'space': return [{ primary: 'Schreiblinien', grid: 'Kästchen', lines: 'Linien', blank: 'Zeichenfläche' }[block.style]]
+      case 'cells': return [block.style === 'boxes' ? 'Kästchen' : 'Rechnung',
+        ...block.rows.map(row => row.map(cell => cell ?? '□').join(' '))]
+      default: return ['Bild']
+    }
+  })
+  return matchDetails(query, [task.title, topic.title], [task.prompt, ...details])
 }
 
 export function searchTasks(tasks: Task[], subjectId: string, query: string, topicId = '') {
-  const words = normalize(query.trim()).split(/\s+/)
   return tasks.filter(task => {
-    const { subject, topic, area } = topicIndex.get(task.topicId)!
-    if (subject.id !== subjectId || (topicId && topic.id !== topicId)) return false
-    const text = task.blocks.map(block => {
-      if (block.type === 'text') return block.text
-      if (block.type === 'image') return block.alt
-      if (block.type === 'space') return { primary: 'Schreiblinien', grid: 'Kästchen', lines: 'Linien', blank: 'Freifläche' }[block.style]
-      if (block.type === 'cells') return block.style === 'boxes' ? 'Kästchen' : 'Rechnung'
-      return 'Bild'
-    })
-    const key = normalize([task.title, task.prompt, topic.title, topic.keywords, area.title, ...text].join(' '))
-    return words.every(word => key.includes(word))
+    const entry = topicIndex.get(task.topicId)
+    if (entry?.subject.id !== subjectId || (topicId && task.topicId !== topicId)) return false
+    return taskMatches(task, query) !== null
   })
 }

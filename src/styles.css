@@ -153,6 +153,7 @@ select { padding-right: 8px; font-weight: 550; text-overflow: ellipsis; }
 .task-row:active, .handle:active { cursor: grabbing; }
 .task-row strong { font-weight: 660; }
 .task-row .detail { display: block; margin-top: 2px; }
+.search-match { display: block; margin-top: 4px; font-size: 13px; font-weight: 540; color: var(--primary); }
 .task-row:hover strong, .picked strong { color: var(--primary); }
 .points-caption { font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--muted); }
 .picked { background: #f9f8ff; border-color: #b6b0f3; }

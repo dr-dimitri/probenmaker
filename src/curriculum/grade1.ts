@@ -1,9 +1,12 @@
+import { matchDetails } from '../search'
+
 // The ids mirror the official URL slugs and section numbers, not the display order.
 // Labels are short editorial descriptions. See the linked syllabus for the competencies.
 export interface Topic {
   id: string
   title: string
   keywords: string
+  matches?: string[]
 }
 
 export interface Area {
@@ -251,18 +254,12 @@ export const subjects: Subject[] = [
   ], '1–4'),
 ]
 
-function normalize(text: string) {
-  return text.toLowerCase().replaceAll('ß', 'ss').replaceAll('ä', 'ae')
-    .replaceAll('ö', 'oe').replaceAll('ü', 'ue')
-}
-
 export function searchAreas(subject: Subject, query: string): Area[] {
-  const words = normalize(query.trim()).split(/\s+/)
-  if (!words[0]) return subject.areas
+  if (!query.trim()) return subject.areas
   return subject.areas.flatMap(area => {
-    const topics = area.topics.filter(topic => {
-      const index = normalize([subject.name, area.title, topic.id, topic.title, topic.keywords].join(' '))
-      return words.every(word => index.includes(word))
+    const topics = area.topics.flatMap(topic => {
+      const matches = matchDetails(query, [area.title, topic.title], [topic.id.split('/')[1], ...topic.keywords.split(' ')])
+      return matches ? [{ ...topic, matches }] : []
     })
     return topics.length ? [{ ...area, topics }] : []
   })

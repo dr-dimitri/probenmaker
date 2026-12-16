@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: './tests',
   use: { baseURL, locale: 'de-DE', screenshot: 'only-on-failure' },
   webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4187 --strictPort',
+    command: 'npm run preview -- --mode test --host 127.0.0.1 --port 4187 --strictPort',
     url: baseURL,
   },
   projects: [

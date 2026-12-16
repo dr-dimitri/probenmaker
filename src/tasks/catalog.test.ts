@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { pool, searchTasks } from './catalog'
+import { pool, searchTasks, taskMatches } from './catalog'
 import { bankSchema, taskSchema } from './schema'
 
 it('liefert nur passende Aufgaben zum Fach und Thema', () => {
@@ -7,6 +7,14 @@ it('liefert nur passende Aufgaben zum Fach und Thema', () => {
   expect(searchTasks(pool, 'mathematik', 'KaeStchen', 'mathematik/1.3')).toHaveLength(3)
   expect(searchTasks(pool, 'deutsch', 'Bild').map(t => t.id)).toContain('anlaute')
   expect(searchTasks(pool, 'deutsch', 'fisch')).toHaveLength(0)
+})
+
+it('durchsucht konkrete Aufgaben ohne geerbte Lehrplan-Stichwörter', () => {
+  for (const term of ['Hundert', '100', 'Division']) expect(searchTasks(pool, 'mathematik', term)).toEqual([])
+  const example = { ...pool[0], prompt: 'Male hundert Punkte.', blocks: [{ type: 'text' as const, text: 'Es sind 100.' }] }
+  expect(searchTasks([...pool, example], 'mathematik', ' HUNDERT   punkte ')).toEqual([example])
+  expect(taskMatches(example, 'hundert 100')).toEqual([example.prompt, 'Es sind 100.'])
+  expect(taskMatches(example, '10')).toBeNull()
 })
 
 it('akzeptiert weder doppelte Kennungen noch ungültige Daten oder externe Bilder', () => {

@@ -7,7 +7,7 @@ import { drawTask } from '../print/blocks'
 import { Marks } from '../print/Preview'
 import { contentWidth } from '../print/duplex'
 import { cards, lisum, topicIndex, type Task } from './schema'
-import { pool, searchTasks } from './catalog'
+import { pool, searchTasks, taskMatches } from './catalog'
 
 export const taskMime = 'application/x-probenmaker-task'
 export const sectionMime = 'application/x-probenmaker-section'
@@ -53,6 +53,7 @@ export function TaskList({ tasks, probe, onPick, onDelete }: Props) {
     <div className="bank-items">
       {matches.map(task => {
         const active = probe.sections.some(s => s.task?.id === task.id)
+        const evidence = taskMatches(task, query)
         return <div key={task.id} className={'task-card' + (active ? ' picked' : '')}>
           <button className="task-row" draggable={!active}
             onDragStart={e => {
@@ -63,6 +64,7 @@ export function TaskList({ tasks, probe, onPick, onDelete }: Props) {
             <span className="grow">
               <strong>{task.title}</strong>
               <span className="detail">{topicIndex.get(task.topicId)!.topic.title}</span>
+              {!!evidence?.length && <span className="search-match">{evidence.join(' · ')}</span>}
             </span>
             <span className="points-caption">{task.points} P.</span>
             <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>

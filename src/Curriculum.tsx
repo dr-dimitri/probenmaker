@@ -52,7 +52,9 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
       <button key={topic.id} className={'topic ' + (standalone ? 'standalone' : '')}
         aria-pressed={active} onClick={() => onTopic(area, topic)}>
         {standalone && <span className="number">{area.number}</span>}
-        <span className="grow">{topic.title}</span>
+        <span className="grow">{topic.title}
+          {!!topic.matches?.length && <span className="search-match">{topic.matches.join(' · ')}</span>}
+        </span>
         <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
       </button>
     )

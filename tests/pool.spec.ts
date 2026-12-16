@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test'
 
+test('Aufgabensuche zeigt den Fundort und übernimmt keine Stichwörter aus dem Lehrplan', async ({ page }) => {
+  await page.goto('./')
+  const query = page.getByLabel('Aufgaben durchsuchen')
+  await query.fill('hundert')
+  await expect(page.locator('.task-card')).toHaveCount(0)
+  await expect(page.getByText('Keine passenden Aufgaben gefunden.')).toBeVisible()
+  await query.fill('plusaufgabe ergebnis')
+  await expect(page.locator('.task-card')).toHaveCount(1)
+  await expect(page.locator('.task-card')).toContainText('Plusaufgabe mit Ergebnis')
+  await page.getByRole('button', { name: 'Lehrplan' }).click()
+  await page.getByLabel('Themen durchsuchen').fill('hundert')
+  await expect(page.locator('.topic')).toContainText('Hundert')
+})
+
 test('Leere Vorlage, Beispiel, Punkte und beidseitige Vorschau', async ({ page }) => {
   await page.goto('./')
   const preview = page.getByRole('button', { name: 'Vorschau', exact: true })
