@@ -8,7 +8,8 @@ import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
 import { addTask, defaultTitle, examTitle, newExam, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
 import { pool } from './tasks/catalog'
-import { listProbes, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
+import type { Task } from './tasks/schema'
+import { listProbes, personalTasks, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
 
 export function App() {
@@ -21,6 +22,16 @@ export function App() {
   const [error, setError] = useState('')
   const [preview, setPreview] = useState<Printable>()
   const [printing, setPrinting] = useState(false)
+  const [custom, setCustom] = useState<Task[]>([])
+  const tasks = [...custom, ...pool]
+
+  useEffect(() => {
+    const subscription = personalTasks.subscribe({
+      next: setCustom,
+      error: () => setError('Eigene Aufgaben konnten in diesem Browser nicht geladen werden.'),
+    })
+    return () => subscription.unsubscribe()
+  }, [])
 
   useEffect(() => {
     if (!dirty) return
@@ -156,13 +167,13 @@ export function App() {
               <a href="#start"><ArrowUp size={16} />Zum Anfang</a>
               <a href="#entwurf">Zum Entwurf ({probe.sections.length})<ArrowDown size={16} /></a>
             </div>
-            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} tasks={pool}
+            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} tasks={tasks}
               onPick={task => {
                 const left = probe.sections.filter(s => s.task?.id !== task.id)
                 edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
               }}
               onTopic={(area, topic) => edit(toggleTopic(probe, area, topic))} />
-            <Editor probe={probe} tasks={pool} onChange={edit} onPreview={() => print(true)} />
+            <Editor probe={probe} tasks={tasks} onChange={edit} onPreview={() => print(true)} />
           </div>
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}

@@ -1,31 +1,35 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import type { Probe } from '../probe'
+import { download } from '../files'
+import { pack } from './transfer'
 import { drawTask } from '../print/blocks'
 import { Marks } from '../print/Preview'
 import { contentWidth } from '../print/duplex'
 import { cards, lisum, topicIndex, type Task } from './schema'
-import { searchTasks } from './catalog'
+import { pool, searchTasks } from './catalog'
 
 export const taskMime = 'application/x-probenmaker-task'
 export const sectionMime = 'application/x-probenmaker-section'
 
-export function TaskArt({ task }: { task: Task }) {
+export const TaskArt = memo(function TaskArt({ task }: { task: Task }) {
   const width = contentWidth(false)
   const { drawing, height } = drawTask(task, width, (text, size) => text.length * size * .58)
   return <svg className="task-art" viewBox={[-2, -2, width + 4, height + 4].join(' ')}
     role="img" aria-label={task.prompt}><Marks sheet={drawing} /></svg>
-}
+})
 
 interface Props {
   tasks: Task[]
   probe: Probe
   onPick: (task: Task) => void
+  onDelete: (task: Task) => void
 }
 
-export function TaskList({ tasks, probe, onPick }: Props) {
+export function TaskList({ tasks, probe, onPick, onDelete }: Props) {
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState('')
+  const [open, setOpen] = useState<string[]>([])
   const topics = [...new Set(searchTasks(tasks, probe.subjectId, '').map(task => task.topicId))]
   const matches = searchTasks(tasks, probe.subjectId, query, topic)
   return <>
@@ -63,13 +67,23 @@ export function TaskList({ tasks, probe, onPick }: Props) {
             <span className="points-caption">{task.points} P.</span>
             <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
           </button>
-          <details>
-            <summary>Aufgabe ansehen</summary>
-            <TaskArt task={task} />
+          <details open={open.includes(task.id)} onToggle={event => {
+            const expanded = event.currentTarget.open
+            setOpen(list => expanded === list.includes(task.id) ? list :
+              expanded ? [...list, task.id] : list.filter(id => id !== task.id))
+          }}>
+            <summary>Aufgabe ansehen{!pool.includes(task) && ' · Eigene Aufgabe'}</summary>
+            {open.includes(task.id) && <TaskArt task={task} />}
             {task.card && <div className="attribution">
               Bearbeitet nach <a href={lisum.url + '#page=' + cards[task.card]} target="_blank" rel="noreferrer">
                 LISUM 2020, Karte {task.card} <ArrowUpRight size={12} />
               </a> · <a href={lisum.licenseUrl} target="_blank" rel="noreferrer">{lisum.license}</a>
+            </div>}
+            {!pool.includes(task) && <div className="flex flex-wrap gap-4 mt-3">
+              <button className="link" onClick={() => download({ file: pack([task]), filename: task.id + '.aufgaben.json' })}>
+                Aufgabe sichern
+              </button>
+              <button className="link" onClick={() => onDelete(task)}>Aus Pool löschen</button>
             </div>}
           </details>
         </div>

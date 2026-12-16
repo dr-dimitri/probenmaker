@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { ArrowUpRight, BookOpen, Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import { TaskList } from './tasks/TaskList'
-import type { Task } from './tasks/schema'
+import { NewTask } from './tasks/NewTask'
+import { topicIndex, type Task } from './tasks/schema'
+import { deleteTask } from './storage'
 import { searchAreas, subjects, type Area, type Subject, type Topic } from './curriculum/grade1'
 import { subjectOf, type Probe } from './probe'
 
@@ -20,6 +22,29 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
   const [expanded, setExpanded] = useState(['1'])
   const areas = searchAreas(subject, query)
   const filtering = query.trim() !== ''
+  const [dialog, setDialog] = useState(false)
+  const [message, setMessage] = useState('')
+  const [revision, setRevision] = useState(0)
+
+  function added(items: Task[]) {
+    const names = new Set(items.map(item => topicIndex.get(item.topicId)!.subject.name))
+    setMessage((items.length === 1 ? '1 Aufgabe' : items.length + ' Aufgaben') + ' gespeichert für ' + [...names].join(', ') + '.')
+    setDialog(false)
+    if (names.has(subject.name)) {
+      setShowPool(true)
+      setRevision(n => n + 1)
+    }
+  }
+
+  async function remove(task: Task) {
+    if (!confirm('„' + task.title + '“ aus dem Pool löschen? Deine Proben behalten die Aufgabe.')) return
+    try {
+      await deleteTask(task.id)
+      setMessage('Aufgabe aus dem Pool gelöscht.')
+    } catch {
+      setMessage('Die Aufgabe konnte nicht gelöscht werden.')
+    }
+  }
 
   function topicButton(area: Area, topic: Topic, standalone = false) {
     const active = probe.sections.some(s => !s.task && s.topicId === topic.id)
@@ -37,10 +62,13 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
     <section className="panel syllabus" aria-labelledby="curriculum-title">
       <div className="panel-head">
         <h2 id="curriculum-title"><BookOpen />Aufgabenpool</h2>
-        <a className="link" href={subject.source} target="_blank" rel="noreferrer">
-          LehrplanPLUS <ArrowUpRight size={15} />
-        </a>
+        <button className="link" onClick={() => setDialog(true)}><Plus size={16} />Eigene Aufgaben</button>
       </div>
+      {dialog && <NewTask subject={subject} tasks={tasks} onClose={() => setDialog(false)} onSaved={added} />}
+      {message && <div className="task-notice">
+        <span aria-live="polite">{message}</span>
+        <button className="icon-btn" aria-label="Hinweis schließen" onClick={() => setMessage('')}><X /></button>
+      </div>}
       <label className="field">
         Fach
         <span className="select-wrap">
@@ -57,7 +85,7 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
         <button aria-pressed={showPool} onClick={() => setShowPool(true)}>Aufgaben</button>
         <button aria-pressed={!showPool} onClick={() => setShowPool(false)}>Lehrplan</button>
       </div>
-      {showPool ? <TaskList tasks={tasks} probe={probe} onPick={onPick} /> : <>
+      {showPool ? <TaskList key={revision} tasks={tasks} probe={probe} onPick={onPick} onDelete={remove} /> : <>
       <div className="search relative">
         <Search size={18} aria-hidden="true" />
         <input type="search" aria-label="Themen durchsuchen" placeholder="Themen durchsuchen …"
@@ -66,7 +94,9 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
       </div>
       <div className="area-heading flex items-center justify-between gap-2">
         <h3 aria-live="polite">{filtering ? areas.reduce((n, area) => n + area.topics.length, 0) + ' Treffer' : 'Lernbereiche'}</h3>
-        <span>Lehrplan Klasse {subject.grades}</span>
+        <a className="link" href={subject.source} target="_blank" rel="noreferrer">
+          LehrplanPLUS {subject.grades} <ArrowUpRight size={15} />
+        </a>
       </div>
       <div className="areas">
         {areas.map(area => {

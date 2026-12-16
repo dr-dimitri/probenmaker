@@ -2,6 +2,7 @@ import { subjects } from './curriculum/grade1'
 import { sectionId, type Probe } from './probe'
 import { z } from 'zod'
 import { spaceSchema, taskSchema } from './tasks/schema'
+import { checkTask } from './tasks/transfer'
 
 export function download({ file, filename }: { file: Blob; filename: string }) {
   const link = document.createElement('a')
@@ -69,6 +70,7 @@ export async function readBackup(file: Blob): Promise<Probe> {
   for (const section of probe.sections) {
     if (!available.has(section.topicId) || seen.has(sectionId(section))) throw invalid
     if (section.task && (section.task.topicId !== section.topicId || section.space || !probe.template)) throw invalid
+    if (section.task) await checkTask(section.task)
     seen.add(sectionId(section))
   }
   return probe

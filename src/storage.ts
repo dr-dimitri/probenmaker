@@ -1,5 +1,6 @@
-import Dexie, { type Table } from 'dexie'
+import Dexie, { liveQuery, type Table } from 'dexie'
 import type { Probe } from './probe'
+import type { Task } from './tasks/schema'
 
 export interface SavedProbe {
   id: number
@@ -9,7 +10,20 @@ export interface SavedProbe {
 
 const db = new Dexie('probenmaker')
 db.version(1).stores({ probes: '++id, updatedAt' })
+db.version(2).stores({ tasks: 'id' })
 const probes: Table<SavedProbe, number, Omit<SavedProbe, 'id'>> = db.table('probes')
+const tasks: Table<Task, string> = db.table('tasks')
+
+export const personalTasks = liveQuery(() => tasks.toArray())
+
+export function saveTasks(items: Task[]) {
+  // One transaction so a duplicate in another tab cannot cause a partial import.
+  return db.transaction('rw', tasks, () => tasks.bulkAdd(items))
+}
+
+export function deleteTask(id: string) {
+  return tasks.delete(id)
+}
 
 export class StaleProbeError extends Error {}
 

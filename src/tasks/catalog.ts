@@ -23,7 +23,7 @@ export function searchTasks(tasks: Task[], subjectId: string, query: string, top
       if (block.type === 'cells') return block.style === 'boxes' ? 'Kästchen' : 'Rechnung'
       return 'Bild'
     })
-    const key = normalize([task.title, task.prompt, topic.title, area.title, ...text].join(' '))
+    const key = normalize([task.title, task.prompt, topic.title, topic.keywords, area.title, ...text].join(' '))
     return words.every(word => key.includes(word))
   })
 }
