@@ -49,8 +49,14 @@ export function applyRelease(state: PoolState, delivery: Release) {
   if (previous === null && [...state.entries.values()].some(entry => (entry.central || entry.deleted) && !ids.has(entry.id))) {
     throw new Error('Unvollständiger Pool')
   }
+  if (previous === null) state.meta.receipts = []
+  state.meta.receipts ??= []
+  const seen = new Set(state.meta.receipts.map(item => item.proposalId + '/' + item.path))
   for (const receipt of receipts.sort((a, b) => a.revision - b.revision)) {
     if (receipt.revision > revision || !ids.has(receipt.taskId)) throw new Error('Ungültige Übernahmebestätigung')
+    const key = receipt.proposalId + '/' + receipt.path
+    if (!seen.has(key)) state.meta.receipts.push(receipt)
+    seen.add(key)
     acknowledge(state, receipt)
   }
   for (const task of tasks) {

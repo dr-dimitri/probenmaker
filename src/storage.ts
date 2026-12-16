@@ -1,6 +1,7 @@
 import Dexie, { liveQuery, type Table, type Transaction } from 'dexie'
 import type { Probe } from './probe'
 import { active, catalogFor, edit, emptyEntry, initialState, type Entry, type Metadata, type PoolState, type Proposal } from './sync/state'
+import { merge } from './sync/merge'
 import { hash } from './sync/contract'
 import type { Task } from './tasks/schema'
 
@@ -104,6 +105,7 @@ export function savePoolTask(task: Task, previous: Task) {
     const current = row && active(row)
     if (!row || !current || current.prompt !== previous.prompt) throw new StaleTaskError()
     edit(row, { ...current, prompt: task.prompt })
+    if (row.retry) state.entries.set(row.id, merge(row, row.central))
   })
 }
 
@@ -144,5 +146,23 @@ export function removeProbe(record: SavedProbe) {
   return db.transaction('rw', probes, async () => {
     await ensureCurrent(record)
     await probes.delete(record.id)
+  })
+}
+
+// A crashed tab loses its lease automatically. Revision checks still guard
+// against a delayed response arriving after another tab has taken over.
+const locks: Table<{ owner: string; until: number }, string> = db.table('poolMeta')
+export function acquire(name: string, owner: string, ttl: number) {
+  return db.transaction('rw', locks, async () => {
+    const current = await locks.get(name)
+    if (current && current.until > Date.now() && current.until <= Date.now() + ttl) return false
+    await locks.put({ owner, until: Date.now() + ttl }, name)
+    return true
+  })
+}
+
+export function release(name: string, owner: string) {
+  return db.transaction('rw', locks, async () => {
+    if ((await locks.get(name))?.owner === owner) await locks.delete(name)
   })
 }

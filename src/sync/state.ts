@@ -30,6 +30,7 @@ export interface Metadata {
   revision: number
   order: string[]
   etag?: string
+  receipts?: Receipt[]
   checked?: number
 }
 

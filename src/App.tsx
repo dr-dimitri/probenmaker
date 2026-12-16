@@ -4,6 +4,7 @@ import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
 import { Library } from './Library'
+import { watchUpdates } from './sync/update'
 import { ThemeSwitch } from './ThemeSwitch'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
@@ -26,6 +27,9 @@ export function App() {
   const [printing, setPrinting] = useState(false)
   const [catalog, setCatalog] = useState<TaskPool>()
   const [poolError, setPoolError] = useState(false)
+
+  const ready = !!catalog?.state
+  useEffect(() => { if (ready) return watchUpdates() }, [ready])
 
   useEffect(() => watchTasks(current => {
     setCatalog(current)
