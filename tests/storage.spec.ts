@@ -47,6 +47,64 @@ test('ein zweiter Tab kann eine neuere Fassung nicht überschreiben', async ({ p
   await other.getByLabel('Titel der Probe').fill('Ältere Fassung')
   await other.getByRole('button', { name: 'Speichern' }).click()
   await expect(other.getByRole('alert')).toContainText('anderen Tab')
+  await other.getByRole('button', { name: 'Speichern' }).click()
+  await expect(other.getByRole('status')).toHaveText('Gespeichert')
+  await other.getByRole('button', { name: 'Meine Proben' }).click()
+  await expect(other.getByRole('article')).toHaveCount(2)
+  await expect(other.getByRole('heading', { name: 'Neuer Stand' })).toBeVisible()
+  await expect(other.getByRole('heading', { name: 'Ältere Fassung' })).toBeVisible()
+})
+
+test('Fachwechsel erhält die gespeicherte Probe und ersetzt die automatischen Beispielüberschriften', async ({ page }) => {
+  await page.goto('./')
+  const subject = page.getByLabel('Fach')
+  const title = page.getByLabel('Titel der Probe')
+  const subtitle = page.getByLabel('Untertitel')
+  const save = page.getByRole('button', { name: 'Speichern', exact: true })
+  await page.getByRole('button', { name: /Beispiel mit 8/ }).click()
+  await save.click()
+  await expect(page.getByRole('status')).toHaveText('Gespeichert')
+  await subject.selectOption('deutsch') // Dismissed confirmation
+  await expect(subject).toHaveValue('mathematik')
+  await expect(save).toBeDisabled()
+  page.once('dialog', d => d.accept())
+  await subject.selectOption('deutsch')
+  await expect(title).toHaveValue('Schriftlicher Leistungsnachweis im Fach Deutsch')
+  await page.getByRole('button', { name: /Beispiel mit 6/ }).click()
+  await expect(subtitle).toHaveValue('Buchstaben, Wörter und Sätze')
+  page.once('dialog', d => d.accept())
+  await subject.selectOption('hsu')
+  await expect(subtitle).toHaveValue('')
+  await page.getByRole('button', { name: /Beispiel mit 6/ }).click()
+  await expect(subtitle).toHaveValue('Woche, Jahr und Wetter')
+  await save.click()
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  await expect(page.getByRole('article')).toHaveCount(2)
+  await expect(page.getByRole('article').filter({ hasText: 'Mathematik' })).toContainText('8 Aufgaben')
+  await expect(page.getByRole('article').filter({ hasText: 'Sachunterricht' })).toContainText('6 Aufgaben')
+})
+
+test('eine verspätete Dateiöffnung darf einen neuen Entwurf im Editor nicht ersetzen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  await page.evaluate(() => {
+    const read = Blob.prototype.text
+    const ready = new Promise<void>(resolve => window.addEventListener('weiter', () => resolve(), { once: true }))
+    Blob.prototype.text = async function () {
+      await ready
+      return read.call(this)
+    }
+  })
+  await page.locator('input[type=file]').setInputFiles('output/hsu-zeit-wetter.probenmaker.json')
+  await page.getByRole('button', { name: 'Editor' }).click()
+  const title = page.getByLabel('Titel der Probe')
+  await title.fill('Mein neuer Entwurf')
+  await page.evaluate(() => window.dispatchEvent(new Event('weiter')))
+  await page.getByRole('button', { name: 'Vorschau', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Mein neuer Entwurf')
+  await page.keyboard.press('Escape')
+  await expect(title).toHaveValue('Mein neuer Entwurf')
+  await expect(page.locator('.draft-card')).toHaveCount(0)
 })
 
 test('eine Probendatei als unabhängigen Entwurf öffnen', async ({ page }) => {

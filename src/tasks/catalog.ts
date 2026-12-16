@@ -1,5 +1,6 @@
 import raw from './pool.json'
-import { addTask, examTitle, subjectOf, type Probe } from '../probe'
+import type { Subject } from '../curriculum/grade1'
+import { addTask, defaultTitle, examTitle, subjectOf, type Probe } from '../probe'
 import { bankSchema, topicIndex, writingSpace, type Task, type Tile } from './schema'
 import { rulingLabel, rulings } from '../rulings'
 import { matchDetails } from '../search'
@@ -46,11 +47,28 @@ export function exampleSize(subjectId: string) {
   return examples.get(subjectId)?.ids.length ?? 0
 }
 
+function exampleTitle(subject: Subject) {
+  return (subject.id === 'mathematik' ? '2. ' : '') + examTitle(subject)
+}
+
+export function draftForSubject(probe: Probe, next: Subject): Probe {
+  const previous = subjectOf(probe)
+  const defaults = [defaultTitle(previous), examTitle(previous), exampleTitle(previous)]
+  const automatic = defaults.includes(probe.title.trim().replace(/^(Kopie von )+/, ''))
+  const title = probe.template ? examTitle(next) : defaultTitle(next)
+  return {
+    ...probe, subjectId: next.id, sections: [],
+    title: automatic ? title : probe.title,
+    subtitle: probe.subtitle?.trim() === examples.get(previous.id)?.subtitle ? undefined : probe.subtitle,
+  }
+}
+
 export function fillExample(probe: Probe) {
   const example = examples.get(probe.subjectId)
   if (!example || probe.sections.length) return probe
   const draft = { ...probe }
-  if (probe.subjectId === 'mathematik' && probe.title === examTitle(subjectOf(probe))) draft.title = '2. ' + probe.title
+  const subject = subjectOf(probe)
+  if (probe.title === examTitle(subject)) draft.title = exampleTitle(subject)
   if (example.subtitle && !probe.subtitle?.trim()) draft.subtitle = example.subtitle
   return example.ids.reduce((p, id) => addTask(p, pool.find(task => task.id === id)!), draft)
 }

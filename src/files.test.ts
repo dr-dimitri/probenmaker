@@ -1,8 +1,17 @@
 import { expect, it } from 'vitest'
 import { subjects } from './curriculum/grade1'
 import { backup, fitsBackup, readBackup } from './files'
-import { addSpace, commonArea, moveSection, newExam, newProbe, sectionId } from './probe'
-import { fillExample, updatedCopy } from './tasks/catalog'
+import { addSpace, addTask, commonArea, moveSection, newExam, newProbe, sectionId } from './probe'
+import { draftForSubject, fillExample, pool, updatedCopy } from './tasks/catalog'
+
+it('behält beim Fachwechsel eigene Angaben und aktualisiert automatisch vergebene Titel', () => {
+  const german = subjects.find(s => s.id === 'deutsch')!
+  const original = { ...newExam(), title: 'Probe 3', subtitle: 'Klasse 1b', date: '2026-12-17' }
+  const changed = draftForSubject(original, german)
+  expect(fillExample(changed)).toMatchObject({ title: original.title, subtitle: original.subtitle, date: original.date })
+  expect(addTask(newProbe(german), pool.find(t => t.id === 'anlaute')!).title).toBe(newExam(german).title)
+  expect(addTask({ ...newProbe(german), title: 'Test' }, pool.find(t => t.id === 'anlaute')!).title).toBe('Test')
+})
 
 it('liest bisherige Sicherungen und sichert auch mehrere Aufgaben desselben Themas', async () => {
   const old = newProbe()

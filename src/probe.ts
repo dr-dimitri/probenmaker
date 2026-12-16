@@ -72,7 +72,9 @@ export function addTask(probe: Probe, task: Task, index = probe.sections.length)
   sections.splice(index, 0, {
     topicId: task.topicId, area: entry.area.title, title: task.title, task: structuredClone(task),
   })
-  return { ...probe, template: 'duplex', sections }
+  const subject = entry.subject
+  const title = !probe.template && probe.title === defaultTitle(subject) ? examTitle(subject) : probe.title
+  return { ...probe, title, template: 'duplex', sections }
 }
 
 export function defaultTitle(subject: Subject) {

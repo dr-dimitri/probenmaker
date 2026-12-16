@@ -16,15 +16,21 @@ const modified = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeSty
 
 export function Library({ records, loading, onOpen, onDelete, onImport }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
+  const pendingImport = useRef<File | undefined>(undefined)
   const [invalid, setInvalid] = useState(false)
 
   async function importFile(file?: File) {
     if (!file) return
+    pendingImport.current = file
     setInvalid(false)
     try {
-      onImport(await readBackup(file))
+      const probe = await readBackup(file)
+      // Image decoding can finish after the teacher left the library or chose a different file.
+      if (fileInput.current && pendingImport.current === file) onImport(probe)
     } catch {
-      setInvalid(true)
+      if (fileInput.current && pendingImport.current === file) setInvalid(true)
+    } finally {
+      if (pendingImport.current === file) pendingImport.current = undefined
     }
   }
 

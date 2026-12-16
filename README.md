@@ -100,6 +100,10 @@ Bereits eingefügte Aufgaben bleiben als Kopien im Entwurf und in gespeicherten 
 **Speichern** legt den aktuellen Entwurf in IndexedDB ab. Unter **Meine Proben**
 kannst du ihn wieder öffnen, als separate Kopie weiterbearbeiten oder löschen.
 Änderungen an einer geöffneten Probe werden erst beim erneuten Speichern übernommen.
+Beim Fachwechsel entsteht ein neuer Entwurf. Die gespeicherte Probe bleibt erhalten.
+Eigene Überschriften und das Datum werden übernommen. Automatische Überschriften
+passen sich dem neuen Fach an. Falls ein anderer Tab die Probe inzwischen geändert
+oder gelöscht hat, kannst du deinen Stand durch erneutes Speichern als eigene Probe sichern.
 Der Speicher ist an Browserprofil und Webadresse einschließlich Port gebunden.
 Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können eigene Aufgaben und Proben
 verloren gehen.

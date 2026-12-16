@@ -6,8 +6,8 @@ import { Library } from './Library'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
-import { addTask, defaultTitle, examTitle, newExam, subjectOf, withTitle, type Probe } from './probe'
-import { pool, updatedCopy } from './tasks/catalog'
+import { addTask, newExam, withTitle, type Probe } from './probe'
+import { draftForSubject, pool, updatedCopy } from './tasks/catalog'
 import type { Task } from './tasks/schema'
 import { listProbes, personalTasks, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
@@ -67,15 +67,24 @@ export function App() {
     }
   }
 
-  async function accessStorage(operation: () => Promise<void>) {
+  async function accessStorage(action: 'save' | 'list' | 'delete', operation: () => Promise<void>) {
     setBusy(true)
     setError('')
     try {
       await operation()
     } catch (reason) {
-      setError(reason instanceof StaleProbeError
-        ? 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. Öffne „Meine Proben“ erneut, um den aktuellen Stand zu sehen.'
-        : 'Zugriff auf den lokalen Speicher fehlgeschlagen. Prüfe den freien Speicher und die Browsereinstellungen.')
+      if (reason instanceof StaleProbeError) {
+        const conflict = 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. '
+        if (action === 'save') {
+          setRecord(undefined)
+          setDirty(true)
+          setError(conflict + 'Klicke erneut auf „Speichern“, um deinen Entwurf als eigene Probe zu sichern.')
+        } else {
+          setError(conflict + 'Öffne „Meine Proben“ erneut, um den aktuellen Stand zu sehen.')
+        }
+      } else {
+        setError('Zugriff auf den lokalen Speicher fehlgeschlagen. Prüfe den freien Speicher und die Browsereinstellungen.')
+      }
     } finally {
       setBusy(false)
     }
@@ -83,7 +92,7 @@ export function App() {
 
   function showLibrary() {
     setLibrary(true)
-    void accessStorage(async () => setRecords(await listProbes()))
+    void accessStorage('list', async () => setRecords(await listProbes()))
   }
 
   function open(saved?: SavedProbe, asCopy = false) {
@@ -111,7 +120,7 @@ export function App() {
   }
 
   function save() {
-    void accessStorage(async () => {
+    void accessStorage('save', async () => {
       const saved = await saveProbe(withTitle(probe), record)
       setProbe(saved.probe)
       setRecord(saved)
@@ -121,7 +130,7 @@ export function App() {
 
   function remove(saved: SavedProbe) {
     if (!confirm('„' + saved.probe.title + '“ dauerhaft aus diesem Browser löschen?')) return
-    void accessStorage(async () => {
+    void accessStorage('delete', async () => {
       await removeProbe(saved)
       setRecords(records.filter(s => s.id !== saved.id))
       if (record?.id === saved.id) {
@@ -133,10 +142,12 @@ export function App() {
 
   function changeSubject(next: Subject) {
     if (next.id === probe.subjectId) return
-    if (probe.sections.length && !confirm('Fach wechseln und die bisherigen Aufgaben und Schreibflächen entfernen?')) return
-    const title = probe.template ? examTitle : defaultTitle
-    const autoTitle = probe.title === title(subjectOf(probe))
-    edit({ ...probe, subjectId: next.id, title: autoTitle ? title(next) : probe.title, sections: [] })
+    if (probe.sections.length) {
+      const notice = record ? ' Die gespeicherte Probe bleibt erhalten.' : ''
+      if (!confirm('Fach wechseln und die bisherigen Aufgaben und Schreibflächen aus dem Entwurf entfernen?' + notice)) return
+    }
+    setRecord(undefined)
+    edit(draftForSubject(probe, next))
   }
 
   return (
