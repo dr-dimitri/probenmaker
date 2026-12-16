@@ -82,6 +82,9 @@ test.beforeEach(async ({ context }) => {
   external = []
   statusCalls = 0
   await context.addInitScript(() => {
+    // A loopback-only Linux namespace reports the OS as offline. Model the
+    // connection to our local fixture independently of the external network.
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: location.search !== '?offline' })
     Object.assign(window, { turnstile: {
       render: (_box: HTMLElement, options: { callback: (token: string) => void; sitekey: string }) => {
         if (options.sitekey !== 'simulation') throw new Error('Simulation fehlt')
@@ -332,8 +335,7 @@ test('ein offener v2-Tab gibt die Datenbank frei, ein Offline-Start holt nur die
     Object.assign(window, { oldConnection: db })
   }, { task, probe })
   await legacy.locator('textarea').fill('Offene Eingabe')
-  await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }))
-  await page.goto(url)
+  await page.goto(url + '?offline')
   await revision(page, 0)
   await expect(legacy.locator('textarea')).toHaveValue('Offene Eingabe')
   expect(requests).toHaveLength(0)
@@ -354,4 +356,15 @@ test('ein offener v2-Tab gibt die Datenbank frei, ein Offline-Start holt nur die
   expect(after.entry.central?.prompt).toBe('Neue Fassung')
   expect(after.entry.bases.prompt.baseHash).toBeNull()
   expect(sent).toHaveLength(0)
+})
+
+test('ein verpasstes Online-Ereignis hält den Abgleich nicht dauerhaft auf', async ({ page }) => {
+  await page.clock.install()
+  await page.goto(url + '?offline')
+  await revision(page, 0)
+  expect(requests).toHaveLength(0)
+  await publishLocal(update('Auch ohne Ereignis'))
+  await page.clock.fastForward(300_001)
+  await revision(page, 1)
+  expect((await snapshot(page)).entry.central?.prompt).toBe('Auch ohne Ereignis')
 })

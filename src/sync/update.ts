@@ -115,7 +115,7 @@ export function watchUpdates(source = configuredSource()) {
   let controller: AbortController | undefined
   const owner = localId()
   async function run() {
-    if (stopped || running || !source || !navigator.onLine) return
+    if (stopped || running || !source) return
     clearTimeout(timer)
     if (Date.now() < earliest) {
       timer = setTimeout(run, Math.min(earliest - Date.now(), maxInterval))
@@ -145,7 +145,10 @@ export function watchUpdates(source = configuredSource()) {
   }
   function wake() { if (document.visibilityState === 'visible') void run() }
   void writePool(recheck).catch(() => undefined)
-  void run()
+  // The connectivity hint can remain false on a working intranet. Defer the
+  // initial request, but keep a timer even if the online event never arrives.
+  if (navigator.onLine) void run()
+  else if (source) timer = setTimeout(run, maxInterval)
   window.addEventListener('online', run)
   document.addEventListener('visibilitychange', wake)
   return () => {

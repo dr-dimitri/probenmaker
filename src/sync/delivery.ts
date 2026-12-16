@@ -106,7 +106,7 @@ export function watchDelivery() {
   if (!siteKey) return
   let busy = false
   async function check() {
-    if (busy || !navigator.onLine) return
+    if (busy) return
     busy = true
     try {
       const { proposals } = await readPool()
