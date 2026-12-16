@@ -37,6 +37,9 @@ eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
 | [Alle acht Lineaturen](output/pdf/lineaturen.pdf) | Druckmuster mit Linien auf der Vorderseite und Kästchen auf der Rückseite |
 | [Beispiel Mathematik](output/pdf/beispiel-mathematik-klasse-1.pdf) | Derselbe Aufbau mit Aufgaben und leeren Antwortfeldern |
 | [Bearbeitbares Beispiel](output/beispiel-mathematik-klasse-1.probenmaker.json) | **Meine Proben → Datei öffnen** |
+| [Rechnen und Geld](output/pdf/rechnen-und-geld.pdf) | Sieben Aufgaben bis 20 auf zwei A4-Seiten mit 27 Punkten |
+| [Rechnen und Geld zum Bearbeiten](output/rechnen-und-geld.probenmaker.json) | **Meine Proben → Datei öffnen** |
+| [Lösungen zu Rechnen und Geld](docs/loesungen-rechnen-und-geld.md) | Lösungen und Punkte für die Beispielprobe und 17 weitere Aufgaben |
 | [Zwei neue Bildaufgaben](output/bildaufgaben.aufgaben.json) | **Eigene Aufgaben → Datei importieren**, danach in Mathematik und Deutsch verfügbar |
 
 ## Vorlagen
@@ -60,9 +63,14 @@ Das Einfügen einer Poolaufgabe wechselt zum Leistungsnachweis.
 
 ## Aufgabenpool erweitern
 
-Mitgeliefert sind 26 Aufgaben für Mathematik, fünf für Deutsch und zwei für
+Mitgeliefert sind 50 Aufgaben für Mathematik, fünf für Deutsch und zwei für
 Heimat- und Sachunterricht. Alle mitgelieferten Aufgaben und Illustrationen
 sind eigene Entwürfe. Der [Leitfaden](AGENTS.md) gilt auch für neue Inhalte.
+
+In Mathematik findest du über die Suche nach **Zahlenmauern** fünf Aufgaben
+mit unterschiedlichen Lücken und Zahlenräumen. **Geld** zeigt alle zehn Aufgaben
+zu Euro und Cent. Mit **Wechselgeld** oder **Preisrätsel** kannst du die Auswahl
+eingrenzen.
 
 Über **Eigene Aufgaben → Aufgabe anlegen** kannst du ein Thema wählen, einen
 Auftrag eingeben und ein zugeschnittenes PNG- oder JPEG-Bild mit einer Schreibfläche

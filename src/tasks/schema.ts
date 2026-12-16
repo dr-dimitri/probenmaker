@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { subjects } from '../curriculum/grade1'
 import { rulingIds } from '../rulings'
+import { moneySchema, receiptsSchema, wallsSchema } from './math'
 
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}]+$/u)
 const number = (max: number) => z.int().min(0).max(max)
@@ -10,7 +11,7 @@ export const spaceSchema = z.strictObject({
   style: z.enum([...rulingIds, 'blank'] as const),
   rows: z.int().min(1).max(10),
 })
-const symbol = z.enum(['apple', 'fish', 'sun', 'flower', 'star', 'circle', 'square', 'triangle'])
+const symbol = z.enum(['apple', 'fish', 'sun', 'flower', 'star', 'circle', 'square', 'triangle', 'ball', 'kite', 'ice'])
 const cell = z.union([number(100), text(3), z.null()])
 const image = z.strictObject({
   type: z.literal('image'), alt: text(120),
@@ -24,6 +25,12 @@ export const blockSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('text'), text: text(240) }),
   spaceSchema,
   image,
+  wallsSchema,
+  moneySchema,
+  z.strictObject({
+    type: z.literal('prices'), symbols: z.tuple([symbol, symbol]).refine(([a, b]) => a !== b),
+    receipts: receiptsSchema,
+  }),
   z.strictObject({
     type: z.literal('cells'), style: z.enum(['boxes', 'equations']),
     rows: many(many(cell, 12), 10),
@@ -40,11 +47,13 @@ export const blockSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('pictures'),
     items: many(z.strictObject({ symbol, count: z.int().min(1).max(10), second: number(10).optional() }), 4),
-    answer: z.enum(['sum', 'word', 'letter', 'count', 'none']),
+    answer: z.enum(['sum', 'difference', 'word', 'letter', 'count', 'none']),
     writing: spaceSchema.optional(),
-  }).refine(p => (!p.writing || p.answer === 'word') && p.items.every(item => (item.count + (item.second ?? 0) <= 10) &&
-    (p.answer === 'sum' ? item.second !== undefined : item.second === undefined) &&
-    (p.answer !== 'none' || item.count <= 8))),
+  }).refine(p => (!p.writing || p.answer === 'word') && p.items.every(({ count, second }) => {
+    if (p.answer === 'sum') return second !== undefined && count + second <= 10
+    if (p.answer === 'difference') return second !== undefined && second <= count
+    return second === undefined && (p.answer !== 'none' || count <= 8)
+  })),
   z.strictObject({ type: z.literal('pattern'), items: many(symbol.nullable(), 10) }),
 ])
 

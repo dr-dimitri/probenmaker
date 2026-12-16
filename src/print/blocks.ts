@@ -3,6 +3,7 @@ import { drawSpace, spaceHeight } from './space'
 import { Drawing, gray, ink, mm } from './drawing'
 import { wrap, type Measure } from './layout'
 import { symbol } from './symbols'
+import { drawMoney, drawPrices, drawWalls } from './math'
 
 type Cells = Extract<Block, { type: 'cells' }>
 type Pictures = Extract<Block, { type: 'pictures' }>
@@ -36,14 +37,30 @@ function pictures(c: Drawing, y: number, width: number, block: Pictures) {
   const each = width / block.items.length
   const answer = block.answer
   const space = writingSpace(block)
-  const h = answer === 'sum' || answer === 'none' ? 77 : 65
+  const framed = answer === 'sum' || answer === 'difference' || answer === 'none'
+  const h = framed ? 77 : 65
   if (each < 72) throw new RangeError('Die Bilder benötigen eine breitere Zeile.')
   block.items.forEach(({ symbol: name, count, second }, i) => {
     const x = i * each
     const mid = x + each / 2
     const w = each - 10
-    if (answer === 'sum' || answer === 'none') c.rect(x + 5, y, w, h, '#58616c', '#ffffff', .75)
-    if (second !== undefined) {
+    if (framed) c.rect(x + 5, y, w, h, '#58616c', '#ffffff', .75)
+    if (answer === 'difference') {
+      const cols = Math.min(5, count)
+      const step = Math.min(33, (w - 4) / cols)
+      const r = step * .44
+      for (let k = 0; k < count; k++) {
+        const row = Math.floor(k / cols)
+        const rowSize = Math.min(cols, count - row * cols)
+        const cx = mid + (k % cols + .5 - rowSize / 2) * step
+        const cy = y + (count > cols ? 21 + row * 35 : h / 2)
+        symbol(c, name, cx, cy, step - 2)
+        if (k >= count - (second ?? 0)) {
+          c.line(cx - r, cy + r, cx + r, cy - r, '#ffffff', 4.5)
+          c.line(cx - r, cy + r, cx + r, cy - r, '#8e2632', 2.4)
+        }
+      }
+    } else if (second !== undefined) {
       // Two visibly separate rows also work when photocopied in black and white.
       for (const [row, n] of [count, second].entries()) {
         const step = Math.min(33, (w - 4) / n)
@@ -65,7 +82,7 @@ function pictures(c: Drawing, y: number, width: number, block: Pictures) {
       }
     }
     if (answer === 'count' || answer === 'letter') c.rect(mid - 16, y + h + 4, 32, 29, ink)
-    if (answer === 'sum') c.line(x + 9, y + h + 30, x + each - 9, y + h + 30)
+    if (answer === 'sum' || answer === 'difference') c.line(x + 9, y + h + 30, x + each - 9, y + h + 30)
     if (space) drawSpace(c, x + 5, y + h + 5, w, space)
   })
   return h + (space ? 5 + spaceHeight(space) : answer === 'none' ? 0 : 35)
@@ -87,6 +104,9 @@ function blockContent(c: Drawing, y: number, w: number, block: Block): number {
     case 'space': return drawSpace(c, 0, y, w, block)
     case 'cells': return cells(c, y, w, block)
     case 'pictures': return pictures(c, y, w, block)
+    case 'walls': return drawWalls(c, y, w, block)
+    case 'money': return drawMoney(c, y, w, block)
+    case 'prices': return drawPrices(c, y, w, block)
     case 'house': {
       c.path(mid, y, 'M-63 35 L-51 1 H51 L63 35 Z', 1, '#e39985', ink)
       c.rect(mid - 16, y + 6, 32, 24, ink, '#ffffff')

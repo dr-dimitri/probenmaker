@@ -81,19 +81,53 @@ doppelten, bereits belegten oder ungültigen Kennung vollständig zurück.
 | `text` | `text` enthält bis zu 240 Zeichen Fließtext. Der Umbruch erfolgt automatisch. |
 | `space` | `rows` von 1 bis 10. `style` bestimmt die Lineatur oder mit `blank` ein leeres Zeichenfeld. Die Maße stehen in der Tabelle unten. |
 | `cells` | `style` ist `boxes` für Kästchen oder `equations` für Rechnungen. `rows` enthält 1–10 Arrays mit je 1–12 Feldern. Ein Feld enthält eine Zahl von 0 bis 100, bis zu drei Zeichen oder `null`. Beispiel für eine freie Ergebnislinie ist `[[6,"+",2,"=",null]]`. |
-| `pictures` | `items` enthält 1–4 Gruppen mit `symbol` und `count` von 1 bis 10. `answer` ist `count`, `letter`, `word`, `sum` oder `none`. Nur bei `sum` kommt `second` für eine zweite Bildreihe dazu, zusammen höchstens 10. Bei `none` sind bis zu 8 Symbole je Zeichenfeld möglich. |
+| `pictures` | `items` enthält 1–4 Gruppen mit `symbol` und `count` von 1 bis 10. `answer` ist `count`, `letter`, `word`, `sum`, `difference` oder `none`. Bei `sum` gibt `second` die Anzahl in der zweiten Bildreihe an, zusammen höchstens 10. Bei `difference` werden von den `count` Bildern genau `second` durchgestrichen. Sonst entfällt `second`. Bei `none` sind bis zu 8 Symbole je Zeichenfeld möglich. |
 | `pattern` | `items` enthält bis zu 10 Symbole oder `null` für eine Lücke. |
 | `tens` | `filled` enthält 1–6 Anzahlen von 0 bis 10. Pro Wert erscheinen ein Zehnerstreifen und eine Ergänzungsaufgabe. |
 | `counters` | `pairs` enthält bis zu 6 Paare wie `[[3,4],[5,2]]` mit Summe bis 10. `mode` ist `color` zum Ausmalen oder `read` zum Ablesen. |
 | `house` | `roof` enthält die Zielzahl bis 20. `left` enthält bis zu 8 vorgegebene Summanden. Die rechte Spalte bleibt frei. |
+| `walls` | `items` enthält 1–3 Zahlenmauern mit jeweils sechs Steinen. Jeder Stein ist eine Zahl von 0 bis 20 oder eine Lücke (`null`). |
+| `money` | `unit` ist `euro` oder `cent`. `mode` bestimmt die Aufgabe für alle 1–4 Einträge in `rows`. |
+| `prices` | `symbols` enthält zwei verschiedene Bildmotive. Zwei Einkäufe in `receipts` bestimmen die beiden Einzelpreise in Euro. |
 | `image` | `alt` beschreibt das Bild in bis zu 120 Zeichen. `heightMm` reserviert 10–125 mm Höhe. `data` enthält die Bilddaten als PNG- oder JPEG-Data-URL in Base64, bis 3 Millionen Zeichen und 8 Megapixel. |
 
 Unterstützte Symbole sind `apple`, `fish`, `sun`, `flower`, `star`, `circle`,
-`square` und `triangle`. Für ein einzelnes Bild kannst du **Aufgabe anlegen**
+`square`, `triangle`, `ball`, `kite` und `ice`. Für ein einzelnes Bild kannst du **Aufgabe anlegen**
 nutzen und die Aufgabe anschließend über **Aufgabe sichern** exportieren.
 Dabei werden JPEG und PNG bis 16 MiB direkt im Browser neu kodiert. Für importierte
 Bilddaten entferne private Metadaten bereits vor dem Einbetten. Fremde URLs,
 frei eingegebener SVG-Code und HTML werden nicht als Bilder geladen.
+
+### Zahlenmauern und Geld
+
+Bei einer Zahlenmauer folgen auf die drei Grundsteine die zwei mittleren Steine
+und zuletzt die Spitze. Jede Reihe beginnt links. Jede Lücke muss sich Schritt
+für Schritt durch Addieren oder Subtrahieren füllen lassen. Die App prüft die
+Vorgaben beim Import.
+
+```json
+{"type":"walls","items":[[2,4,3,null,null,null],[null,4,2,null,6,13]]}
+```
+
+In einer Geldaufgabe enthält `pieces` pro Reihe 1–5 Münzen oder Scheine mit den
+Werten 1, 2, 5, 10 oder 20. Die Summe und der Zielbetrag dürfen jeweils höchstens
+20 betragen. Bei `count` zählen die Kinder das Geld, hier entfällt `target`.
+Bei `remove` muss nach dem Streichen genau einer Münze oder eines Scheins der
+Zielbetrag `target` übrig bleiben. Bei `complete` fehlt ein Betrag bis zum Ziel.
+Bei `change` ist `target` der Preis und `pieces` das bezahlte Geld.
+
+```json
+{"type":"money","unit":"euro","mode":"change","rows":[{"pieces":[10,5],"target":9}]}
+```
+
+Ein Einkauf im Preisrätsel enthält die Anzahl des ersten Motivs, die Anzahl
+des zweiten Motivs und den Gesamtpreis bis 20 Euro. Pro Einkauf sind insgesamt
+1–3 Artikel möglich. Die beiden Einzelpreise müssen eindeutig bestimmbar,
+positiv und ganzzahlig sein. Im Beispiel kostet ein zusätzlicher Ball 4 Euro.
+
+```json
+{"type":"prices","symbols":["ball","kite"],"receipts":[[1,1,9],[2,1,13]]}
+```
 
 ## Schreibflächen
 

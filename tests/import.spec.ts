@@ -112,6 +112,6 @@ test('Pack mit doppelter ID wird vollständig abgewiesen', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('bereits im Pool')
   await page.keyboard.press('Escape')
   await page.reload()
-  await expect(page.locator('.task-card')).toHaveCount(26)
+  await expect(page.locator('.task-card')).toHaveCount(50)
   await expect(page.getByText('Freie Zeichnung')).toHaveCount(0)
 })

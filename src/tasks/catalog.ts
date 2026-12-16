@@ -53,6 +53,19 @@ export function taskMatches(task: Task, query: string) {
       case 'image': return ['Bild', block.alt]
       case 'cells': return [block.style === 'boxes' ? 'Kästchen' : 'Rechnung',
         ...block.rows.map(row => row.map(cell => cell ?? '□').join(' '))]
+      case 'walls': return ['Bild', 'Zahlenmauern',
+        ...block.items.map(wall => wall.map(brick => brick ?? '□').join(' '))]
+      case 'money': {
+        const euro = block.unit === 'euro'
+        const unit = euro ? 'Euro' : 'Cent'
+        const pieces = block.rows.flatMap(row => row.pieces)
+        const kinds = ['Geld', unit]
+        if (!euro || pieces.some(value => value <= 2)) kinds.push('Münzen')
+        if (euro && pieces.some(value => value >= 5)) kinds.push('Geldscheine')
+        return ['Bild', kinds.join(' · '), ...block.rows.map(row =>
+          row.pieces.join(' + ') + ' ' + unit + (row.target === undefined ? '' : ' · ' + row.target + ' ' + unit))]
+      }
+      case 'prices': return ['Bild', 'Geld · Preisrätsel', ...block.receipts.map(row => row[2] + ' Euro')]
       default: return ['Bild']
     }
   })

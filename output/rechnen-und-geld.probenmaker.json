@@ -1,0 +1,257 @@
+{
+  "format": "probenmaker",
+  "version": 2,
+  "grade": 1,
+  "probe": {
+    "subjectId": "mathematik",
+    "title": "Schriftlicher Leistungsnachweis im Fach Mathematik",
+    "date": "",
+    "sections": [
+      {
+        "topicId": "mathematik/1.2",
+        "area": "Zahlen und Operationen",
+        "title": "Minusbilder bis 10",
+        "task": {
+          "id": "minusbilder-zehn",
+          "topicId": "mathematik/1.2",
+          "title": "Minusbilder bis 10",
+          "prompt": "Schreibe zu jedem Bild die Minusaufgabe mit Ergebnis.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "pictures",
+              "items": [
+                {
+                  "symbol": "ball",
+                  "count": 6,
+                  "second": 2
+                },
+                {
+                  "symbol": "kite",
+                  "count": 9,
+                  "second": 3
+                },
+                {
+                  "symbol": "ice",
+                  "count": 10,
+                  "second": 5
+                }
+              ],
+              "answer": "difference"
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.1",
+        "area": "Zahlen und Operationen",
+        "title": "Zahlenhaus 14",
+        "task": {
+          "id": "haus-vierzehn",
+          "topicId": "mathematik/1.1",
+          "title": "Zahlenhaus 14",
+          "prompt": "Ergänze jede Reihe bis 14.",
+          "points": 5,
+          "half": true,
+          "blocks": [
+            {
+              "type": "house",
+              "roof": 14,
+              "left": [
+                3,
+                10,
+                8,
+                0,
+                7
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.1",
+        "area": "Zahlen und Operationen",
+        "title": "Zahlenhaus 18",
+        "task": {
+          "id": "haus-achtzehn",
+          "topicId": "mathematik/1.1",
+          "title": "Zahlenhaus 18",
+          "prompt": "Ergänze jede Reihe bis 18.",
+          "points": 5,
+          "half": true,
+          "blocks": [
+            {
+              "type": "house",
+              "roof": 18,
+              "left": [
+                12,
+                9,
+                16,
+                5,
+                18
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/1.2",
+        "area": "Zahlen und Operationen",
+        "title": "Zahlenmauern bis 20 mit Zehnerübergang",
+        "task": {
+          "id": "mauer-uebergang",
+          "topicId": "mathematik/1.2",
+          "title": "Zahlenmauern bis 20 mit Zehnerübergang",
+          "prompt": "Rechne nach oben. Addiere die beiden Zahlen darunter.",
+          "points": 6,
+          "blocks": [
+            {
+              "type": "walls",
+              "items": [
+                [
+                  2,
+                  4,
+                  3,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  4,
+                  5,
+                  2,
+                  null,
+                  null,
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/3.3",
+        "area": "Größen und Messen",
+        "title": "Eine Cent-Münze zu viel",
+        "task": {
+          "id": "cent-streichen",
+          "topicId": "mathematik/3.3",
+          "title": "Eine Cent-Münze zu viel",
+          "prompt": "Streiche in jeder Reihe eine Münze durch. Der Betrag links soll übrig bleiben.",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "money",
+              "unit": "cent",
+              "mode": "remove",
+              "rows": [
+                {
+                  "pieces": [
+                    5,
+                    2,
+                    2,
+                    1
+                  ],
+                  "target": 5
+                },
+                {
+                  "pieces": [
+                    1,
+                    5,
+                    10,
+                    2
+                  ],
+                  "target": 16
+                },
+                {
+                  "pieces": [
+                    2,
+                    10,
+                    1
+                  ],
+                  "target": 12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/3.3",
+        "area": "Größen und Messen",
+        "title": "Wechselgeld bis 20 Euro",
+        "task": {
+          "id": "wechsel-zwanzig",
+          "topicId": "mathematik/3.3",
+          "title": "Wechselgeld bis 20 Euro",
+          "prompt": "Wie viel Wechselgeld bekommst du?",
+          "points": 3,
+          "blocks": [
+            {
+              "type": "money",
+              "unit": "euro",
+              "mode": "change",
+              "rows": [
+                {
+                  "pieces": [
+                    10,
+                    5
+                  ],
+                  "target": 9
+                },
+                {
+                  "pieces": [
+                    10,
+                    2
+                  ],
+                  "target": 7
+                },
+                {
+                  "pieces": [
+                    20
+                  ],
+                  "target": 12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "topicId": "mathematik/3.3",
+        "area": "Größen und Messen",
+        "title": "Preisrätsel auf dem Schulfest bis 20 Euro",
+        "task": {
+          "id": "preis-drachen",
+          "topicId": "mathematik/3.3",
+          "title": "Preisrätsel auf dem Schulfest bis 20 Euro",
+          "prompt": "Was kostet ein Ball? Was kostet ein Drachen?",
+          "points": 2,
+          "blocks": [
+            {
+              "type": "prices",
+              "symbols": [
+                "ball",
+                "kite"
+              ],
+              "receipts": [
+                [
+                  1,
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  1,
+                  13
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "template": "duplex",
+    "subtitle": "Zahlen bis 20 · Euro und Cent"
+  }
+}

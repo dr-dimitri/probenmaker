@@ -154,3 +154,29 @@ it('platziert alle Aufgaben auch bei mehreren Blättern innerhalb des Satzspiege
     }
   }
 })
+
+it('druckt die neue Matheprobe mit Bildern, Zahlenmauern und Geld auf zwei Seiten', async () => {
+  const [normal, bold] = await fonts
+  const ids = ['minusbilder-zehn', 'haus-vierzehn', 'haus-achtzehn', 'mauer-uebergang',
+    'cent-streichen', 'wechsel-zwanzig', 'preis-drachen']
+  const probe = ids.reduce((exam, id) => addTask(exam, pool.find(task => task.id === id)!), newExam())
+  probe.subtitle = 'Zahlen bis 20 · Euro und Cent'
+  const saved = backup(probe)
+  expect(await readBackup(saved.file)).toEqual(probe)
+  expect(totalPoints(probe)).toBe(27)
+  const { pages, file } = await renderPdf(probe, normal, bold)
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const pdf = await PDFDocument.load(bytes)
+  expect(pdf.getPages().map(p => p.getSize())).toEqual([{ width, height }, { width, height }])
+  const labels = pages.map(page => page.labels.map(l => l.text).join(' '))
+  expect(labels[0]).toContain('4.')
+  expect(labels[1]).toContain('5.')
+  expect(labels[1]).toContain('7.')
+  expect(labels[1]).toContain('/27')
+  expect(labels.join(' ')).not.toMatch(/lernwolf|copyright|©/i)
+  if (process.env.WRITE_EXAMPLES) {
+    await mkdir('tmp/pdfs', { recursive: true })
+    await writeFile('tmp/pdfs/rechnen-und-geld.pdf', bytes)
+    await writeFile('tmp/pdfs/rechnen-und-geld.probenmaker.json', await saved.file.text())
+  }
+})

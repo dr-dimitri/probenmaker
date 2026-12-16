@@ -11,6 +11,25 @@ export function symbol(canvas: Drawing, name: SymbolName, cx: number, cy: number
   const dot = (a: number, b: number, r: number, fill: string, outline?: string) =>
     canvas.circle(x + a * scale, y + b * scale, r * scale, fill, outline, pen)
   switch (name) {
+    case 'ball':
+      dot(20, 20, 18, '#fffdf5', ink)
+      path('M7 8 Q27 17 35 30 Q31 37 22 38 Q21 23 7 8Z', '#ef926b')
+      path('M7 8 Q20 -4 34 9 Q17 5 7 8Z', '#78bdd6')
+      path('M7 8 Q3 25 14 37 Q-4 30 4 12Z', '#78bdd6')
+      dot(9, 10, 3.2, '#fffdf5', ink)
+      break
+    case 'kite':
+      canvas.path(x, y, 'M19 30 Q14 39 27 35 Q33 33 37 38', scale, undefined, ink, pen)
+      path('M25 31 L33 37 L32 30 L26 38 Z', '#f8ce67')
+      path('M19 1 L36 12 L19 32 L2 12 Z', '#f9d375')
+      path('M19 1 L36 12 H19 Z M2 12 H19 V32Z', '#8cc3df')
+      break
+    case 'ice':
+      path('M9 15 L20 39 L31 15Z', '#efbc78')
+      canvas.path(x, y, 'M13 21 L23 30 M17 18 L26 25 M15 27 L24 18 M18 32 L28 22', scale, undefined, '#956236', pen)
+      path('M8 13 C8 -2 32 -2 32 13 Q38 21 28 19 Q24 17 21 20 Q17 22 14 19 Q3 22 8 13Z', '#f7a4ae')
+      canvas.path(x, y, 'M13 11 Q14 6 19 6', scale, undefined, '#fff', pen + 1)
+      break
     case 'fish': {
       const color = second ? '#97cfe3' : '#ffd28a'
       path('M10 19 L2 12 L3 21 L2 29 L10 23 Z', color)
