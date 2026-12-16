@@ -78,5 +78,11 @@ it('achtet auf Wartezeiten und begrenzt Wiederholungsabstände', async () => {
     expect(source.fetch).toHaveBeenCalledTimes(1)
   }
   expect(retryDelay(1, 60_000)).toBe(60_000)
-  expect(retryDelay(100)).toBe(maxInterval)
+  const jitter = vi.spyOn(Math, 'random')
+  try {
+    jitter.mockReturnValue(0)
+    expect(retryDelay(100)).toBe(256_000)
+    jitter.mockReturnValue(.999)
+    expect(retryDelay(100)).toBe(maxInterval)
+  } finally { jitter.mockRestore() }
 })
