@@ -14,7 +14,8 @@
     "check": "tsc --noEmit",
     "test": "vitest run src",
     "pool:review": "tsx server/review.ts",
-    "pool:publish": "tsx server/publish.ts"
+    "pool:publish": "tsx server/publish.ts",
+    "test:service": "node scripts/isolated.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

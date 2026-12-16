@@ -1,0 +1,21 @@
+# Optionaler Einreichungsdienst
+
+## Grenzen vor der Freischaltung
+
+Der Dienst ist für eine private Testumgebung auf einem einzelnen, fest budgetierten Server ausgelegt. Alle Prozesse verwenden dieselbe lokale SQLite-Datei mit Transaktionen und Schreibsperre. Keine Replik mit eigener Datenbank, kein Netzdateisystem und keine automatische Skalierung. Ohne funktionierende Datenbank oder Bot-Prüfung entstehen keine Aufträge. Der Leseweg für Aufgaben und die lokale App brauchen diesen Dienst nicht.
+
+| Grenze | Standard |
+| --- | --- |
+| Anfrage | 4 MiB, eine Aufgabe, höchstens 80 Feldoperationen |
+| Herkunft | 80 Versuche pro Minute, 20 Aufträge pro Stunde |
+| Aufgabe | 10 Anträge pro Stunde |
+| Global | 12 neue Aufträge pro Stunde, 40 pro 24 Stunden, 20 wartende |
+| GitHub | ein schreibender Prozess, höchstens 40 neue PRs und zugehörige Eingangsprüfungen in 24 Stunden |
+
+Der Probelauf verwendet ausschließlich lokale Simulationen und kostet 0 Euro an externen Aufrufen. Für den Betrieb ist das zusätzliche Ausgabenlimit 0 Euro. Vor Aktivierung die enthaltenen CI-Minuten und das feste Hostingkontingent prüfen, bei Bedarf die Grenzen senken und kostenpflichtige Überschreitungen im Anbieterkonto sperren. Die PR-Prüfung ist auf fünf Minuten je Lauf beschränkt. Keine automatische Tarifumstellung. Ab 80 Prozent des täglichen Limits wird nur eine aggregierte Warnung ausgegeben. Ein voller Zähler liefert 429 mit Wartehinweis. Ausfälle führen zu 503.
+
+Die Herkunft ist ein kurzzeitig gespeicherter HMAC der vom vertrauenswürdigen Transport ermittelten Adresse. Keine vom Client gelieferten Weiterleitungsheader zulassen. Rohadressen, Inhalte und Tokens auch in Proxy-Logs ausschließen. Einwegnachweise nach der [Turnstile-Prüfung](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) zusätzlich transaktional gegen Wiederverwendung sperren. Der Client erzeugt vor dem Senden ein zufälliges Statusgeheimnis. Die Datenbank hält nur seinen Hash.
+
+## Isolierte Prüfung
+
+`npm run test:service` startet nach der Vorbereitung unter macOS mit eigenem Sandboxprofil und unter Linux in einem separaten Netzwerk-Namespace. Ausgehende Internetverbindungen sind gesperrt. Der Prozess bekommt ein leeres Profil ohne Git-Zugänge und ohne produktive Konfiguration. Fehlt die Isolation, endet die Prüfung vor der ersten simulierten Einreichung mit einem Fehler. Die Simulation verwendet mehrere Verbindungen zur gleichen temporären Datenbank, eine kontrollierte Uhr und lokale Funktionsaufrufe.
