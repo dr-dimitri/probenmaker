@@ -4,7 +4,8 @@
 
 - Jede umgesetzte Änderung prüfen, separat committen und auf GitHub pushen.
 - Jede Änderung in `main` mergen und anschließend auch `main` auf GitHub aktualisieren. Ein Push nur auf den Arbeitsbranch reicht nicht aus.
-- Vor dem Merge den aktuellen Stand von `origin` abrufen. Vorhandene Änderungen erhalten und nach dem Push prüfen, dass der umgesetzte Commit in `origin/main` enthalten ist.
+- Vor dem Merge den aktuellen Stand von `origin` abrufen und den lokalen `main` aktualisieren. Vorhandene Änderungen erhalten.
+- Nach dem Merge und Push auf `main` wechseln, den lokalen `main` mit `origin/main` abgleichen und prüfen, dass der umgesetzte Commit in beiden enthalten ist. Anschließend den vollständig gemergten Arbeitsbranch lokal mit `git branch -d` löschen. Remote-Branches bleiben bestehen.
 
 ## Aufgaben und Druck
 
