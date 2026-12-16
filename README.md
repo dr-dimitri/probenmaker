@@ -4,16 +4,21 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 
 ## Die erste Probe erstellen
 
-1. Öffne im **Editor** den Bereich **Aufgaben** und wähle das Fach. Du kannst im
-   Aufgabentext suchen und nach Thema filtern. **Aufgabe ansehen** zeigt die Aufgabe
-   mit Bildern und Schreibflächen.
-2. Ziehe eine Aufgabe in den Entwurf oder klicke auf das Plus. Unter **Lehrplan**
-   kannst du auch ein Thema mit Kästchen, Linien, Erstklasslineatur oder einem
-   freien Zeichenfeld hinzufügen. Das geht in allen 13 Fächern.
-3. Passe Titel, Datum und Punkte an. Ziehe am Griff oder benutze die Pfeile zum
+1. Wähle im **Editor** ein Fach. Die Suche unter **Aufgaben** berücksichtigt den
+   Titel, das angezeigte Thema und den Inhalt der Aufgabe. Passende Textstellen
+   erscheinen direkt beim Treffer. **Aufgabe ansehen** zeigt die Druckansicht.
+2. Unter **Lehrplan** zeigt die Zahl neben jedem Thema die Anzahl der Aufgaben.
+   Ein Klick filtert die Liste. Mehrere Themen zeigen alle Aufgaben, die zu
+   mindestens einem der gewählten Themen gehören. Mit dem × entfernst du
+   einen Filter. Die Lehrplan-Stichwörter gelten nur für die Themensuche.
+3. Ziehe eine Aufgabe in den Entwurf oder klicke auf das Plus. Über
+   **+ Schreibfläche** im Entwurf kannst du gezielt eine leere Fläche mit
+   Kästchen, Linien, Erstklasslineatur oder einem Zeichenfeld einfügen.
+   Das geht in allen 13 Fächern.
+4. Passe Titel, Datum und Punkte an. Ziehe am Griff oder benutze die Pfeile zum
    Sortieren. **Schreibflächen anpassen** ändert Art und Zeilenzahl in dieser
    Probe. Mit **Auf neuer Seite beginnen** kannst du den Umbruch vorgeben.
-4. Prüfe die Seiten in der **Vorschau**. **PDF exportieren** lädt die Fassung
+5. Prüfe die Seiten in der **Vorschau**. **PDF exportieren** lädt die Fassung
    direkt herunter, auch ohne vorheriges Speichern. Zum Drucken DIN A4,
    100 % und beidseitigen Druck an der langen Kante wählen.
 

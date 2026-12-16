@@ -22,16 +22,17 @@ export const TaskArt = memo(function TaskArt({ task }: { task: Task }) {
 interface Props {
   tasks: Task[]
   probe: Probe
+  selected: string[]
+  onFilter: (id: string) => void
   onPick: (task: Task) => void
   onDelete: (task: Task) => void
 }
 
-export function TaskList({ tasks, probe, onPick, onDelete }: Props) {
+export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete }: Props) {
   const [query, setQuery] = useState('')
-  const [topic, setTopic] = useState('')
   const [open, setOpen] = useState<string[]>([])
   const topics = [...new Set(searchTasks(tasks, probe.subjectId, '').map(task => task.topicId))]
-  const matches = searchTasks(tasks, probe.subjectId, query, topic)
+  const matches = searchTasks(tasks, probe.subjectId, query, selected)
   return <>
     <div className="search relative">
       <Search size={18} />
@@ -40,9 +41,10 @@ export function TaskList({ tasks, probe, onPick, onDelete }: Props) {
       {query && <button className="icon-btn" aria-label="Suche löschen" onClick={() => setQuery('')}><X /></button>}
     </div>
     {!!topics.length && <span className="select-wrap task-filter">
-      <select aria-label="Thema filtern" value={topic} onChange={e => setTopic(e.target.value)}>
+      <select aria-label="Thema filtern" value={selected.length ? 'more' : ''} onChange={e => onFilter(e.target.value)}>
+        {selected.length > 0 && <option value="more" disabled>Weiteres Thema auswählen</option>}
         <option value="">Alle Themen</option>
-        {topics.map(id => <option key={id} value={id}>{topicIndex.get(id)!.topic.title}</option>)}
+        {topics.filter(id => !selected.includes(id)).map(id => <option key={id} value={id}>{topicIndex.get(id)!.topic.title}</option>)}
       </select>
       <ChevronDown size={17} />
     </span>}
@@ -91,10 +93,10 @@ export function TaskList({ tasks, probe, onPick, onDelete }: Props) {
         </div>
       })}
       {!matches.length && <div className="no-results">
-        {topics.length ? <>
-          <p>Keine passenden Aufgaben gefunden.</p>
-          <button className="link" onClick={() => { setTopic(''); setQuery('') }}>Alle Aufgaben zeigen</button>
-        </> : <p>Für dieses Fach gibt es noch keine Aufgaben. Im Lehrplan kannst du Themen mit Schreibflächen einfügen.</p>}
+        {topics.length || selected.length ? <>
+          <p>{!query.trim() && selected.length ? 'Zu dieser Auswahl gibt es noch keine Aufgaben.' : 'Keine passenden Aufgaben gefunden.'}</p>
+          <button className="link" onClick={() => { onFilter(''); setQuery('') }}>Alle Aufgaben zeigen</button>
+        </> : <p>Für dieses Fach gibt es noch keine Aufgaben. Unter „Eigene Aufgaben“ kannst du eine anlegen.</p>}
       </div>}
     </div>
   </>

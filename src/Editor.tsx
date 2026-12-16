@@ -1,10 +1,10 @@
 import { useState, type DragEvent } from 'react'
-import { ArrowDown, ArrowUp, Eye, FilePenLine, GripVertical, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
 import {
-  addTask, defaultTitle, examTitle, moveSection, pointsFor, sectionId, subjectOf, totalPoints,
+  addTask, defaultTitle, examTitle, moveSection, pointsFor, sectionId, subjectOf, toggleTopic, totalPoints,
   type Probe, type Section,
 } from './probe'
-import type { Space, Task } from './tasks/schema'
+import { topicIndex, type Space, type Task } from './tasks/schema'
 import { fillExample } from './tasks/catalog'
 import { checkSize } from './tasks/transfer'
 import { sectionMime, taskMime, TaskArt } from './tasks/TaskList'
@@ -124,15 +124,28 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
             onChange={e => onChange({ ...probe, subtitle: e.target.value })} />
         </label>}
       </div>
-      <h3 className="selected-title" aria-live="polite">
-        {duplex ? 'Aufgaben' : 'Ausgewählte Themen'} <span>{sections.length}</span>
-        {duplex && <strong>{totalPoints(probe)} {totalPoints(probe) === 1 ? 'Punkt' : 'Punkte'}</strong>}
-      </h3>
+      <div className="selected-title">
+        <h3 aria-live="polite">{duplex ? 'Aufgaben' : 'Ausgewählte Themen'} <span>{sections.length}</span></h3>
+        <label className="link space-picker">
+          <Plus size={15} />{duplex ? 'Schreibfläche' : 'Thema hinzufügen'}
+          <select aria-label="Platzhalter hinzufügen" value="" onChange={event => {
+            const entry = topicIndex.get(event.target.value)
+            if (entry) onChange(toggleTopic(probe, entry.area, entry.topic))
+          }}>
+            <option value="" disabled>Thema für die Schreibfläche wählen</option>
+            {subject.areas.map(area => <optgroup key={area.number} label={area.title}>
+              {area.topics.map(topic => <option key={topic.id} value={topic.id}
+                disabled={sections.some(s => s.topicId === topic.id && !s.task)}>{topic.title}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        {duplex && <strong aria-live="polite">{totalPoints(probe)} {totalPoints(probe) === 1 ? 'Punkt' : 'Punkte'}</strong>}
+      </div>
       {!sections.length ? (
         <div className="empty">
           <img src={notebook} width="186" height="136" alt="" />
           <h4>{duplex ? 'Deine Vorlage ist noch leer' : 'Noch keine Themen ausgewählt'}</h4>
-          <p>Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.</p>
+          <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle oben „Thema hinzufügen“ für eine Schreibfläche.'}</p>
           {duplex && subject.id === 'mathematik' &&
             <button className="btn" onClick={() => onChange(fillExample(probe))}>
               Beispiel mit 8 Aufgaben laden

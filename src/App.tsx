@@ -6,7 +6,7 @@ import { Library } from './Library'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
-import { addTask, defaultTitle, examTitle, newExam, subjectOf, toggleTopic, withTitle, type Probe } from './probe'
+import { addTask, defaultTitle, examTitle, newExam, subjectOf, withTitle, type Probe } from './probe'
 import { pool } from './tasks/catalog'
 import type { Task } from './tasks/schema'
 import { listProbes, personalTasks, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
@@ -123,6 +123,7 @@ export function App() {
   }
 
   function changeSubject(next: Subject) {
+    if (next.id === probe.subjectId) return
     if (probe.sections.length && !confirm('Fach wechseln und die ausgewählten Aufgaben und Themen entfernen?')) return
     const title = probe.template ? examTitle : defaultTitle
     const autoTitle = probe.title === title(subjectOf(probe))
@@ -176,8 +177,7 @@ export function App() {
               onPick={task => {
                 const left = probe.sections.filter(s => s.task?.id !== task.id)
                 edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
-              }}
-              onTopic={(area, topic) => edit(toggleTopic(probe, area, topic))} />
+              }} />
             <Editor probe={probe} tasks={tasks} onChange={edit} onPreview={() => print(true)} />
           </div>
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}

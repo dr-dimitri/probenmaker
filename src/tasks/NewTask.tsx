@@ -7,6 +7,7 @@ import { taskSchema, type Task } from './schema'
 
 interface Props {
   subject: Subject
+  topicId?: string
   tasks: Task[]
   onClose: () => void
   onSaved: (items: Task[]) => void
@@ -35,7 +36,7 @@ async function fromForm(form: FormData) {
   return [result.data]
 }
 
-export function NewTask({ subject, tasks, onClose, onSaved }: Props) {
+export function NewTask({ subject, topicId, tasks, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [upload, setUpload] = useState(false)
   const [style, setStyle] = useState(subject.id === 'mathematik' ? 'grid' : 'lines')
@@ -88,7 +89,7 @@ export function NewTask({ subject, tasks, onClose, onSaved }: Props) {
     <form onSubmit={submit}>
       <fieldset disabled={busy || upload} hidden={upload}>
         <label className="field">{subject.name} · Thema
-          <select name="topic">{subject.areas.map(area => <optgroup key={area.number} label={area.title}>
+          <select name="topic" defaultValue={topicId}>{subject.areas.map(area => <optgroup key={area.number} label={area.title}>
             {area.topics.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
           </optgroup>)}</select>
         </label>

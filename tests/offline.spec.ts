@@ -17,6 +17,8 @@ test('Lehrplan, Speicherung und der erste PDF-Download funktionieren offline', a
   await page.getByRole('button', { name: 'Lehrplan' }).click()
   await page.getByRole('searchbox').fill('Schulweg')
   await page.getByRole('button', { name: 'Sicher unterwegs sein' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(0)
+  await page.getByLabel('Platzhalter hinzufügen').selectOption('hsu/5.3')
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.getByRole('status')).toHaveText('Gespeichert')
   await page.reload()

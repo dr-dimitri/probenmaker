@@ -1,23 +1,25 @@
 import { useState } from 'react'
-import { ArrowUpRight, BookOpen, Check, ChevronDown, Plus, Search, X } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Check, ChevronDown, ListFilter, Plus, Search, X } from 'lucide-react'
 import { TaskList } from './tasks/TaskList'
 import { NewTask } from './tasks/NewTask'
 import { topicIndex, type Task } from './tasks/schema'
 import { deleteTask } from './storage'
-import { searchAreas, subjects, type Area, type Subject, type Topic } from './curriculum/grade1'
+import { searchAreas, subjects, type Subject, type Topic } from './curriculum/grade1'
 import { subjectOf, type Probe } from './probe'
 
 interface Props {
   probe: Probe
   onSubject: (subject: Subject) => void
-  onTopic: (area: Area, topic: Topic) => void
   tasks: Task[]
   onPick: (task: Task) => void
 }
 
-export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) {
+export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
   const subject = subjectOf(probe)
-  const [showPool, setShowPool] = useState(!!probe.template && tasks.some(t => t.topicId.startsWith(subject.id + '/')))
+  const [showPool, setShowPool] = useState(tasks.some(t => t.topicId.startsWith(subject.id + '/')))
+  const [selected, setSelected] = useState<string[]>([])
+  const counts = new Map<string, number>()
+  for (const task of tasks) counts.set(task.topicId, (counts.get(task.topicId) ?? 0) + 1)
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(['1'])
   const areas = searchAreas(subject, query)
@@ -31,6 +33,7 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
     setMessage((items.length === 1 ? '1 Aufgabe' : items.length + ' Aufgaben') + ' gespeichert für ' + [...names].join(', ') + '.')
     setDialog(false)
     if (names.has(subject.name)) {
+      if (!items.some(item => selected.includes(item.topicId))) setSelected([])
       setShowPool(true)
       setRevision(n => n + 1)
     }
@@ -46,16 +49,21 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
     }
   }
 
-  function topicButton(area: Area, topic: Topic, standalone = false) {
-    const active = probe.sections.some(s => !s.task && s.topicId === topic.id)
+  function toggleFilter(id: string) {
+    setSelected(current => current.includes(id) ? current.filter(t => t !== id) : [...current, id])
+  }
+
+  function topicButton(topic: Topic, standalone = false) {
+    const active = selected.includes(topic.id)
     return (
       <button key={topic.id} className={'topic ' + (standalone ? 'standalone' : '')}
-        aria-pressed={active} onClick={() => onTopic(area, topic)}>
-        {standalone && <span className="number">{area.number}</span>}
+        aria-pressed={active} onClick={() => { toggleFilter(topic.id); setShowPool(true) }}>
+        {standalone && <span className="number">{topic.id.split('/')[1]}</span>}
         <span className="grow">{topic.title}
           {!!topic.matches?.length && <span className="search-match">{topic.matches.join(' · ')}</span>}
         </span>
-        <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
+        <span className="detail">{counts.get(topic.id) ?? 0}</span>
+        <span className="toggle">{active ? <Check size={16} /> : <ListFilter size={16} />}</span>
       </button>
     )
   }
@@ -66,7 +74,7 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
         <h2 id="curriculum-title"><BookOpen />Aufgabenpool</h2>
         <button className="link" onClick={() => setDialog(true)}><Plus size={16} />Eigene Aufgaben</button>
       </div>
-      {dialog && <NewTask subject={subject} tasks={tasks} onClose={() => setDialog(false)} onSaved={added} />}
+      {dialog && <NewTask subject={subject} topicId={selected.at(-1)} tasks={tasks} onClose={() => setDialog(false)} onSaved={added} />}
       {message && <div className="task-notice">
         <span aria-live="polite">{message}</span>
         <button className="icon-btn" aria-label="Hinweis schließen" onClick={() => setMessage('')}><X /></button>
@@ -87,7 +95,18 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
         <button aria-pressed={showPool} onClick={() => setShowPool(true)}>Aufgaben</button>
         <button aria-pressed={!showPool} onClick={() => setShowPool(false)}>Lehrplan</button>
       </div>
-      {showPool ? <TaskList key={revision} tasks={tasks} probe={probe} onPick={onPick} onDelete={remove} /> : <>
+      {!!selected.length && <div className="filter-tags" aria-label="Aktive Themenfilter">
+        {selected.map(id => {
+          const title = topicIndex.get(id)!.topic.title
+          return <button key={id} onClick={() => toggleFilter(id)} aria-label={'Filter entfernen: ' + title}>
+            {title}<X size={14} />
+          </button>
+        })}
+        {selected.length > 1 && <button className="link" onClick={() => setSelected([])}>Alle entfernen</button>}
+      </div>}
+      {showPool ? <TaskList key={revision} tasks={tasks} probe={probe} onPick={onPick} onDelete={remove}
+        selected={selected} onFilter={id => id ? toggleFilter(id) : setSelected([])} /> : <>
+      <p className="detail mt-3">Wähle ein Thema, um die Aufgaben zu filtern. Die Zahl zeigt, wie viele Aufgaben es dazu gibt.</p>
       <div className="search relative">
         <Search size={18} aria-hidden="true" />
         <input type="search" aria-label="Themen durchsuchen" placeholder="Themen durchsuchen …"
@@ -106,7 +125,7 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
           const isStandalone = area.topics[0].id === subject.id + '/' + area.number
           return (
             <div className="area" key={area.number}>
-              {isStandalone ? topicButton(area, area.topics[0], true) : <>
+              {isStandalone ? topicButton(area.topics[0], true) : <>
                 <button className="area-name" aria-expanded={open} aria-disabled={filtering}
                   onClick={() => {
                     if (filtering) return
@@ -117,7 +136,7 @@ export function Curriculum({ probe, onSubject, onTopic, tasks, onPick }: Props) 
                   {!filtering && <ChevronDown size={17} className={open ? 'rotate-180' : ''} />}
                 </button>
                 {open && <div className="topics">
-                  {area.topics.map(topic => topicButton(area, topic))}
+                  {area.topics.map(topic => topicButton(topic))}
                 </div>}
               </>}
             </div>

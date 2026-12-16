@@ -29,10 +29,10 @@ export function taskMatches(task: Task, query: string) {
   return matchDetails(query, [task.title, topic.title], [task.prompt, ...details])
 }
 
-export function searchTasks(tasks: Task[], subjectId: string, query: string, topicId = '') {
+export function searchTasks(tasks: Task[], subjectId: string, query: string, topicIds: string[] = []) {
   return tasks.filter(task => {
     const entry = topicIndex.get(task.topicId)
-    if (entry?.subject.id !== subjectId || (topicId && task.topicId !== topicId)) return false
+    if (entry?.subject.id !== subjectId || (topicIds.length && !topicIds.includes(task.topicId))) return false
     return taskMatches(task, query) !== null
   })
 }
