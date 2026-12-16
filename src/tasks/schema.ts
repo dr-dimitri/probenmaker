@@ -3,6 +3,9 @@ import { subjects } from '../curriculum/grade1'
 import { rulingIds } from '../rulings'
 import { moneySchema, receiptsSchema, wallsSchema } from './math'
 
+export const identifier = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/)
+const blockId = { id: identifier.optional() }
+
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}]+$/u)
 const number = (max: number) => z.int().min(0).max(max)
 const many = <T extends z.ZodType>(item: T, max: number) => z.array(item).min(1).max(max)
@@ -23,7 +26,7 @@ const letters = z.string().regex(/^[A-ZÄÖÜ]{2,12}$/)
 
 // Only left to right and top to bottom. A search word needs exactly one location.
 const wordGrid = z.strictObject({
-  type: z.literal('wordGrid'),
+  ...blockId, type: z.literal('wordGrid'),
   words: many(letters, 6),
   rows: z.array(letters).min(2).max(10),
 }).refine(({ rows, words }) => {
@@ -39,7 +42,7 @@ const wordGrid = z.strictObject({
 })
 const cell = z.union([number(100), text(3), z.null()])
 const image = z.strictObject({
-  type: z.literal('image'), alt: text(120),
+  ...blockId, type: z.literal('image'), alt: text(120),
   data: z.string().max(3_000_000).refine(value =>
     (value.startsWith('data:image/png;base64,iVBORw0KGgo') ||
      value.startsWith('data:image/jpeg;base64,/9j/')) && !/[^a-z0-9+/=]/i.test(value.slice(value.indexOf(',') + 1))),
@@ -47,49 +50,49 @@ const image = z.strictObject({
 })
 
 export const blockSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('text'), text: text(240) }),
-  spaceSchema,
+  z.strictObject({ ...blockId, type: z.literal('text'), text: text(240) }),
+  spaceSchema.safeExtend(blockId),
   image,
   wordGrid,
   z.strictObject({
-    type: z.literal('match'), left: column, right: column,
+    ...blockId, type: z.literal('match'), left: column, right: column,
   }).refine(b => b.left.length === b.right.length),
   z.strictObject({
-    type: z.literal('choices'),
+    ...blockId, type: z.literal('choices'),
     rows: many(z.strictObject({
       cue: tile,
       options: z.array(text(22)).min(2).max(3).refine(options => new Set(options).size === options.length),
     }), 6),
   }),
   z.strictObject({
-    type: z.literal('table'),
+    ...blockId, type: z.literal('table'),
     headers: z.array(text(18)).min(2).max(5).optional(),
     rows: many(z.array(tile.nullable()).min(2).max(5), 6),
     writing: spaceSchema.optional(),
   }).refine(({ headers, rows, writing }) =>
     rows.every(row => row.length === (headers ?? rows[0]).length) &&
     (!writing || rows.some(row => row.includes(null)))),
-  wallsSchema,
-  moneySchema,
+  wallsSchema.safeExtend(blockId),
+  moneySchema.safeExtend(blockId),
   z.strictObject({
-    type: z.literal('prices'), symbols: z.tuple([symbol, symbol]).refine(([a, b]) => a !== b),
+    ...blockId, type: z.literal('prices'), symbols: z.tuple([symbol, symbol]).refine(([a, b]) => a !== b),
     receipts: receiptsSchema,
   }),
   z.strictObject({
-    type: z.literal('cells'), style: z.enum(['boxes', 'equations']),
+    ...blockId, type: z.literal('cells'), style: z.enum(['boxes', 'equations']),
     rows: many(many(cell, 12), 10),
   }),
   z.strictObject({
-    type: z.literal('house'), roof: number(20), left: many(number(20), 8),
+    ...blockId, type: z.literal('house'), roof: number(20), left: many(number(20), 8),
   }).refine(h => h.left.every(n => n <= h.roof)),
-  z.strictObject({ type: z.literal('tens'), filled: many(number(10), 6) }),
+  z.strictObject({ ...blockId, type: z.literal('tens'), filled: many(number(10), 6) }),
   z.strictObject({
-    type: z.literal('counters'),
+    ...blockId, type: z.literal('counters'),
     pairs: many(z.tuple([number(10), number(10)]).refine(([a, b]) => a + b <= 10), 6),
     mode: z.enum(['color', 'read']),
   }),
   z.strictObject({
-    type: z.literal('pictures'),
+    ...blockId, type: z.literal('pictures'),
     items: many(z.strictObject({ symbol, count: z.int().min(1).max(10), second: number(10).optional() }), 4),
     answer: z.enum(['sum', 'difference', 'word', 'letter', 'count', 'none']),
     writing: spaceSchema.optional(),
@@ -98,7 +101,7 @@ export const blockSchema = z.discriminatedUnion('type', [
     if (p.answer === 'difference') return second !== undefined && second <= count
     return second === undefined && (p.answer !== 'none' || count <= 8)
   })),
-  z.strictObject({ type: z.literal('pattern'), items: many(symbol.nullable(), 10) }),
+  z.strictObject({ ...blockId, type: z.literal('pattern'), items: many(symbol.nullable(), 10) }),
 ])
 
 export const topicIndex = new Map(subjects.flatMap(subject => subject.areas.flatMap(area =>
@@ -107,13 +110,16 @@ export const topicIndex = new Map(subjects.flatMap(subject => subject.areas.flat
 export const maxPromptLength = 150
 
 export const taskSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+  id: identifier,
   topicId: z.string().refine(id => topicIndex.has(id)),
   title: text(80),
   prompt: text(maxPromptLength),
   points: number(99),
   half: z.boolean().optional(),
-  blocks: many(blockSchema, 8),
+  blocks: many(blockSchema, 8).refine(blocks => {
+    const ids = blocks.flatMap(block => block.id ? [block.id] : [])
+    return new Set(ids).size === ids.length
+  }),
 })
 
 export const bankSchema = z.strictObject({
