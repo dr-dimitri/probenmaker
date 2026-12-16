@@ -117,9 +117,9 @@ function finish(c: Drawing, probe: Probe) {
   c.center('Punkte', margin + gutter / 2, y + 15, 9)
   c.line(margin + 4, y + 37, margin + 22, y + 37)
   const total = totalPoints(probe)
-  const complete = probe.sections.length && probe.sections.every(s => s.task || s.points != null)
-  c.label('/' + (complete ? total : ''), margin + 23, y + 36, total > 999 ? 7 : 10, true)
-  if (!complete) c.line(margin + 29, y + 37, margin + gutter - 4, y + 37)
+  const scored = probe.sections.some(s => s.task || s.points != null)
+  c.label('/' + (scored ? total : ''), margin + 23, y + 36, total > 999 ? 7 : 10, true)
+  if (!scored) c.line(margin + 29, y + 37, margin + gutter - 4, y + 37)
   const middle = (margin + gutter + right) / 2
   c.center('Viel Erfolg!', middle, y + 32, 16)
   footerMotifs(c, middle, y + 25)

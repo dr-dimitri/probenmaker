@@ -2,10 +2,13 @@ import { PDFDocument, rgb, type PDFImage } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import regularUrl from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff?url'
 import boldUrl from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff?url'
+import extendedUrl from '@fontsource/dm-sans/files/dm-sans-latin-ext-400-normal.woff?url'
+import boldExtendedUrl from '@fontsource/dm-sans/files/dm-sans-latin-ext-700-normal.woff?url'
 import { withTitle, type Probe } from '../probe'
 import { filename } from '../files'
 import { height, layout, width } from './layout'
 import { duplexLayout } from './duplex'
+import { printText } from './text'
 
 function color(hex: string) {
   const value = Number.parseInt(hex.slice(1), 16)
@@ -19,25 +22,25 @@ async function fontData(url: string) {
 }
 
 export async function makePdf(draft: Probe) {
-  const [normalFont, boldFont] = await Promise.all([regularUrl, boldUrl].map(fontData))
-  return renderPdf(draft, normalFont, boldFont)
+  const [normalFont, boldFont, ...extended] = await Promise.all(
+    [regularUrl, boldUrl, extendedUrl, boldExtendedUrl].map(fontData))
+  return renderPdf(draft, normalFont, boldFont, extended)
 }
 
-export async function renderPdf(draft: Probe, normalFont: ArrayBuffer | Uint8Array, boldFont: ArrayBuffer | Uint8Array) {
+type FontData = ArrayBuffer | Uint8Array
+
+export async function renderPdf(draft: Probe, normalFont: FontData, boldFont: FontData, extended: FontData[] = []) {
   const probe = withTitle(draft)
   const pdf = await PDFDocument.create()
   pdf.setTitle(probe.title)
   pdf.setLanguage('de-DE')
   pdf.setCreator('Probenmaker')
   pdf.registerFontkit(fontkit)
-  const [regular, bold] = await Promise.all([normalFont, boldFont].map(font =>
+  const [regular, bold, ...extra] = await Promise.all([normalFont, boldFont, ...extended].map(font =>
     pdf.embedFont(font, { subset: true })))
-  const chars = new Set(bold.getCharacterSet())
-  const missing = [...probe.title].find(char => !chars.has(char.codePointAt(0)!))
-  if (missing) throw new Error('Das Zeichen „' + missing + '“ im Titel wird in der PDF-Schrift nicht unterstützt.')
-
+  const text = printText(pdf, regular, bold, extra)
   const arrange = probe.template === 'duplex' ? duplexLayout : layout
-  const pages = arrange(probe, (text, size) => bold.widthOfTextAtSize(text, size))
+  const pages = arrange(probe, text.measure)
   const pictures = new Map<string, PDFImage>()
   for (const sheet of pages) {
     const page = pdf.addPage([width, height])
@@ -67,14 +70,7 @@ export async function renderPdf(draft: Probe, normalFont: ArrayBuffer | Uint8Arr
         thickness: line.thickness, color: color(line.color),
       })
     }
-    for (const label of sheet.labels) {
-      const missingGlyph = [...label.text].find(char => !chars.has(char.codePointAt(0)!))
-      if (missingGlyph) throw new RangeError('Das Zeichen „' + missingGlyph + '“ wird in der PDF-Schrift nicht unterstützt.')
-      page.drawText(label.text, {
-        x: label.x, y: height - label.y, size: label.size, color: color(label.color),
-        font: label.bold ? bold : regular,
-      })
-    }
+    for (const label of sheet.labels) text.draw(page, label, color(label.color))
   }
   const bytes = await pdf.save()
   const file = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })

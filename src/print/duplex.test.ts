@@ -81,6 +81,21 @@ it('fügt Seiten erst bei Überlauf ein und nimmt sie beim Kürzen wieder weg', 
   expect(pageNumbers(probe)).toEqual([[1]])
 })
 
+it('zählt nur bewertete Teile und erhält die Summe bei zusätzlichem Schreibplatz', () => {
+  const draft = addSpace(newExam(), 'primary')
+  const score = (probe: Probe) => {
+    const labels = duplexLayout(probe, (s, size) => s.length * size * .5).at(-1)!.labels
+    return labels[labels.findIndex(l => l.text === 'Punkte') + 1].text
+  }
+  expect(score(draft)).toBe('/')
+  const mixed = addTask(draft, pool[0])
+  expect(score(mixed)).toBe('/' + pool[0].points)
+  mixed.sections[1].points = 0
+  expect(score(mixed)).toBe('/0')
+  mixed.sections[0].points = 4
+  expect(score(addSpace(mixed, 'blank'))).toBe('/4')
+})
+
 it('bewahrt manuelle Umbrüche ohne leere erste Seite und berücksichtigt lange Titel', () => {
   let probe = newExam()
   for (let i = 0; i < 6; i++) probe = addSpace(probe, 'grid')

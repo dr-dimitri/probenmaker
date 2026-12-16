@@ -59,7 +59,7 @@ export function App() {
       if (showPreview) setPreview(print)
       else download(print)
     } catch (reason) {
-      const message = reason instanceof RangeError || (reason instanceof Error && reason.message.startsWith('Das Zeichen'))
+      const message = reason instanceof RangeError
         ? reason.message : 'PDF konnte nicht erstellt werden. Bitte lade die Seite neu und versuche es erneut.'
       setError(message)
     } finally {

@@ -3,6 +3,39 @@ import { insertSpace } from './space'
 import { test, expect } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
 
+test('Eigene Aufgaben mit Rechenzeichen behalten ihre Punkte neben einer freien Fläche', async ({ page }, info) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Eigene Aufgaben' }).click()
+  const dialog = page.getByRole('dialog')
+  const prompt = 'Setze ein ✓ für 3 + □ = 9. ☐ 5 ☐ 6'
+  await dialog.getByLabel('Titel im Pool').fill('Rechenrätsel')
+  await dialog.getByLabel('Auftrag auf der Probe').fill(prompt)
+  await dialog.getByLabel('Punkte').fill('3')
+  await dialog.getByRole('button', { name: 'Im Pool speichern' }).click()
+  await page.getByRole('button', { name: 'Rechenrätsel', exact: true }).click()
+  await insertSpace(page, 'blank')
+
+  const preview = page.getByRole('button', { name: 'Vorschau', exact: true })
+  const title = 'Zahlenrätsel • 10 − 3 → ?'
+  await page.getByLabel('Titel der Probe').fill(title)
+  const subtitle = page.getByLabel('Untertitel')
+  await subtitle.fill('Rätsel 🧩')
+  await preview.click()
+  await expect(page.getByRole('alert')).toContainText('Das Zeichen „🧩“')
+  await subtitle.fill('Für Łukasz und Şule · 2 ≤ 5 · ○')
+  await preview.click()
+  const sheet = dialog.locator('.paper')
+  await expect(sheet).toContainText(prompt)
+  await expect(sheet).toContainText('Punkte/3')
+  const received = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'PDF exportieren' }).click()
+  const path = info.outputPath('rechenzeichen.pdf')
+  await (await received).saveAs(path)
+  const pdf = await PDFDocument.load(await readFile(path))
+  expect(pdf.getTitle()).toBe(title)
+  expect(pdf.getPageCount()).toBe(1)
+})
+
 test('Leistungsnachweis wächst bei Platzmangel und schrumpft auch im PDF wieder auf eine Seite', async ({ page }, info) => {
   await page.goto('./')
   await expect(page.getByLabel('Vorlage').locator('option:checked')).toHaveText('Leistungsnachweis · A4')

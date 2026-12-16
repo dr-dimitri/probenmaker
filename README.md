@@ -21,7 +21,9 @@ Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizon
    Flächen frei von Überschriften.
 4. Passe Titel, Datum und Punkte an. Im Pool steht der feste Standardwert.
    Im Entwurf kannst du je Aufgabe 0 bis 99 Punkte vergeben. Leere das Feld
-   und verlasse es, um wieder den Standardwert zu verwenden.
+   und verlasse es, um wieder den Standardwert zu verwenden. Zusätzliche
+   Schreibflächen ohne Punkte ändern die Summe nicht. Besteht die Probe nur
+   aus unbewerteten Flächen, bleibt die Gesamtpunktzahl im Ausdruck frei.
    Ziehe am Griff oder benutze die Pfeile zum
    Sortieren. **Schreibflächen anpassen** ändert Art und Zeilenzahl in dieser
    Probe, auch für Wörter unter Bildern und leere Tabellenfelder. Mit **Auf neuer Seite beginnen**

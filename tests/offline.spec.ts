@@ -20,6 +20,7 @@ test('Lehrplan, Speicherung und der erste PDF-Download funktionieren offline', a
   await page.getByRole('button', { name: 'Sicher unterwegs sein' }).click()
   await expect(page.getByRole('listitem')).toHaveCount(0)
   await insertSpace(page, '3')
+  await page.getByLabel('Untertitel').fill('Für Şule · □ → ✓')
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.getByRole('status')).toHaveText('Gespeichert')
   await page.reload()
