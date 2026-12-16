@@ -33,6 +33,6 @@ jobs:
           set -euo pipefail
           [[ "$PR" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           path=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
-          [[ "$path" =~ ^inbox/[a-f0-9-]{36}\.json$ ]]
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$path?ref=$HEAD_SHA" | head -c 4194305 > input.json
-          ./node_modules/.bin/tsx server/check-inbox.ts editorial/approved input.json
+          [[ "$path" =~ ^inbox/[a-f0-9-]{36}\.json$ || "$path" =~ ^approved/[0-9]{8}\.json$ ]]
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$path?ref=$HEAD_SHA" | head -c 33554433 > input.json
+          ./node_modules/.bin/tsx server/check-inbox.ts editorial/approved input.json "$path"

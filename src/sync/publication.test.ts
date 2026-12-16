@@ -53,3 +53,18 @@ it('veröffentlicht nur vollständige Stände, holt nach und erlaubt einen Schl�
     restore: [pool[1].id], deleted: [] }], keys, next)
   expect((await read()).revision).toBe(3)
 })
+
+it('lässt die Redaktion vor der ersten Freigabe starten und verhindert Lücken im Journal', async () => {
+  const { editorialState } = await import('../../server/journal')
+  const { writeFile } = await import('node:fs/promises')
+  const directory = await mkdtemp(join(tmpdir(), 'journal-'))
+  await writeFile(join(directory, '.gitkeep'), '')
+  expect((await editorialState(directory)).pool.revision).toBe(0)
+  const change = JSON.stringify({ version: 1, kind: 'update', tasks: [{ ...pool[0], prompt: 'Geprüft' }], deleted: [] })
+  await writeFile(join(directory, '00000002.json'), change)
+  await expect(editorialState(directory)).rejects.toThrow()
+  await writeFile(join(directory, '00000001.json'), change)
+  const { pool: state } = await editorialState(directory)
+  expect(state.revision).toBe(2)
+  expect(state.tasks[0].prompt).toBe('Geprüft')
+})
