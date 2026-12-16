@@ -6,6 +6,7 @@ import {
 } from './probe'
 import type { Space, Task } from './tasks/schema'
 import { exampleTasks } from './tasks/catalog'
+import { checkSize } from './tasks/transfer'
 import { sectionMime, taskMime, TaskArt } from './tasks/TaskList'
 import notebook from './notebook.svg'
 
@@ -14,6 +15,37 @@ interface Props {
   tasks: Task[]
   onChange: (probe: Probe) => void
   onPreview: () => void
+}
+
+function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space) => void }) {
+  const [warning, setWarning] = useState('')
+  function change(patch: Partial<Space>) {
+    try {
+      onUpdate({ ...space, ...patch })
+      setWarning('')
+    } catch (reason) {
+      if (!(reason instanceof RangeError)) throw reason
+      setWarning('Dafür reicht der Platz auf A4 nicht. Wähle weniger Zeilen.')
+    }
+  }
+  return <>
+    <div className="space-tools">
+      <label className="field">Schreibfläche
+        <select value={space.style} onChange={e => change({ style: e.target.value as Space['style'] })}>
+          <option value="grid">Kästchen</option>
+          <option value="lines">Linien</option>
+          <option value="primary">Schreiblinien · Klasse 1</option>
+          <option value="blank">Zeichenfläche</option>
+        </select>
+      </label>
+      <label className="field">Zeilen
+        <select value={space.rows} onChange={e => change({ rows: Number(e.target.value) })}>
+          {Array.from({ length: 10 }, (_, n) => <option key={n}>{n + 1}</option>)}
+        </select>
+      </label>
+    </div>
+    {warning && <p className="error" role="alert">{warning}</p>}
+  </>
 }
 
 export function Editor({ probe, tasks, onChange, onPreview }: Props) {
@@ -139,22 +171,18 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
                 </div>
               </div>
               {duplex && <div className="draft-body">
-                {s.task ? <TaskArt task={s.task} /> :
-                  <div className="space-tools">
-                    <label className="field">Schreibfläche
-                      <select value={space.style} onChange={e => update(i, { space: { ...space, style: e.target.value as Space['style'] } })}>
-                        <option value="grid">Kästchen</option>
-                        <option value="lines">Linien</option>
-                        <option value="primary">Schreiblinien · Klasse 1</option>
-                        <option value="blank">Zeichenfläche</option>
-                      </select>
-                    </label>
-                    <label className="field">Zeilen
-                      <select value={space.rows} onChange={e => update(i, { space: { ...space, rows: Number(e.target.value) } })}>
-                        {Array.from({ length: 10 }, (_, n) => <option key={n}>{n + 1}</option>)}
-                      </select>
-                    </label>
-                  </div>}
+                {s.task ? <>
+                  <TaskArt task={s.task} />
+                  {s.task.blocks.some(block => block.type === 'space') && <details className="space-editor">
+                    <summary>Schreibflächen anpassen</summary>
+                    {s.task.blocks.map((block, j) => block.type === 'space' &&
+                      <SpaceTools key={j} space={block} onUpdate={next => {
+                        const task = { ...s.task!, blocks: s.task!.blocks.map((b, k) => k === j ? next : b) }
+                        checkSize(task)
+                        update(i, { task })
+                      }} />)}
+                  </details>}
+                </> : <SpaceTools space={space} onUpdate={next => update(i, { space: next })} />}
                 {i > 0 && <label className="break-choice">
                   <input type="checkbox" checked={!!s.pageBreak} onChange={e => update(i, { pageBreak: e.target.checked })} />
                   Auf neuer Seite beginnen

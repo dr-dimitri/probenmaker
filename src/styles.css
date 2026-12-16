@@ -158,8 +158,9 @@ select { padding-right: 8px; font-weight: 550; text-overflow: ellipsis; }
 .picked { background: #f9f8ff; border-color: #b6b0f3; }
 .picked .toggle { background: var(--primary); color: white; }
 .task-card details { padding: 0 13px 10px; }
-.task-card summary { font-size: 13px; cursor: pointer; color: var(--primary); font-weight: 580; }
-.task-card summary:hover, .attribution a { text-decoration: underline; }
+summary { font-size: 13px; cursor: pointer; color: var(--primary); font-weight: 580; }
+summary:hover, .attribution a { text-decoration: underline; }
+.space-editor, .space-editor .space-tools { margin-top: 12px; }
 .task-art { width: 100%; background: white; }
 .task-card .task-art { margin-top: 12px; }
 .attribution { color: var(--muted); font-size: 12px; margin-top: 12px; }

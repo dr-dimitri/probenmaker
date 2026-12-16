@@ -73,8 +73,9 @@ function pictures(c: Drawing, y: number, width: number, block: Pictures) {
         }
       }
     } else if (answer === 'none') {
+      const step = w / 4.5
       for (let k = 0; k < count; k++) {
-        symbol(c, name, mid + (k % 4 - 1.5) * w / 4.5, y + 20 + 35 * Math.floor(k / 4), 25)
+        symbol(c, name, mid + (k % 4 - 1.5) * step, y + 20 + 35 * Math.floor(k / 4), Math.min(25, step - 1))
       }
     } else {
       const columns = Math.ceil(count / 2)

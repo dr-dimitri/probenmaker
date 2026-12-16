@@ -31,7 +31,7 @@
     },
     {
       "id": "punkte-farbe", "topicId": "mathematik/1.2", "title": "Rechenfelder zum Anmalen", "points": 4, "card": "3e",
-      "prompt": "Färbe die Punkte erst blau, dann rot. Rechne.",
+      "prompt": "Male für die erste Zahl blaue Punkte, für die zweite rote. Rechne.",
       "blocks": [{"type":"counters","mode":"color","pairs":[[5,3],[2,6],[4,3],[1,9]]}]
     },
     {

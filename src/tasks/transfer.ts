@@ -19,11 +19,15 @@ export async function readPack(file: Blob) {
 }
 
 // Check both possible widths before any imported drawing reaches the editor.
-export async function checkTask(task: Task) {
+export function checkSize(task: Task) {
   for (const half of task.half ? [false, true] : [false]) {
     const { height } = drawTask(task, contentWidth(half), (text, size) => text.length * size * .58)
     if (height > 590) throw new RangeError('„' + task.title + '“ ist zu hoch für A4. Bitte kürze die Aufgabe.')
   }
+}
+
+export async function checkTask(task: Task) {
+  checkSize(task)
   for (const block of task.blocks) {
     if (block.type !== 'image') continue
     const picture = new Image()

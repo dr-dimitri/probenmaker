@@ -44,6 +44,7 @@ it('platziert alle Aufgaben auch bei mehreren Blättern innerhalb des Satzspiege
   for (const subject of subjects.filter(s => ['mathematik', 'deutsch', 'hsu'].includes(s.id))) {
     const probe = pool.reduce((p, task) => addTask(p, task), newExam(subject))
     const { pages, file } = await renderPdf(probe, normal, bold)
+    expect(pages.every(sheet => sheet.labels.some(label => /^\d+\.$/.test(label.text)))).toBe(true)
     const numbers = pages.flatMap(sheet => sheet.labels.map(l => l.text).filter(s => /^\d+\.$/.test(s)))
     expect(numbers).toEqual(probe.sections.map((_, i) => (i + 1) + '.'))
     for (const sheet of pages) {

@@ -146,7 +146,19 @@ export function duplexLayout(probe: Probe, measure: Measure) {
     pages[pages.length - 1].push(row)
     remaining -= row.height
   }
-  if (pages.length === 1) pages.push([])
+  // Keep the two sides of a short exam usable, without separating paired tasks.
+  if (pages.length === 1) {
+    const rows = pages[0]
+    let split = rows.length
+    let frontHeight = rows.reduce((sum, row) => sum + row.height, 0)
+    let backHeight = 0
+    while (split > 1 && frontHeight > backHeight + rows[split - 1].height) {
+      const last = rows[--split].height
+      frontHeight -= last
+      backHeight += last
+    }
+    pages.push(rows.splice(split))
+  }
 
   return pages.map((rows, index) => {
     const first = index === 0
