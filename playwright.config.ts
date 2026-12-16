@@ -10,6 +10,6 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'webkit', use: { browserName: 'webkit', viewport: { width: 390, height: 844 } } },
+    { name: 'webkit', use: { browserName: 'webkit', viewport: { width: 1366, height: 768 } } },
   ],
 })

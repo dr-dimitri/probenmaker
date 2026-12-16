@@ -35,7 +35,7 @@ export function Preview({ print, onClose }: Props) {
   return <dialog className="preview" ref={dialog} aria-label="PDF-Vorschau" onCancel={onClose}>
     <div className="preview-toolbar">
       <h2>Vorschau</h2>
-      <span className="detail hidden sm:inline">{print.pages.length} {print.pages.length === 1 ? 'Seite' : 'Seiten'} · DIN A4</span>
+      <span className="detail">{print.pages.length} {print.pages.length === 1 ? 'Seite' : 'Seiten'} · DIN A4</span>
       <button className="btn primary" onClick={() => download(print)}><Download />PDF exportieren</button>
       <button className="icon-btn" aria-label="Vorschau schließen" onClick={onClose}><X /></button>
     </div>

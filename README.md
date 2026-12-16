@@ -1,6 +1,8 @@
 # Probenmaker
 
 Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
+Die Anwendung ist für den PC ausgelegt. Aufgabenpool und Entwurf stehen nebeneinander.
+Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizontal verschieben.
 
 ## Die erste Probe erstellen
 
@@ -144,6 +146,6 @@ Ab Node.js 22.18 mit `npm ci` installieren. `npm run check` prüft die Typen und
 - `npm run build` erstellt die statische Anwendung unter `dist/`.
 - `npm run preview` zeigt den letzten Build im Browser an.
 - `npx playwright install chromium webkit` installiert die Testbrowser einmalig.
-  Nach dem Build prüft `npm run test:e2e` die Desktop- und Mobilansicht.
+  Nach dem Build prüft `npm run test:e2e` die PC-Ansicht in Chromium und WebKit.
 - `WRITE_EXAMPLES=1 npm test` erzeugt die PDFs und die zugehörige
   Probendatei für einen Vergleich unter `tmp/pdfs/`.
