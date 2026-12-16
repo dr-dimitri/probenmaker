@@ -104,11 +104,13 @@ export const blockSchema = z.discriminatedUnion('type', [
 export const topicIndex = new Map(subjects.flatMap(subject => subject.areas.flatMap(area =>
   area.topics.map(topic => [topic.id, { area, topic, subject }] as const))))
 
+export const maxPromptLength = 150
+
 export const taskSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
   topicId: z.string().refine(id => topicIndex.has(id)),
   title: text(80),
-  prompt: text(150),
+  prompt: text(maxPromptLength),
   points: number(99),
   half: z.boolean().optional(),
   blocks: many(blockSchema, 8),

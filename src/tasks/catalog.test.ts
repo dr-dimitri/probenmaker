@@ -1,6 +1,41 @@
 import { expect, it } from 'vitest'
-import { pool, searchTasks, taskMatches } from './catalog'
+import { newExam } from '../probe'
+import { fillExample, mergePool, pool, searchTasks, taskMatches, updatedCopy } from './catalog'
 import { bankSchema, taskSchema } from './schema'
+
+it('behält lokale Aufgaben samt Material, wenn ein Update Vorlagen ändert, entfernt oder ergänzt', () => {
+  const [first, second, third] = pool
+  const local = [
+    { ...first, prompt: 'Mein Auftrag zum Streifen.' },
+    { ...second, prompt: 'Meine Plättchen.' },
+    { ...third, id: 'eigene-aufgabe', prompt: 'Meine eigene Aufgabe.' },
+  ]
+  const release = [
+    { ...third, prompt: 'Neuer Standard für eine unveränderte Aufgabe.' },
+    { ...first, prompt: 'Neuer Auftrag.', blocks: third.blocks, points: 6 },
+    { ...second, id: 'neue-aufgabe' },
+  ]
+  const merged = mergePool(local, release)
+  expect(merged.tasks).toEqual([local[1], local[2], release[0], local[0], release[2]])
+  expect(merged.local.get(first.id)).toBe('customized')
+  expect(merged.local.get(second.id)).toBe('personal')
+  expect(merged.local.has(third.id)).toBe(false)
+  expect(searchTasks(merged.tasks, 'mathematik', 'mein auftrag')).toEqual([local[0]])
+  expect(release[1].prompt).toBe('Neuer Auftrag.')
+  expect(mergePool(local, [second, first]).tasks).toEqual([local[2], local[1], local[0]])
+})
+
+it('übernimmt geänderte Aufträge in Beispiele und lässt vorhandene Proben unabhängig', () => {
+  const original = fillExample(newExam())
+  const task = { ...pool[0], prompt: 'Zähle alle Lücken.' }
+  const draft = fillExample(newExam(), mergePool([task]).tasks)
+  expect(draft.sections[0].task).toEqual(task)
+  expect(updatedCopy(draft)).toBeUndefined()
+  draft.sections[0].task!.prompt = 'Nur in dieser Probe.'
+  expect(task.prompt).toBe('Zähle alle Lücken.')
+  expect(original.sections[0].task).toEqual(pool[0])
+  expect(original.sections[0].task!.prompt).not.toBe(task.prompt)
+})
 
 it('liefert nur passende Aufgaben zum Fach und Thema', () => {
   expect(searchTasks(pool, 'mathematik', 'fisch')).toHaveLength(1)

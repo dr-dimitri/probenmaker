@@ -6,6 +6,30 @@ import { rulingLabel, rulings } from '../rulings'
 import { matchDetails } from '../search'
 
 export const { tasks: pool, grade: poolGrade } = bankSchema.parse(raw)
+
+export interface TaskPool {
+  tasks: Task[]
+  local: Map<string, 'customized' | 'personal'>
+}
+
+// Keep the full saved task with its prompt, even if a later release changes
+// the illustration or drops the ID. Reading the catalog never writes to storage.
+export function mergePool(saved: Task[], bundled = pool): TaskPool {
+  const byId = new Map(bundled.map(task => [task.id, task]))
+  const extra: Task[] = []
+  const local: TaskPool['local'] = new Map()
+  for (const task of saved) {
+    if (byId.has(task.id)) {
+      local.set(task.id, 'customized')
+      byId.set(task.id, task)
+    } else {
+      local.set(task.id, 'personal')
+      extra.push(task)
+    }
+  }
+  return { tasks: [...extra, ...byId.values()], local }
+}
+
 const renamed = new Map([
   ['karten-plus', 'enten-am-see'], ['karten-minus', 'moehren-ernte'],
   ['karten-gleich', 'laternen'], ['geschichte', 'ballons'],
@@ -63,14 +87,14 @@ export function draftForSubject(probe: Probe, next: Subject): Probe {
   }
 }
 
-export function fillExample(probe: Probe) {
+export function fillExample(probe: Probe, tasks = pool) {
   const example = examples.get(probe.subjectId)
   if (!example || probe.sections.length) return probe
   const draft = { ...probe }
   const subject = subjectOf(probe)
   if (probe.title === examTitle(subject)) draft.title = exampleTitle(subject)
   if (example.subtitle && !probe.subtitle?.trim()) draft.subtitle = example.subtitle
-  return example.ids.reduce((p, id) => addTask(p, pool.find(task => task.id === id)!), draft)
+  return example.ids.reduce((p, id) => addTask(p, tasks.find(task => task.id === id)!), draft)
 }
 
 const tileText = (item: Tile | null) => item === null ? '□' : typeof item === 'string' ? item : 'Bild'

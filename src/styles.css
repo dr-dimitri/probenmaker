@@ -146,12 +146,13 @@ h3 { font-weight: 650; font-size: 15px; }
 .icon-btn svg { width: 17px; height: 17px; }
 .icon-btn:enabled:hover { background: var(--tint); color: var(--primary); }
 .field { display: block; min-width: 0; font-size: 14px; font-weight: 620; }
-input, select {
+input, select, textarea {
   display: block; background-color: var(--control); color: var(--input-text); font-size: 15px; font-weight: 460;
   border: 1px solid var(--control-line); border-radius: 9px; width: 100%; min-width: 0;
   padding-inline: 13px; height: 44px; margin-top: 7px;
 }
-input:focus, select:focus { outline: none; border-color: #8178ec; box-shadow: 0 0 0 3px var(--tint); }
+textarea { height: auto; padding-block: 10px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #8178ec; box-shadow: 0 0 0 3px var(--tint); }
 input::placeholder, .optional { color: var(--placeholder); font-weight: 430; }
 input[type=date] { appearance: none; text-align: left; }
 .select-wrap { display: block; position: relative; }
@@ -229,6 +230,11 @@ select { padding-right: 8px; font-weight: 550; text-overflow: ellipsis; }
 .picked { background: var(--picked); border-color: var(--picked-line); }
 .picked .toggle { background: var(--accent); color: white; }
 .task-card details { padding: 0 13px 10px; }
+.edit-prompt { float: right; gap: 5px; margin-inline: 8px 13px; }
+.task-origin {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px;
+  background: var(--tint); color: var(--accent-text); font-weight: 600; font-size: 12px;
+}
 summary { font-size: 13px; cursor: pointer; color: var(--primary); font-weight: 580; }
 summary:hover { text-decoration: underline; }
 .space-editor, .space-editor .space-tools { margin-top: 12px; }
@@ -237,7 +243,7 @@ summary:hover { text-decoration: underline; }
   background: #e9ecf4; border-radius: 5px;
 }
 :root[data-theme=dark] :is(.task-art, .space-preview) { box-shadow: 0 0 0 6px #e9ecf4; }
-.task-card .task-art { margin-top: 12px; }
+.task-card .task-art { clear: both; margin-top: 12px; }
 .empty {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-height: 245px; border: 1.5px dashed var(--control-line); background: var(--empty);
@@ -299,6 +305,8 @@ body:has(dialog[open]) { overflow: hidden; }
   font-weight: 600; padding: 4px 8px; margin-right: 8px;
 }
 .task-dialog .error { font-size: 14px; }
+.prompt-dialog h3 { overflow-wrap: anywhere; }
+.prompt-dialog .task-art { margin-top: 20px; max-height: 28vh; }
 .generator { width: 650px; }
 .generator .panel-head { margin-bottom: 18px; }
 .generator-steps, .generator-steps li, .generator-actions, .generator-topics label, .generator-proposal li {

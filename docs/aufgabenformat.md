@@ -199,9 +199,27 @@ muss in kleinere Aufgaben aufgeteilt werden. Vorschau und PDF nutzen die
 gleichen Positionen, Schriftmaße und Umbrüche.
 
 Die `.probenmaker.json` ist eine separate Sicherung einer konkreten Probe.
-Die Sicherung bewahrt die eingesetzten Aufgaben, Bilddaten, abweichenden
+Die Sicherung bewahrt die eingesetzten Aufgaben samt Auftrag, Bilddaten, abweichenden
 Punkte und Umbrüche auf. Proben mit freien Schreibflächen verwenden Version 3.
 Jede dieser Flächen hat eine eigene `spaceId` und einen `space`-Baustein.
 Nur Aufgaben und ältere Themenabschnitte tragen eine `topicId`.
 Version 1 und 2 bleiben lesbar. Beim Öffnen entsteht ein unabhängiger Entwurf.
 Der Aufgabenpool des Geräts bleibt dabei unverändert.
+
+## Angepasste Vorlagen bei Updates
+
+Die Kennung einer mitgelieferten Aufgabe bleibt über Veröffentlichungen hinweg
+stabil. Vergib für eine andere Aufgabe eine neue Kennung. Halte auch die
+Themenkennungen und Bausteine gespeicherter Fassungen lesbar.
+
+Beim Bearbeiten im Pool legt die App die komplette Aufgabe mit dem geänderten
+`prompt` unter ihrer `id` in der bestehenden IndexedDB-Tabelle `tasks` ab.
+`mergePool` führt diese Kopien beim Lesen mit den mitgelieferten Aufgaben
+zusammen. Lokale Daten haben Vorrang. Ein Update schreibt keine Vorlagen in
+die Tabelle und entfernt keine Einträge. Gespeicherte Proben behalten jeweils
+ihre eigene Kopie.
+
+**Aufgabe sichern** verwendet für eine angepasste Vorlage eine `.aufgaben.json`
+mit `format` gleich `probenmaker-anpassung`, Version 1 und genau einer Aufgabe.
+Nur diese Sicherung darf nach Bestätigung eine mitgelieferte Vorlage überlagern.
+Für normale Pakete gelten weiterhin die Regeln zu doppelten Kennungen.

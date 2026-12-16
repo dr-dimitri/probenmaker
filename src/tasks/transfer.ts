@@ -1,21 +1,32 @@
+import { z } from 'zod'
 import { drawTask } from '../print/blocks'
 import { contentWidth } from '../print/duplex'
 import { bankSchema, type Task } from './schema'
 
-export function pack(tasks: Task[]) {
-  return new Blob([JSON.stringify({ format: 'probenmaker-aufgaben', version: 1, grade: 1, tasks }, null, 2)],
+// A normal task pack must never be treated as a request to replace a template.
+const customization = z.strictObject({
+  ...bankSchema.shape,
+  format: z.literal('probenmaker-anpassung'),
+  tasks: bankSchema.shape.tasks.length(1),
+})
+
+export function pack(tasks: Task[], customized = false) {
+  const format = customized ? 'probenmaker-anpassung' : 'probenmaker-aufgaben'
+  return new Blob([JSON.stringify({ format, version: 1, grade: 1, tasks }, null, 2)],
     { type: 'application/json' })
 }
 
 export async function readPack(file: Blob) {
   if (file.size > 32 * 1024 * 1024) throw new RangeError('Eine Aufgabendatei darf bis zu 32 MB groß sein.')
-  const result = bankSchema.safeParse(JSON.parse(await file.text()))
+  const data = JSON.parse(await file.text())
+  const schema = data?.format === 'probenmaker-anpassung' ? customization : bankSchema
+  const result = schema.safeParse(data)
   if (!result.success) {
     const path = result.error.issues[0].path.join('.')
     throw new RangeError('Ungültige Aufgabendatei. Bitte prüfe ' + (path || 'Format und Aufgabenkennungen') + '.')
   }
   for (const task of result.data.tasks) await checkTask(task)
-  return result.data.tasks
+  return result.data
 }
 
 // Check both possible widths before any imported drawing reaches the editor.

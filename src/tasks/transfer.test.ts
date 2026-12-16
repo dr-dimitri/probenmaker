@@ -6,7 +6,13 @@ import { pack, readPack } from './transfer'
 import type { Task } from './schema'
 
 it('liest den gesamten Aufgabenpool als eigenständige Aufgabendatei', async () => {
-  await expect(readPack(pack(pool))).resolves.toEqual(pool)
+  await expect(readPack(pack(pool))).resolves.toMatchObject({ format: 'probenmaker-aufgaben', tasks: pool })
+})
+
+it('unterscheidet eine gesicherte Anpassung von einem normalen Aufgabenpaket', async () => {
+  const task = { ...pool[0], prompt: 'Mein neuer Arbeitsauftrag.' }
+  await expect(readPack(pack([task], true))).resolves.toMatchObject({ format: 'probenmaker-anpassung', tasks: [task] })
+  await expect(readPack(pack([task, pool[1]], true))).rejects.toThrow(RangeError)
 })
 
 it('weist zu breite oder hohe Aufgaben schon vor der Anzeige ab', async () => {

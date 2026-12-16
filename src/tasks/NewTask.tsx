@@ -5,13 +5,14 @@ import { localId } from '../localId'
 import { saveTasks } from '../storage'
 import { SpaceSelect } from '../SpaceSelect'
 import { defaultStyle } from '../rulings'
+import type { TaskPool } from './catalog'
 import { checkTask, embedImage, readPack } from './transfer'
-import { taskSchema, type Space, type Task } from './schema'
+import { maxPromptLength, taskSchema, type Space, type Task } from './schema'
 
 interface Props {
   subject: Subject
   topicId?: string
-  tasks: Task[]
+  catalog: TaskPool
   onClose: () => void
   onSaved: (items: Task[]) => void
 }
@@ -39,7 +40,7 @@ async function fromForm(form: FormData) {
   return [result.data]
 }
 
-export function NewTask({ subject, topicId, tasks, onClose, onSaved }: Props) {
+export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [upload, setUpload] = useState(false)
   const [style, setStyle] = useState<Space['style'] | ''>(defaultStyle(subject.id))
@@ -66,9 +67,19 @@ export function NewTask({ subject, topicId, tasks, onClose, onSaved }: Props) {
     setBusy(true)
     setError('')
     try {
-      const items = upload ? await readPack(form.get('pack') as File) : await fromForm(form)
-      const duplicate = items.find(item => tasks.some(task => task.id === item.id))
-      if (duplicate) throw new RangeError('„' + duplicate.title + '“ ist bereits im Pool. Keine Aufgabe wurde importiert.')
+      const imported = upload ? await readPack(form.get('pack') as File) : undefined
+      const items = imported?.tasks ?? await fromForm(form)
+      const duplicate = catalog.tasks.find(task => items.some(item => task.id === item.id))
+      if (duplicate) {
+        if (imported?.format !== 'probenmaker-anpassung' || catalog.local.has(duplicate.id)) {
+          throw new RangeError('„' + duplicate.title + '“ ist bereits im Pool. Keine Aufgabe wurde importiert.')
+        }
+        const question = '„' + items[0].title + '“ aus der Datei für „' + duplicate.title + '“ verwenden? '
+        if (!confirm(question + 'Die mitgelieferte Vorlage bleibt verfügbar. Bestehende Proben bleiben unverändert.')) {
+          setBusy(false)
+          return
+        }
+      }
       await saveTasks(items)
       onSaved(items)
     } catch (reason) {
@@ -105,7 +116,7 @@ export function NewTask({ subject, topicId, tasks, onClose, onSaved }: Props) {
           </label>
         </div>
         <label className="field">Auftrag auf der Probe
-          <input name="prompt" placeholder="z. B. Wie viele Äpfel siehst du?" required maxLength={150} />
+          <input name="prompt" placeholder="z. B. Wie viele Äpfel siehst du?" required maxLength={maxPromptLength} />
         </label>
         <div className="task-pair">
           <label className="field">Bild <span className="optional">(optional)</span>

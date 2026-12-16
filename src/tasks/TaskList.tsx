@@ -1,39 +1,40 @@
-import { memo, useState } from 'react'
-import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
+import { useState } from 'react'
+import { Check, ChevronDown, PencilLine, Plus, Search, X } from 'lucide-react'
 import type { Probe } from '../probe'
 import { download } from '../files'
+import { savePoolTask } from '../storage'
 import { pack } from './transfer'
-import { drawTask } from '../print/blocks'
-import { Marks } from '../print/Preview'
-import { contentWidth } from '../print/duplex'
 import { topicIndex, type Task } from './schema'
-import { pool, searchTasks, taskMatches } from './catalog'
+import { searchTasks, taskMatches, type TaskPool } from './catalog'
+import { PromptDialog } from './PromptDialog'
+import { TaskArt } from './TaskArt'
 
 export const taskMime = 'application/x-probenmaker-task'
 export const sectionMime = 'application/x-probenmaker-section'
 
-export const TaskArt = memo(function TaskArt({ task }: { task: Task }) {
-  const width = contentWidth(false)
-  const { drawing, height } = drawTask(task, width, (text, size) => text.length * size * .58)
-  return <svg className="task-art" viewBox={[-2, -2, width + 4, height + 4].join(' ')}
-    role="img" aria-label={task.prompt}><Marks sheet={drawing} /></svg>
-})
-
 interface Props {
-  tasks: Task[]
+  catalog: TaskPool
   probe: Probe
   selected: string[]
   onFilter: (id: string) => void
   onPick: (task: Task) => void
   onDelete: (task: Task) => void
+  onSaved: () => void
 }
 
-export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete }: Props) {
+export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete, onSaved }: Props) {
+  const { tasks } = catalog
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string[]>([])
+  const [editing, setEditing] = useState<{ task: Task; local: boolean }>()
   const topics = [...new Set(searchTasks(tasks, probe.subjectId, '').map(task => task.topicId))]
   const matches = searchTasks(tasks, probe.subjectId, query, selected)
   return <>
+    {editing && <PromptDialog task={editing.task} scope="pool" onClose={() => setEditing(undefined)}
+      onApply={async next => {
+        await savePoolTask(next, editing.local ? editing.task : undefined)
+        onSaved()
+      }} />}
     <div className="search relative">
       <Search size={18} />
       <input type="search" aria-label="Aufgaben durchsuchen" placeholder="Aufgaben durchsuchen …"
@@ -56,6 +57,8 @@ export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete }:
       {matches.map(task => {
         const active = probe.sections.some(s => s.task?.id === task.id)
         const evidence = taskMatches(task, query)
+        const local = catalog.local.get(task.id)
+        const customized = local === 'customized'
         return <div key={task.id} className={'task-card' + (active ? ' picked' : '')}>
           <button className="task-row" draggable={!active}
             onDragStart={e => {
@@ -65,24 +68,31 @@ export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete }:
             aria-pressed={active} aria-label={task.title} onClick={() => onPick(task)}>
             <span className="grow">
               <strong>{task.title}</strong>
-              <span className="detail">{topicIndex.get(task.topicId)!.topic.title}</span>
+              <span className="detail">{topicIndex.get(task.topicId)!.topic.title}
+                {local && <span className="task-origin">{customized ? 'Angepasst' : 'Eigene Aufgabe'}</span>}
+              </span>
               {!!evidence?.length && <span className="search-match">{evidence.join(' · ')}</span>}
             </span>
             <span className="points-caption">{task.points} P.</span>
             <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
+          </button>
+          <button className="link edit-prompt" aria-haspopup="dialog" onClick={() => setEditing({ task, local: !!local })}>
+            <PencilLine size={14} />Auftrag ändern
           </button>
           <details open={open.includes(task.id)} onToggle={event => {
             const expanded = event.currentTarget.open
             setOpen(list => expanded === list.includes(task.id) ? list :
               expanded ? [...list, task.id] : list.filter(id => id !== task.id))
           }}>
-            <summary>Aufgabe ansehen{!pool.includes(task) && ' · Eigene Aufgabe'}</summary>
+            <summary>Aufgabe ansehen</summary>
             {open.includes(task.id) && <TaskArt task={task} />}
-            {!pool.includes(task) && <div className="flex flex-wrap gap-4 mt-3">
-              <button className="link" onClick={() => download({ file: pack([task]), filename: task.id + '.aufgaben.json' })}>
+            {local && <div className="flex flex-wrap gap-4 mt-3">
+              <button className="link" onClick={() => download({ file: pack([task], customized), filename: task.id + '.aufgaben.json' })}>
                 Aufgabe sichern
               </button>
-              <button className="link" onClick={() => onDelete(task)}>Aus Pool löschen</button>
+              <button className="link" onClick={() => onDelete(task)}>
+                {customized ? 'Original verwenden' : 'Aus Pool löschen'}
+              </button>
             </div>}
           </details>
         </div>

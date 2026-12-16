@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from 'react'
-import { ArrowDown, ArrowUp, Eraser, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eraser, Eye, FilePenLine, GripVertical, PencilLine, Plus, X } from 'lucide-react'
+import { fitsBackup } from './files'
 import {
   addSpace, addTask, commonArea, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
   type Probe, type Section,
@@ -11,7 +12,9 @@ import { contentWidth } from './print/duplex'
 import { PointsField } from './PointsField'
 import { exampleSize, fillExample } from './tasks/catalog'
 import { checkSize } from './tasks/transfer'
-import { sectionMime, taskMime, TaskArt } from './tasks/TaskList'
+import { sectionMime, taskMime } from './tasks/TaskList'
+import { TaskArt } from './tasks/TaskArt'
+import { PromptDialog } from './tasks/PromptDialog'
 import notebook from './notebook.svg'
 
 interface Props {
@@ -52,13 +55,18 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
   const duplex = !!probe.template
   const [target, setTarget] = useState<number>()
   const [addingSpace, setAddingSpace] = useState(false)
+  const [editing, setEditing] = useState<number>()
   const fallback = duplex ? examTitle(subject) : defaultTitle(subject)
   const area = commonArea(sections)
   const sampleSize = exampleSize(subject.id)
   const hasTasks = sections.some(s => s.task)
 
   function update(i: number, section: Section) {
-    onChange({ ...probe, sections: sections.map((s, j) => i === j ? section : s) })
+    const next = { ...probe, sections: sections.map((s, j) => i === j ? section : s) }
+    if (section.task?.prompt !== sections[i].task?.prompt && !fitsBackup(next)) {
+      throw new RangeError('Die Probe ist zu groß für eine Sicherung. Kürze den Auftrag.')
+    }
+    onChange(next)
   }
 
   function changeTemplate(value: string) {
@@ -146,7 +154,7 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
           <h4>Deine Vorlage ist noch leer</h4>
           <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle über „+ Schreibfläche“ ein Muster aus.'}</p>
           {duplex && sampleSize > 0 &&
-            <button className="btn" onClick={() => onChange(fillExample(probe))}>
+            <button className="btn" onClick={() => onChange(fillExample(probe, tasks))}>
               Beispiel mit {sampleSize} Aufgaben laden
             </button>}
         </div>
@@ -186,6 +194,11 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
                   <p className="detail mt-2">Die Zeilenzahl passt sich dem freien Platz auf dem Schreibblatt an.</p>
                 </> : s.task ? <>
                   <TaskArt task={s.task} />
+                  <button className="link mt-3" aria-haspopup="dialog" onClick={() => setEditing(i)}>
+                    <PencilLine size={14} />Auftrag ändern
+                  </button>
+                  {editing === i && <PromptDialog task={s.task} scope="draft" onClose={() => setEditing(undefined)}
+                    onApply={task => update(i, { ...s, task })} />}
                   {s.task.blocks.some(writingSpace) && <details className="space-editor">
                     <summary>Schreibflächen anpassen</summary>
                     {s.task.blocks.map((block, j) => {

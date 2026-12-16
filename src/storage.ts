@@ -14,15 +14,45 @@ db.version(2).stores({ tasks: 'id' })
 const probes: Table<SavedProbe, number, Omit<SavedProbe, 'id'>> = db.table('probes')
 const tasks: Table<Task, string> = db.table('tasks')
 
-export const personalTasks = liveQuery(() => tasks.toArray())
+export function watchTasks(onLoaded: (items: Task[]) => void, onError: () => void) {
+  // liveQuery stays silent without IndexedDB and ignores aborted reads.
+  if (!Dexie.dependencies.indexedDB) {
+    onError()
+    return
+  }
+  const subscription = liveQuery(() => tasks.toArray().catch(() => undefined)).subscribe({
+    next: items => items ? onLoaded(items) : onError(),
+    error: onError,
+  })
+  return () => subscription.unsubscribe()
+}
 
 export function saveTasks(items: Task[]) {
   // One transaction so a duplicate in another tab cannot cause a partial import.
   return db.transaction('rw', tasks, () => tasks.bulkAdd(items))
 }
 
-export function deleteTask(id: string) {
-  return tasks.delete(id)
+export class StaleTaskError extends Error {}
+
+// Compare the snapshot seen when the dialog opened, inside the write transaction.
+// A task may also have been deleted and reimported with the same ID in another tab.
+async function ensureCurrentTask(id: string, previous?: Task) {
+  const stored = await tasks.get(id)
+  if (JSON.stringify(stored) !== JSON.stringify(previous)) throw new StaleTaskError()
+}
+
+export function savePoolTask(task: Task, previous?: Task) {
+  return db.transaction('rw', tasks, async () => {
+    await ensureCurrentTask(task.id, previous)
+    await tasks.put(task)
+  })
+}
+
+export function deleteTask(task: Task) {
+  return db.transaction('rw', tasks, async () => {
+    await ensureCurrentTask(task.id, task)
+    await tasks.delete(task.id)
+  })
 }
 
 export class StaleProbeError extends Error {}

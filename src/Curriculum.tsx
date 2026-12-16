@@ -2,19 +2,21 @@ import { useState } from 'react'
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ListFilter, Plus, Search, X } from 'lucide-react'
 import { TaskList } from './tasks/TaskList'
 import { NewTask } from './tasks/NewTask'
+import type { TaskPool } from './tasks/catalog'
 import { topicIndex, type Task } from './tasks/schema'
-import { deleteTask } from './storage'
+import { deleteTask, StaleTaskError } from './storage'
 import { searchAreas, subjects, type Subject, type Topic } from './curriculum/grade1'
 import { subjectOf, type Probe } from './probe'
 
 interface Props {
   probe: Probe
   onSubject: (subject: Subject) => void
-  tasks: Task[]
+  catalog: TaskPool
   onPick: (task: Task) => void
 }
 
-export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
+export function Curriculum({ probe, onSubject, catalog, onPick }: Props) {
+  const { tasks } = catalog
   const subject = subjectOf(probe)
   const [showPool, setShowPool] = useState(tasks.some(t => t.topicId.startsWith(subject.id + '/')))
   const [selected, setSelected] = useState<string[]>([])
@@ -40,12 +42,18 @@ export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
   }
 
   async function remove(task: Task) {
-    if (!confirm('„' + task.title + '“ aus dem Pool löschen? Deine Proben behalten die Aufgabe.')) return
+    const reset = catalog.local.get(task.id) === 'customized'
+    const question = reset
+      ? 'Deine Anpassung von „' + task.title + '“ löschen und die aktuelle App-Vorlage verwenden?'
+      : '„' + task.title + '“ aus dem Pool löschen?'
+    if (!confirm(question + ' Deine Proben behalten die Aufgabe.')) return
     try {
-      await deleteTask(task.id)
-      setMessage('Aufgabe aus dem Pool gelöscht.')
-    } catch {
-      setMessage('Die Aufgabe konnte nicht gelöscht werden.')
+      await deleteTask(task)
+      setMessage(reset ? 'Original im Pool wiederhergestellt.' : 'Aufgabe aus dem Pool gelöscht.')
+    } catch (reason) {
+      setMessage(reason instanceof StaleTaskError
+        ? 'Die Aufgabe wurde in einem anderen Tab geändert oder gelöscht.'
+        : 'Die Aufgabe konnte nicht gelöscht werden.')
     }
   }
 
@@ -74,7 +82,7 @@ export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
         <h2 id="curriculum-title"><BookOpen />Aufgabenpool</h2>
         <button className="link" onClick={() => setDialog(true)}><Plus size={16} />Eigene Aufgaben</button>
       </div>
-      {dialog && <NewTask subject={subject} topicId={selected.at(-1)} tasks={tasks} onClose={() => setDialog(false)} onSaved={added} />}
+      {dialog && <NewTask subject={subject} topicId={selected.at(-1)} catalog={catalog} onClose={() => setDialog(false)} onSaved={added} />}
       {message && <div className="task-notice">
         <span aria-live="polite">{message}</span>
         <button className="icon-btn" aria-label="Hinweis schließen" onClick={() => setMessage('')}><X /></button>
@@ -104,7 +112,8 @@ export function Curriculum({ probe, onSubject, tasks, onPick }: Props) {
         })}
         {selected.length > 1 && <button className="link" onClick={() => setSelected([])}>Alle entfernen</button>}
       </div>}
-      {showPool ? <TaskList key={revision} tasks={tasks} probe={probe} onPick={onPick} onDelete={remove}
+      {showPool ? <TaskList key={revision} catalog={catalog} probe={probe} onPick={onPick} onDelete={remove}
+        onSaved={() => setMessage('Auftrag im Aufgabenpool gespeichert.')}
         selected={selected} onFilter={id => id ? toggleFilter(id) : setSelected([])} /> : <>
       <p className="detail mt-3">Wähle ein Thema, um die Aufgaben zu filtern. Die Zahl zeigt, wie viele Aufgaben es dazu gibt.</p>
       <div className="search relative">

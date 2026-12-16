@@ -9,9 +9,8 @@ import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
 import { addTask, newExam, subjectOf, withTitle, type Probe } from './probe'
-import { draftForSubject, pool, updatedCopy } from './tasks/catalog'
-import type { Task } from './tasks/schema'
-import { listProbes, personalTasks, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
+import { draftForSubject, mergePool, updatedCopy, type TaskPool } from './tasks/catalog'
+import { listProbes, removeProbe, saveProbe, StaleProbeError, watchTasks, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
 
 export function App() {
@@ -25,16 +24,16 @@ export function App() {
   const [error, setError] = useState('')
   const [preview, setPreview] = useState<Printable>()
   const [printing, setPrinting] = useState(false)
-  const [custom, setCustom] = useState<Task[]>([])
-  const tasks = [...custom, ...pool]
+  const [catalog, setCatalog] = useState<TaskPool>()
+  const [poolError, setPoolError] = useState(false)
 
-  useEffect(() => {
-    const subscription = personalTasks.subscribe({
-      next: setCustom,
-      error: () => setError('Eigene Aufgaben konnten in diesem Browser nicht geladen werden.'),
-    })
-    return () => subscription.unsubscribe()
-  }, [])
+  useEffect(() => watchTasks(local => {
+    setCatalog(mergePool(local))
+    setPoolError(false)
+  }, () => {
+    setPoolError(true)
+    setCatalog(current => current ?? mergePool([]))
+  }), [])
 
   useEffect(() => {
     if (!dirty) return
@@ -161,6 +160,9 @@ export function App() {
     edit({ ...probe, sections: [] })
   }
 
+  // Never offer an unedited task while its local copy is still loading.
+  if (!catalog) return <main className="wrap"><p role="status">Aufgaben werden geladen …</p></main>
+
   return (
     <>
       <header className="top">
@@ -179,6 +181,10 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
+        {poolError && <p className="error" role="alert">
+          Der lokale Aufgabenpool ist nicht erreichbar. Eigene Aufgaben und geänderte Aufträge können fehlen.
+          Prüfe die Browsereinstellungen und lade die Seite neu.
+        </p>}
         {error && <p className="error" role="alert">{error}</p>}
         {library ? (
           <Library records={records} loading={busy} onOpen={open} onDelete={remove} onImport={startDraft} />
@@ -204,14 +210,14 @@ export function App() {
             </div>
           </div>
           <div className="workspace" inert={busy || printing}>
-            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} tasks={tasks}
+            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} catalog={catalog}
               onPick={task => {
                 const left = probe.sections.filter(s => s.task?.id !== task.id)
                 edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
               }} />
-            <Editor probe={probe} tasks={tasks} onChange={edit} onClear={clearDraft} onPreview={() => print(true)} />
+            <Editor probe={probe} tasks={catalog.tasks} onChange={edit} onClear={clearDraft} onPreview={() => print(true)} />
           </div>
-          {generating && <Generator initialSubject={subjectOf(probe)} tasks={tasks}
+          {generating && <Generator initialSubject={subjectOf(probe)} tasks={catalog.tasks}
             onClose={() => setGenerating(false)} onApply={startDraft} />}
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}

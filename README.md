@@ -67,6 +67,32 @@ Aufgaben und Schreibflächen aus dem Entwurf. Fach, Vorlage, Titel, Untertitel
 und Datum bleiben erhalten. Bei einer geöffneten gespeicherten Probe arbeitest
 du anschließend in einem neuen Entwurf weiter. Die gespeicherte Fassung bleibt erhalten.
 
+## Auftrag ändern
+
+Klicke bei der Aufgabe auf **Auftrag ändern**. Unter dem Textfeld siehst du die
+Aufgabe mit deinem neuen Text. Der Auftrag darf bis zu 150 Zeichen lang sein.
+
+- **Im Aufgabenpool** klickst du auf **Im Pool speichern**. Der neue Auftrag
+  gilt für künftige Einsätze der Aufgabe, auch im Probengenerator und in den
+  Beispielen. Schon eingefügte Aufgaben behalten ihren Text.
+- **Im Probenentwurf** wählst du **In den Entwurf übernehmen** und anschließend
+  oben **Speichern**. Nur diese Probe erhält den neuen Text. Punkte, Bilder,
+  Schreibflächen und der Auftrag im Pool bleiben erhalten.
+
+Bei einer mitgelieferten Aufgabe speichert die App die vollständige angepasste
+Fassung in diesem Browser. Bei einem Update hat diese Kopie Vorrang vor der Vorlage
+mit derselben Kennung. So passen Zahlen und Bilder weiter zu deinem Auftrag.
+Entfällt die Vorlage, bleibt die Kopie als eigene Aufgabe im Pool. Unter
+**Aufgabe ansehen → Original verwenden** kannst du nach Bestätigung die lokale
+Anpassung löschen, solange es eine mitgelieferte Vorlage gibt.
+
+Für eine Sicherung außerhalb des Browsers wähle **Aufgabe ansehen → Aufgabe sichern**.
+Die Datei lässt sich über **Eigene Aufgaben → Datei importieren** wieder einlesen.
+Wenn die Vorlage mitgeliefert ist, fragt die App vor der Wiederherstellung nach.
+Eine bereits lokal gespeicherte Fassung bleibt beim Import erhalten.
+
+## Beispiele zum Herunterladen
+
 | Datei | Verwendung |
 | --- | --- |
 | [Leere A4-Vorlage](output/pdf/probenvorlage-klasse-1.pdf) | Eine Seite mit fünf freien Feldern und Punktespalte |
@@ -136,8 +162,8 @@ Eigene Überschriften und das Datum werden übernommen. Automatische Überschrif
 passen sich dem neuen Fach an. Falls ein anderer Tab die Probe inzwischen geändert
 oder gelöscht hat, kannst du deinen Stand durch erneutes Speichern als eigene Probe sichern.
 Der Speicher ist an Browserprofil und Webadresse einschließlich Port gebunden.
-Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können eigene Aufgaben und Proben
-verloren gehen.
+Beim Löschen der Websitedaten oder am Ende einer privaten Sitzung können eigene Aufgaben,
+geänderte Aufträge und Proben verloren gehen.
 
 Mit **Als Datei sichern** neben dem jeweiligen Eintrag lädst du eine bearbeitbare
 `.probenmaker.json` herunter. **Datei öffnen** liest die Sicherung auf diesem
