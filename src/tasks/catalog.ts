@@ -31,9 +31,9 @@ const exampleTasks = [
   'zehn-fuellen', 'acht-legen', 'haus-sieben', 'nachbarn', 'zahlenreihe', 'punkte-farbe', 'zehn-zerlegen', 'fischteiche',
 ].map(id => pool.find(task => task.id === id)!)
 
-export function fillExample(probe: Probe, overrides?: ReadonlyMap<string, number>) {
+export function fillExample(probe: Probe) {
   const title = probe.title === examTitle(subjectOf(probe)) ? '2. ' + probe.title : probe.title
-  return exampleTasks.reduce((p, task) => addTask(p, task, undefined, overrides?.get(task.id)), { ...probe, title })
+  return exampleTasks.reduce((p, task) => addTask(p, task), { ...probe, title })
 }
 
 export function taskMatches(task: Task, query: string) {

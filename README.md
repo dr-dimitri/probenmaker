@@ -15,9 +15,9 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
    **+ Schreibfläche** im Entwurf kannst du gezielt eine leere Fläche mit
    Kästchen, Linien, Erstklasslineatur oder einem Zeichenfeld einfügen.
    Das geht in allen 13 Fächern.
-4. Passe Titel, Datum und Punkte an. Du kannst jeder Aufgabe im Pool vor dem
-   Einfügen oder im Entwurf 0 bis 99 Punkte geben. Der gebogene Pfeil stellt
-   den Standardwert wieder her. Änderungen gelten nur für diese Probe.
+4. Passe Titel, Datum und Punkte an. Im Pool steht der feste Standardwert.
+   Im Entwurf kannst du je Aufgabe 0 bis 99 Punkte vergeben. Leere das Feld
+   und verlasse es, um wieder den Standardwert zu verwenden.
    Ziehe am Griff oder benutze die Pfeile zum
    Sortieren. **Schreibflächen anpassen** ändert Art und Zeilenzahl in dieser
    Probe. Mit **Auf neuer Seite beginnen** kannst du den Umbruch vorgeben.

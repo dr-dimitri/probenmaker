@@ -14,7 +14,6 @@ import notebook from './notebook.svg'
 interface Props {
   probe: Probe
   tasks: Task[]
-  overrides: ReadonlyMap<string, number>
   onChange: (probe: Probe) => void
   onPreview: () => void
 }
@@ -50,7 +49,7 @@ function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space
   </>
 }
 
-export function Editor({ probe, tasks, overrides, onChange, onPreview }: Props) {
+export function Editor({ probe, tasks, onChange, onPreview }: Props) {
   const subject = subjectOf(probe)
   const { sections } = probe
   const duplex = !!probe.template
@@ -84,7 +83,7 @@ export function Editor({ probe, tasks, overrides, onChange, onPreview }: Props) 
     setTarget(undefined)
     const task = tasks.find(t => t.id === event.dataTransfer.getData(taskMime))
     if (task) {
-      onChange(addTask(probe, task, index, overrides.get(task.id)))
+      onChange(addTask(probe, task, index))
       return
     }
     const from = sections.findIndex(s => sectionId(s) === event.dataTransfer.getData(sectionMime))
@@ -149,7 +148,7 @@ export function Editor({ probe, tasks, overrides, onChange, onPreview }: Props) 
           <h4>{duplex ? 'Deine Vorlage ist noch leer' : 'Noch keine Themen ausgewählt'}</h4>
           <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle oben „Thema hinzufügen“ für eine Schreibfläche.'}</p>
           {duplex && subject.id === 'mathematik' &&
-            <button className="btn" onClick={() => onChange(fillExample(probe, overrides))}>
+            <button className="btn" onClick={() => onChange(fillExample(probe))}>
               Beispiel mit 8 Aufgaben laden
             </button>}
         </div>

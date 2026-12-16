@@ -40,12 +40,12 @@ export function totalPoints(probe: Probe) {
   return probe.sections.reduce((sum, section) => sum + pointsFor(section), 0)
 }
 
-export function addTask(probe: Probe, task: Task, index = probe.sections.length, points?: number): Probe {
+export function addTask(probe: Probe, task: Task, index = probe.sections.length): Probe {
   const entry = topicIndex.get(task.topicId)
   if (entry?.subject.id !== probe.subjectId || probe.sections.some(s => s.task?.id === task.id)) return probe
   const sections = [...probe.sections]
   sections.splice(index, 0, {
-    topicId: task.topicId, area: entry.area.title, title: task.title, task: structuredClone(task), points,
+    topicId: task.topicId, area: entry.area.title, title: task.title, task: structuredClone(task),
   })
   return { ...probe, template: 'duplex', sections }
 }

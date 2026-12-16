@@ -23,7 +23,6 @@ export function App() {
   const [preview, setPreview] = useState<Printable>()
   const [printing, setPrinting] = useState(false)
   const [custom, setCustom] = useState<Task[]>([])
-  const [overrides, setOverrides] = useState(new Map<string, number>())
   const tasks = [...custom, ...pool]
 
   useEffect(() => {
@@ -46,26 +45,9 @@ export function App() {
       setError('Die Probe ist zu groß für eine Sicherung. Verteile die Aufgaben auf mehrere Proben.')
       return
     }
-    if (overrides.size && next.sections.length > probe.sections.length) {
-      const pending = new Map(overrides)
-      for (const section of next.sections) if (section.task) pending.delete(section.task.id)
-      setOverrides(pending)
-    }
     setError('')
     setDirty(true)
     setProbe(next)
-  }
-
-  function setTaskPoints(task: Task, points?: number) {
-    const section = probe.sections.find(s => s.task?.id === task.id)
-    if (section) {
-      edit({ ...probe, sections: probe.sections.map(s => s === section ? { ...s, points } : s) })
-    } else {
-      const next = new Map(overrides)
-      if (points === undefined) next.delete(task.id)
-      else next.set(task.id, points)
-      setOverrides(next)
-    }
   }
 
   async function print(showPreview: boolean) {
@@ -122,7 +104,6 @@ export function App() {
     }
     if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
     setProbe(next)
-    setOverrides(new Map())
     setRecord(original)
     setDirty(modified)
     setLibrary(false)
@@ -155,7 +136,6 @@ export function App() {
     if (probe.sections.length && !confirm('Fach wechseln und die ausgewählten Aufgaben und Themen entfernen?')) return
     const title = probe.template ? examTitle : defaultTitle
     const autoTitle = probe.title === title(subjectOf(probe))
-    setOverrides(new Map())
     edit({ ...probe, subjectId: next.id, title: autoTitle ? title(next) : probe.title, sections: [] })
   }
 
@@ -203,12 +183,11 @@ export function App() {
               <a href="#entwurf">Zum Entwurf ({probe.sections.length})<ArrowDown size={16} /></a>
             </div>
             <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} tasks={tasks}
-              overrides={overrides} onPoints={setTaskPoints}
               onPick={task => {
                 const left = probe.sections.filter(s => s.task?.id !== task.id)
-                edit(left.length === probe.sections.length ? addTask(probe, task, undefined, overrides.get(task.id)) : { ...probe, sections: left })
+                edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
               }} />
-            <Editor probe={probe} tasks={tasks} overrides={overrides} onChange={edit} onPreview={() => print(true)} />
+            <Editor probe={probe} tasks={tasks} onChange={edit} onPreview={() => print(true)} />
           </div>
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}

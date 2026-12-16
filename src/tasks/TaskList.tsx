@@ -1,7 +1,6 @@
 import { memo, useState } from 'react'
 import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import type { Probe } from '../probe'
-import { PointsField } from '../PointsField'
 import { download } from '../files'
 import { pack } from './transfer'
 import { drawTask } from '../print/blocks'
@@ -23,15 +22,13 @@ export const TaskArt = memo(function TaskArt({ task }: { task: Task }) {
 interface Props {
   tasks: Task[]
   probe: Probe
-  overrides: ReadonlyMap<string, number>
-  onPoints: (task: Task, points?: number) => void
   selected: string[]
   onFilter: (id: string) => void
   onPick: (task: Task) => void
   onDelete: (task: Task) => void
 }
 
-export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete, overrides, onPoints }: Props) {
+export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete }: Props) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string[]>([])
   const topics = [...new Set(searchTasks(tasks, probe.subjectId, '').map(task => task.topicId))]
@@ -57,8 +54,7 @@ export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete, o
     </div>
     <div className="bank-items">
       {matches.map(task => {
-        const section = probe.sections.find(s => s.task?.id === task.id)
-        const active = !!section
+        const active = probe.sections.some(s => s.task?.id === task.id)
         const evidence = taskMatches(task, query)
         return <div key={task.id} className={'task-card' + (active ? ' picked' : '')}>
           <button className="task-row" draggable={!active}
@@ -72,10 +68,9 @@ export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete, o
               <span className="detail">{topicIndex.get(task.topicId)!.topic.title}</span>
               {!!evidence?.length && <span className="search-match">{evidence.join(' · ')}</span>}
             </span>
+            <span className="points-caption">{task.points} P.</span>
             <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
           </button>
-          <PointsField label={'Punktevorgabe für ' + task.title} standard={section?.task?.points ?? task.points}
-            points={section ? section.points : overrides.get(task.id)} onChange={points => onPoints(task, points)} />
           <details open={open.includes(task.id)} onToggle={event => {
             const expanded = event.currentTarget.open
             setOpen(list => expanded === list.includes(task.id) ? list :
