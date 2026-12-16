@@ -95,6 +95,32 @@ test('Deutsch und HSU trennen Wortarten, Kalender und Wetter auch beim Wechsel d
   await expect(sheet).toContainText('/9')
 })
 
+for (const [subject, points, subtitle] of [
+  ['deutsch', 22, 'Buchstaben, Wörter und Sätze'],
+  ['hsu', 25, 'Woche, Jahr und Wetter'],
+] as const) {
+  test('lädt das Beispiel für ' + subject + ' nur in die leere A4-Vorlage', async ({ page }) => {
+    await page.goto('./')
+    const example = page.getByRole('button', { name: 'Beispiel mit 6 Aufgaben laden' })
+    await page.getByLabel('Fach').selectOption(subject)
+    await page.getByLabel('Vorlage').selectOption('plain')
+    await expect(example).toHaveCount(0)
+    await page.getByLabel('Vorlage').selectOption('duplex')
+    await page.getByLabel('Titel der Probe').fill('Meine Probe')
+    if (subject === 'hsu') await page.getByLabel('Untertitel').fill('Meine Klasse')
+    await example.click()
+    await expect(example).toHaveCount(0)
+    await expect(page.getByLabel('Titel der Probe')).toHaveValue('Meine Probe')
+    await expect(page.getByLabel('Untertitel')).toHaveValue(subject === 'hsu' ? 'Meine Klasse' : subtitle)
+    await expect(page.locator('.draft-card')).toHaveCount(6)
+    await expect(page.getByText(points + ' Punkte', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Vorschau', exact: true }).click()
+    const sheets = page.getByRole('dialog').locator('.paper')
+    await expect(sheets).toHaveCount(2)
+    await expect(sheets.last()).toContainText('/' + points)
+  })
+}
+
 test('Punkte bleiben im Pool fest und das Eingabefeld im Entwurf bleibt beim Ändern stehen', async ({ page }) => {
   await page.goto('./')
   const task = page.getByRole('button', { name: 'Zehnerstreifen', exact: true })

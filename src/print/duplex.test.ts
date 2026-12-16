@@ -191,9 +191,8 @@ it.each([
     ids: ['hsu-nachbartage', 'hsu-jahr', 'hsu-jahreszeiten', 'hsu-monatssuche', 'hsu-wetterwoche', 'hsu-wind'],
   },
 ])('öffnet und druckt die Fachprobe $subject mit drei Aufgaben pro Seite', async example => {
-  const exam = newExam(subjects.find(s => s.id === example.subject)!)
-  const probe = example.ids.reduce((p, id) => addTask(p, pool.find(task => task.id === id)!), exam)
-  probe.subtitle = example.subtitle
+  const probe = fillExample(newExam(subjects.find(s => s.id === example.subject)!))
+  expect(probe.subtitle).toBe(example.subtitle)
   const saved = backup(probe)
   expect(await readBackup(saved.file)).toEqual(probe)
   expect(probe.sections.map(s => s.task?.id)).toEqual(example.ids)

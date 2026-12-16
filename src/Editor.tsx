@@ -9,7 +9,7 @@ import { SpaceDialog, SpacePreview, SpaceSelect } from './SpaceSelect'
 import { rulings } from './rulings'
 import { contentWidth } from './print/duplex'
 import { PointsField } from './PointsField'
-import { fillExample } from './tasks/catalog'
+import { exampleSize, fillExample } from './tasks/catalog'
 import { checkSize } from './tasks/transfer'
 import { sectionMime, taskMime, TaskArt } from './tasks/TaskList'
 import notebook from './notebook.svg'
@@ -53,6 +53,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
   const [addingSpace, setAddingSpace] = useState(false)
   const fallback = duplex ? examTitle(subject) : defaultTitle(subject)
   const area = commonArea(sections)
+  const sampleSize = exampleSize(subject.id)
   const hasTasks = sections.some(s => s.task)
 
   function update(i: number, section: Section) {
@@ -118,7 +119,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
             onChange={e => onChange({ ...probe, title: e.target.value })} />
         </label>
         {duplex && <label className="field col-span-full">Untertitel <span className="optional">(optional)</span>
-          <input value={probe.subtitle ?? ''} maxLength={80} placeholder={area || 'z. B. Zahlen und Operationen'}
+          <input value={probe.subtitle ?? ''} maxLength={80} placeholder={area || 'z. B. ' + subject.areas[0].title}
             onChange={e => onChange({ ...probe, subtitle: e.target.value })} />
         </label>}
       </div>
@@ -138,9 +139,9 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
           <img src={notebook} width="186" height="136" alt="" />
           <h4>Deine Vorlage ist noch leer</h4>
           <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle über „+ Schreibfläche“ ein Muster aus.'}</p>
-          {duplex && subject.id === 'mathematik' &&
+          {duplex && sampleSize > 0 &&
             <button className="btn" onClick={() => onChange(fillExample(probe))}>
-              Beispiel mit 8 Aufgaben laden
+              Beispiel mit {sampleSize} Aufgaben laden
             </button>}
         </div>
       ) : (

@@ -30,6 +30,9 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 
 Mit **Beispiel mit 8 Aufgaben laden** kannst du im leeren Mathematikentwurf
 eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
+In Deutsch und HSU lädt **Beispiel mit 6 Aufgaben laden** die unten verlinkte
+Probe zum Fach. Beide Beispiele passen mit den Standardwerten auf zwei A4-Seiten.
+Ein bereits eingetragener Titel, Untertitel und das Datum bleiben erhalten.
 
 | Datei | Verwendung |
 | --- | --- |

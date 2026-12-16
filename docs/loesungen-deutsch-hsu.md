@@ -11,8 +11,9 @@ der linken Spalte maßgeblich. Für jedes richtige Kreuz, Wort, Paar oder
 ausgefüllte Feld ist ein Punkt vorgesehen, sofern die Tabelle keine andere
 Wertung nennt. Akzeptiere bei freien Aufgaben auch andere passende Antworten.
 
-Unter **Meine Proben → Datei öffnen** kannst du die bearbeitbaren Beispiele laden.
-Die Punktzahlen beziehen sich auf die Vorgaben im Pool.
+Wähle im leeren Leistungsnachweis Deutsch oder HSU und klicke auf
+**Beispiel mit 6 Aufgaben laden**. Alternativ kannst du die Dateien unter
+**Meine Proben → Datei öffnen** laden. Die Punktzahlen entsprechen den Vorgaben im Pool.
 
 ## Deutsch
 

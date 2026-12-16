@@ -28,13 +28,31 @@ export function updatedCopy(probe: Probe) {
   return changed.length ? { changed, probe: { ...probe, sections } } : undefined
 }
 
-const exampleTasks = [
-  'zehn-fuellen', 'acht-legen', 'haus-sieben', 'nachbarn', 'zahlenreihe', 'punkte-farbe', 'zehn-zerlegen', 'fischteiche',
-].map(id => pool.find(task => task.id === id)!)
+const examples = new Map<string, { ids: string[]; subtitle?: string }>([
+  ['mathematik', {
+    ids: ['zehn-fuellen', 'acht-legen', 'haus-sieben', 'nachbarn', 'zahlenreihe', 'punkte-farbe', 'zehn-zerlegen', 'fischteiche'],
+  }],
+  ['deutsch', {
+    ids: ['de-paare', 'de-silben-lesen', 'de-selbstlaute', 'de-zettel', 'de-artikel-wetter', 'de-satzbau'],
+    subtitle: 'Buchstaben, Wörter und Sätze',
+  }],
+  ['hsu', {
+    ids: ['hsu-nachbartage', 'hsu-jahr', 'hsu-jahreszeiten', 'hsu-monatssuche', 'hsu-wetterwoche', 'hsu-wind'],
+    subtitle: 'Woche, Jahr und Wetter',
+  }],
+])
+
+export function exampleSize(subjectId: string) {
+  return examples.get(subjectId)?.ids.length ?? 0
+}
 
 export function fillExample(probe: Probe) {
-  const title = probe.title === examTitle(subjectOf(probe)) ? '2. ' + probe.title : probe.title
-  return exampleTasks.reduce((p, task) => addTask(p, task), { ...probe, title })
+  const example = examples.get(probe.subjectId)
+  if (!example || probe.sections.length) return probe
+  const draft = { ...probe }
+  if (probe.subjectId === 'mathematik' && probe.title === examTitle(subjectOf(probe))) draft.title = '2. ' + probe.title
+  if (example.subtitle && !probe.subtitle?.trim()) draft.subtitle = example.subtitle
+  return example.ids.reduce((p, id) => addTask(p, pool.find(task => task.id === id)!), draft)
 }
 
 const tileText = (item: Tile | null) => item === null ? '□' : typeof item === 'string' ? item : 'Bild'
