@@ -18,7 +18,7 @@ export function contentWidth(half: boolean) {
   return table / (half ? 2 : 1) - gutter - 2 * padding
 }
 
-function heading(c: Drawing, probe: Probe) {
+function heading(c: Drawing, probe: Probe, firstRowSpace: number) {
   const nameEnd = margin + table * .51
   const dateEnd = right - 83
   const date = probe.date.split('-').reverse().join('.')
@@ -30,13 +30,18 @@ function heading(c: Drawing, probe: Probe) {
 
   const font = Math.max(12, Math.min(15, (table - 28) / c.measure(probe.title, 1)))
   const title = wrap(probe.title, table - 28, font, c.measure)
-  title.forEach((text, i) => c.center(text, width / 2, top + 63 + i * 18, font, true, blue))
-  const y = top + 63 + (title.length - 1) * 18
   const subtitle = probe.subtitle?.trim() || commonArea(probe.sections)
   const sub = subtitle ? wrap('(' + subtitle + ')', table - 24, 11, c.measure) : []
+  // For a tall first row, reclaim a little whitespace above and below the title.
+  const extra = (title.length - 1) * 18 + Math.max(0, sub.length - 1) * 14
+  const end = top + 97 + extra
+  const trim = end + firstRowSpace > bottom ? 7 : 0
+  const titleY = top + 63 - trim
+  title.forEach((text, i) => c.center(text, width / 2, titleY + i * 18, font, true, blue))
+  const y = titleY + (title.length - 1) * 18
   sub.forEach((text, i) => c.center(text, width / 2, y + 17 + 14 * i, 11, true, blue))
   if (!sub.length && !probe.sections.length) c.line(width / 2 - 80, y + 18, width / 2 + 80, y + 18, gray, .55)
-  return y + 34 + Math.max(0, sub.length - 1) * 14
+  return end - 2 * trim
 }
 
 function taskFor(section: Section, subjectId: string): Pick<Task, 'prompt' | 'blocks'> {
@@ -89,15 +94,15 @@ function renderRow(c: Drawing, row: Row, y: number, h: number) {
 }
 
 // Reference proportions of the empty form. Populated rows flow according to their content.
-function emptyTable(c: Drawing, start: number, end: number, front: boolean) {
-  const parts = front ? [0.16, 0.24, 0.42, 0.18] : [0.32, 0.45, 0.23]
+function emptyTable(c: Drawing, start: number, end: number) {
+  const parts = [0.16, 0.24, 0.42, 0.18]
   let y = start
-  let n = front ? 1 : 6
+  let n = 1
   parts.forEach((part, i) => {
     const h = (end - start) * part
     c.line(margin, y, right, y)
     scoring(c, margin, y, h, n++)
-    if (front && i === 2) {
+    if (i === 2) {
       c.line(width / 2, y, width / 2, y + h)
       scoring(c, width / 2, y, h, n++)
     }
@@ -121,33 +126,23 @@ function finish(c: Drawing, probe: Probe) {
 }
 
 export function duplexLayout(probe: Probe, measure: Measure) {
+  const rows = rowsOf(probe, measure)
   const front = new Drawing(measure)
-  const firstY = heading(front, probe)
+  const firstY = heading(front, probe, rows.length === 1 ? rows[0].height + footer : rows[0]?.height ?? 0)
   const pages: Row[][] = [[]]
   let remaining = bottom - firstY
-  for (const row of rowsOf(probe, measure)) {
-    if (row.height > bottom - top - footer || (!pages[0].length && row.height > remaining)) {
-      throw new RangeError('Aufgabe ' + row.slots[0].number + ' ist zu hoch für A4. Bitte verkürze sie oder teile sie auf.')
-    }
-    if (row.pageBreak || row.height > remaining) {
+  for (const [i, row] of rows.entries()) {
+    // Keep the footer with the last row. Earlier pages can use the full table height.
+    const needed = row.height + (i === rows.length - 1 ? footer : 0)
+    if (row.pageBreak || needed > remaining) {
+      if (i === 0 || needed > bottom - top) {
+        throw new RangeError('Aufgabe ' + row.slots[0].number + ' ist zu hoch für A4. Bitte verkürze sie oder teile sie auf.')
+      }
       pages.push([])
-      remaining = bottom - top - footer
+      remaining = bottom - top
     }
     pages[pages.length - 1].push(row)
     remaining -= row.height
-  }
-  // Keep the two sides of a short exam usable, without separating paired tasks.
-  if (pages.length === 1) {
-    const rows = pages[0]
-    let split = rows.length
-    let frontHeight = rows.reduce((sum, row) => sum + row.height, 0)
-    let backHeight = 0
-    while (split > 1 && frontHeight > backHeight + rows[split - 1].height) {
-      const last = rows[--split].height
-      frontHeight -= last
-      backHeight += last
-    }
-    pages.push(rows.splice(split))
   }
 
   return pages.map((rows, index) => {
@@ -157,16 +152,15 @@ export function duplexLayout(probe: Probe, measure: Measure) {
     const start = first ? firstY : top
     const end = last ? bottom - footer : bottom
     c.rect(margin, top, table, bottom - top, ink, undefined, 1)
-    if (!probe.sections.length) emptyTable(c, start, end, first)
+    if (!rows.length) emptyTable(c, start, end)
     else {
       const room = end - start - rows.reduce((sum, r) => sum + r.height, 0)
-      const extra = room / Math.max(1, rows.length)
+      const extra = room / rows.length
       let y = start
       for (const row of rows) {
         renderRow(c, row, y, row.height + extra)
         y += row.height + extra
       }
-      if (!rows.length) c.line(margin + gutter, start, margin + gutter, end)
     }
     if (last) finish(c, probe)
     c.label('Seite ' + (index + 1) + ' von ' + pages.length, right - 60, bottom + 16, 9, false, '#495469')

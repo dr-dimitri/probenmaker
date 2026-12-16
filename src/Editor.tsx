@@ -105,7 +105,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
       <div className="fields">
         <label className="field">Vorlage
           <select value={probe.template ?? 'plain'} onChange={e => changeTemplate(e.target.value)}>
-            <option value="duplex">Leistungsnachweis · A4 beidseitig</option>
+            <option value="duplex">Leistungsnachweis · A4</option>
             <option value="plain" disabled={hasTasks}>Schreibblatt · A4</option>
           </select>
         </label>

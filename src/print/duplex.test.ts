@@ -2,19 +2,20 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
-import { addTask, newExam, totalPoints } from '../probe'
+import { addSpace, addTask, newExam, totalPoints, type Probe } from '../probe'
 import { fillExample, pool } from '../tasks/catalog'
 import { backup, readBackup } from '../files'
 import { subjects } from '../curriculum/grade1'
 import { rulingIds, rulingLabel, rulings } from '../rulings'
 import { renderPdf } from './pdf'
+import { duplexLayout } from './duplex'
 import { height, width } from './layout'
 
 const resolve = createRequire(import.meta.url).resolve
 const fonts = Promise.all([400, 700].map(weight =>
   readFile(resolve('@fontsource/dm-sans/files/dm-sans-latin-' + weight + '-normal.woff'))))
 
-it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', async () => {
+it('druckt die leere Vorlage auf eine A4-Seite und die acht Beispielaufgaben auf zwei', async () => {
   const [normal, bold] = await fonts
   const blank = newExam()
   const filled = fillExample(newExam())
@@ -25,16 +26,22 @@ it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', asyn
     const { pages, file } = await renderPdf(probe, normal, bold)
     const bytes = new Uint8Array(await file.arrayBuffer())
     const pdf = await PDFDocument.load(bytes)
-    expect(pdf.getPages().map(p => p.getSize())).toEqual([{ width, height }, { width, height }])
+    expect(pdf.getPageCount()).toBe(name === 'vorlage' ? 1 : 2)
+    for (const page of pdf.getPages()) expect(page.getSize()).toEqual({ width, height })
     const text = pages.map(sheet => sheet.labels.map(label => label.text))
     expect(text.flat().join(' ')).not.toMatch(/copyright|©|CC BY|LISUM|creativecommons/i)
     for (const page of pdf.getPages()) expect(page.node.Annots()?.size() ?? 0).toBe(0)
     expect(text[0]).toContain('Name:')
-    expect(text[1]).not.toContain('Name:')
-    expect(text[1]).toContain('Viel Erfolg!')
+    expect(text.at(-1)).toContain('Viel Erfolg!')
+    expect(text.at(-1)).toContain('Punkte')
     if (name === 'vorlage') {
+      expect(text[0]).toContain('Seite 1 von 1')
+      expect(text[0]).toContain('5.')
+      expect(text[0]).not.toContain('6.')
       expect(text.flat().join(' ')).not.toMatch(/Zeichne|Zerlege|Fisch|LISUM/)
     } else {
+      expect(text[1]).not.toContain('Name:')
+      expect(text[0]).not.toContain('Viel Erfolg!')
       expect(text[0]).toContain('5.')
       expect(text[1]).toContain('6.')
       expect(text[1]).toContain('/33')
@@ -45,6 +52,59 @@ it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', asyn
     }
   }
   if (process.env.WRITE_EXAMPLES) await writeFile('tmp/pdfs/mathematik.probenmaker.json', await saved.file.text())
+})
+
+function pageNumbers(probe: Probe) {
+  const pages = duplexLayout(probe, (text, size) => text.length * size * .5)
+  return pages.map((page, i) => {
+    const labels = page.labels.map(l => l.text)
+    expect(labels).toContain('Seite ' + (i + 1) + ' von ' + pages.length)
+    expect(labels.includes('Name:')).toBe(i === 0)
+    expect(labels.includes('Punkte')).toBe(i === pages.length - 1)
+    expect(labels.includes('Viel Erfolg!')).toBe(i === pages.length - 1)
+    return labels.filter(l => /^\d+\.$/.test(l)).map(parseFloat)
+  })
+}
+
+it('fügt Seiten erst bei Überlauf ein und nimmt sie beim Kürzen wieder weg', () => {
+  let probe = newExam()
+  for (let i = 1; i <= 6; i++) probe = addSpace(probe, 'grid')
+  // Six four-row grids just fit. One more line leaves room for the grid but not the footer.
+  expect(pageNumbers(probe)).toEqual([[1, 2, 3, 4, 5, 6]])
+  probe.sections[5].space!.rows = 5
+  expect(pageNumbers(probe)).toEqual([[1, 2, 3, 4, 5], [6]])
+  probe.sections[5].space!.rows = 4
+  expect(pageNumbers(probe)).toEqual([[1, 2, 3, 4, 5, 6]])
+  for (let i = 7; i <= 14; i++) probe = addSpace(probe, 'grid')
+  expect(pageNumbers(probe)).toEqual([[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12, 13], [14]])
+  probe.sections.splice(1)
+  expect(pageNumbers(probe)).toEqual([[1]])
+})
+
+it('bewahrt manuelle Umbrüche ohne leere erste Seite und berücksichtigt lange Titel', () => {
+  let probe = newExam()
+  for (let i = 0; i < 6; i++) probe = addSpace(probe, 'grid')
+  probe.sections[0].pageBreak = true
+  probe.sections[2].pageBreak = true
+  expect(pageNumbers(probe)).toEqual([[1, 2], [3, 4, 5, 6]])
+  probe.sections[2].pageBreak = false
+  probe.title = 'W'.repeat(100)
+  expect(pageNumbers(probe)).toEqual([[1, 2, 3, 4, 5], [6]])
+})
+
+it('lässt bei einer hohen Aufgabe den Abschluss auf derselben Seite', async () => {
+  const [normal, bold] = await fonts
+  const probe = addTask(newExam(), { ...pool[0], prompt: 'Schreibe die Zahlen ab.', blocks: [
+    { type: 'text', text: '1 2 3 4 5' }, { type: 'space', style: 'primary', rows: 10 },
+  ] })
+  expect(await readBackup(backup(probe).file)).toEqual(probe)
+  const { pages } = await renderPdf(probe, normal, bold)
+  expect(pages).toHaveLength(1)
+  const end = pages[0].labels.find(label => label.text === 'Punkte')!.y - 15
+  const rules = pages[0].lines.filter(line => line.color === '#496387')
+  expect(rules).toHaveLength(10)
+  expect(rules.at(-1)!.y2).toBeLessThan(end)
+  expect(pageNumbers(probe)).toEqual([[1]])
 })
 
 it('speichert alle Lineaturen und druckt Linien vorn und Kästchen hinten auf A4', async () => {

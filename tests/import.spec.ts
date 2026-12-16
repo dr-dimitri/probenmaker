@@ -85,6 +85,7 @@ test('Bildaufgabe anlegen, aus dem Pool sichern und als Kopie in der Probe behal
   const path = info.outputPath('bild.pdf')
   await (await download).saveAs(path)
   const pdf = await PDFDocument.load(await readFile(path))
+  expect(pdf.getPageCount()).toBe(1)
   expect(pdf.context.enumerateIndirectObjects().some(([, obj]) =>
     obj instanceof PDFRawStream && obj.dict.get(PDFName.of('Subtype')) === PDFName.of('Image'))).toBe(true)
   await page.keyboard.press('Escape')

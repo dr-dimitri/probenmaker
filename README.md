@@ -25,15 +25,15 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
    Probe, auch für die Wörter unter Bildern. Mit **Auf neuer Seite beginnen**
    kannst du den Umbruch vorgeben.
 5. Prüfe die Seiten in der **Vorschau**. **PDF exportieren** lädt die Fassung
-   direkt herunter, auch ohne vorheriges Speichern. Zum Drucken DIN A4,
-   100 % und beidseitigen Druck an der langen Kante wählen.
+   direkt herunter, auch ohne vorheriges Speichern. Wähle zum Drucken DIN A4
+   und 100 %. Für beidseitigen Druck eignet sich die Bindung an der langen Kante.
 
 Mit **Beispiel mit 8 Aufgaben laden** kannst du im leeren Mathematikentwurf
 eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
 
 | Datei | Verwendung |
 | --- | --- |
-| [Leere A4-Vorlage](output/pdf/probenvorlage-klasse-1.pdf) | Vorder- und Rückseite zum Ausdrucken |
+| [Leere A4-Vorlage](output/pdf/probenvorlage-klasse-1.pdf) | Eine Seite mit fünf freien Feldern und Punktespalte |
 | [Alle acht Lineaturen](output/pdf/lineaturen.pdf) | Druckmuster mit Linien auf der Vorderseite und Kästchen auf der Rückseite |
 | [Beispiel Mathematik](output/pdf/beispiel-mathematik-klasse-1.pdf) | Derselbe Aufbau mit Aufgaben und leeren Antwortfeldern |
 | [Bearbeitbares Beispiel](output/beispiel-mathematik-klasse-1.probenmaker.json) | **Meine Proben → Datei öffnen** |
@@ -41,16 +41,17 @@ eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
 
 ## Vorlagen
 
-Der **Leistungsnachweis** ist als zweiseitiges A4-Blatt angelegt. Der Kopf enthält
+Der **Leistungsnachweis** beginnt mit einer A4-Seite. Der Kopf enthält
 Name, Datum und Klasse, darunter Titel und Untertitel. Bleibt der Untertitel leer,
 erscheint der gemeinsame Lernbereich, falls es genau einen gibt. Die linke Spalte
 ist 17 mm breit. Sie enthält Aufgabennummern und Platz für die Bewertung.
 
-Leer hat die Vorlage fünf Felder vorn und drei hinten. Beim Befüllen passen sich
-die Zeilen an den Platzbedarf an. Zwei geeignete kurze Aufgaben stehen nebeneinander.
-Bei längeren Proben kommen weitere Seiten hinzu. Jede Aufgabe bleibt zusammen.
-Die letzte Seite enthält das Feld für die Gesamtpunktzahl und den Abschlussgruß.
-Eine einzelne Aufgabenzeile lässt die Rückseite als zusätzliche Schreibfläche frei.
+Die leere Vorlage hat fünf Felder. Sobald du etwas einfügst, bestimmt die Höhe
+der Aufgaben und Schreibflächen die Aufteilung. Zwei geeignete kurze Aufgaben
+stehen nebeneinander. Passt eine Zeile nicht mehr, beginnt sie auf einer neuen
+Seite. Beim Kürzen entfallen überflüssige Seiten wieder. Manuelle Seitenumbrüche
+bleiben erhalten. Das Feld für die Gesamtpunktzahl und der Abschlussgruß stehen
+zusammen mit der letzten Aufgabe auf der letzten Seite.
 
 Das **Schreibblatt** bietet Platz für bis zu drei Schreibflächen pro Seite.
 Die Zeilenzahl richtet sich hier automatisch nach dem verfügbaren Platz.

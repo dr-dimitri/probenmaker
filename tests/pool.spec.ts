@@ -59,14 +59,14 @@ test('Punkte bleiben im Pool fest und das Eingabefeld im Entwurf bleibt beim Än
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('Leere Vorlage, Beispiel, Punkte und beidseitige Vorschau', async ({ page }) => {
+test('Leere Vorlage auf einer Seite und Beispiel mit Punkten auf zwei Seiten', async ({ page }) => {
   await page.goto('./')
   const preview = page.getByRole('button', { name: 'Vorschau', exact: true })
   const sheets = page.getByRole('dialog').getByRole('img')
   await preview.click()
-  await expect(sheets).toHaveCount(2)
+  await expect(sheets).toHaveCount(1)
   await expect(sheets.first()).toContainText('5.')
-  await expect(sheets.last()).toContainText('8.')
+  await expect(sheets.first()).toContainText('Seite 1 von 1')
   await expect(sheets.last()).toContainText('Viel Erfolg!')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Beispiel mit 8/ }).click()
