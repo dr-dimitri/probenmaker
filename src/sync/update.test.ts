@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest'
 import { sign, advance, baseline } from '../../server/publication'
 import { pool } from '../tasks/catalog'
-import { bytes, curve, filename } from './manifest'
+import { bytes, curve, decode, filename } from './manifest'
 import { digest, hash } from './contract'
-import { commitUpdate, downloadUpdate, maxInterval, retryDelay, type Source } from './update'
+import { commitUpdate, configuredSource, downloadUpdate, maxInterval, retryDelay, type Source } from './update'
 import { edit, initialState } from './state'
 
 async function setup(count = 3) {
@@ -37,6 +37,24 @@ async function setup(count = 3) {
 }
 
 const signal = new AbortController().signal
+
+it('verwendet den öffentlichen Prüfschlüssel und respektiert einen ausgeschalteten Abruf', async () => {
+  try {
+    vi.stubEnv('VITE_POOL_KEYS', undefined)
+    vi.stubEnv('VITE_POOL_ROOT', undefined)
+    const source = configuredSource()!
+    expect(source.root).toBe('https://raw.githubusercontent.com/dr-dimitri/probenmaker-pool/main/')
+    expect(Object.keys(source.keys).length).toBeGreaterThan(0)
+    for (const encoded of Object.values(source.keys)) {
+      const key = await crypto.subtle.importKey('spki', decode(encoded), curve, false, ['verify'])
+      expect(key.type).toBe('public')
+    }
+    for (const config of ['{}', '', 'null', '[]', 'invalid']) {
+      vi.stubEnv('VITE_POOL_KEYS', config)
+      expect(configuredSource()).toBeUndefined()
+    }
+  } finally { vi.unstubAllEnvs() }
+})
 
 it('liest nur fehlende Dateien und gleicht mit dem aktuellen Tabstand ab', async () => {
   const { requests, source, deltas } = await setup(1)

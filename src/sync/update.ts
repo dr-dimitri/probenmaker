@@ -3,6 +3,7 @@ import { acquire, readPool, release, writePool } from '../storage'
 import { checkTask } from '../tasks/transfer'
 import { applyRelease, recheck } from './accept'
 import { filename, maxFile, verifyFile, verifyManifest, type Keys, type Reference } from './manifest'
+import publicKeys from './public-keys.json' with { type: 'json' }
 import type { PoolState } from './state'
 import type { Release } from './contract'
 
@@ -15,10 +16,14 @@ export interface Source {
 const publicRoot = 'https://raw.githubusercontent.com/dr-dimitri/probenmaker-pool/main/'
 
 export function configuredSource(): Source | undefined {
-  const keys = import.meta.env.VITE_POOL_KEYS
-  if (!keys || !crypto.subtle) return
+  if (!crypto.subtle) return
   const root = import.meta.env.VITE_POOL_ROOT || publicRoot
-  try { return { keys: JSON.parse(keys), root, fetch: window.fetch.bind(window) } }
+  try {
+    const config = import.meta.env.VITE_POOL_KEYS
+    const keys = config === undefined ? publicKeys : JSON.parse(config)
+    if (!keys || typeof keys !== 'object' || Array.isArray(keys) || !Object.keys(keys).length) return
+    return { keys, root, fetch: globalThis.fetch.bind(globalThis) }
+  }
   catch { return }
 }
 
