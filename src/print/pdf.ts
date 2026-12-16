@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFString, rgb, type PDFImage } from 'pdf-lib'
+import { PDFDocument, rgb, type PDFImage } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import regularUrl from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff?url'
 import boldUrl from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff?url'
@@ -70,14 +70,6 @@ export async function renderPdf(draft: Probe, normalFont: ArrayBuffer | Uint8Arr
     for (const label of sheet.labels) {
       const missingGlyph = [...label.text].find(char => !chars.has(char.codePointAt(0)!))
       if (missingGlyph) throw new RangeError('Das Zeichen „' + missingGlyph + '“ wird in der PDF-Schrift nicht unterstützt.')
-      if (label.href) {
-        const y = height - label.y
-        page.node.addAnnot(pdf.context.register(pdf.context.obj({
-          Type: 'Annot', Subtype: 'Link', Border: [0, 0, 0],
-          Rect: [label.x, y - 2, label.x + regular.widthOfTextAtSize(label.text, label.size), y + label.size],
-          A: { S: PDFName.of('URI'), URI: PDFString.of(label.href) },
-        })))
-      }
       page.drawText(label.text, {
         x: label.x, y: height - label.y, size: label.size, color: color(label.color),
         font: label.bold ? bold : regular,

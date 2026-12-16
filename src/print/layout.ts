@@ -9,7 +9,7 @@ const ink = '#21243a'
 const accent = '#4940ae'
 const rule = '#acb4c7'
 
-type Label = { text: string; x: number; y: number; size: number; color: string; bold: boolean; href?: string }
+type Label = { text: string; x: number; y: number; size: number; color: string; bold: boolean }
 type Shape = { kind: 'shape'; x: number; y: number; d: string; scale: number; fill?: string; stroke?: string; weight: number }
 type Picture = { kind: 'image'; x: number; y: number; data: string; alt: string; w: number; h: number }
 export type Art = Shape | Picture

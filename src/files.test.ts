@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { subjects } from './curriculum/grade1'
 import { backup, fitsBackup, readBackup } from './files'
 import { newExam, newProbe, toggleTopic } from './probe'
-import { fillExample } from './tasks/catalog'
+import { fillExample, updatedCopy } from './tasks/catalog'
 
 it('liest bisherige Sicherungen und sichert auch mehrere Aufgaben desselben Themas', async () => {
   const old = newProbe()
@@ -15,6 +15,28 @@ it('liest bisherige Sicherungen und sichert auch mehrere Aufgaben desselben Them
   probe.sections[0].points = 10
   probe.sections[4].pageBreak = true
   await expect(readBackup(backup(probe).file)).resolves.toEqual(probe)
+})
+
+it('aktualisiert alte Poolaufgaben nur in einer Kopie und übernimmt die Bewertung', async () => {
+  const example = fillExample(newExam())
+  expect(updatedCopy(example)).toBeUndefined()
+  const old = { ...example.sections[0].task!, card: '4e', prompt: 'Alte Aufgabenfassung' }
+  example.sections[0] = { ...example.sections[0], task: old, points: 0 }
+  const renamed = {
+    ...old, id: 'karten-minus', topicId: 'mathematik/1.3', points: 7, card: '3b',
+    blocks: [{ type: 'space' as const, style: 'grid' as const, rows: 4 }],
+  }
+  example.sections[1] = { ...example.sections[1], task: renamed, topicId: renamed.topicId, pageBreak: true }
+  const restored = await readBackup(backup(example).file)
+  const updated = updatedCopy(restored)!
+  expect(updated.changed).toEqual([1, 2])
+  expect(updated.probe.sections[0].points).toBe(0)
+  expect(updated.probe.sections[0].task?.prompt).not.toBe(old.prompt)
+  expect(updated.probe.sections[1]).toMatchObject({ task: { id: 'moehren-ernte' }, points: 7, pageBreak: true })
+  expect(updated.probe.sections[1].task?.blocks[1]).toEqual(renamed.blocks[0])
+  expect(restored).toEqual(example)
+  expect(updatedCopy(updated.probe)).toBeUndefined()
+  await expect(readBackup(backup(updated.probe).file)).resolves.toEqual(updated.probe)
 })
 
 it('überträgt die Abschnitte aller Fächer ohne lokale Speicherkennung', async () => {

@@ -22,6 +22,28 @@ test('Beispieldateien öffnen und die Bildaufgaben beim passenden Fach finden', 
   await expect(page.getByRole('dialog').getByRole('img')).toHaveCount(2)
 })
 
+test('ältere Aufgaben erst nach Bestätigung in eine neue Probe übernehmen', async ({ page }) => {
+  const old = JSON.parse(await readFile('output/beispiel-mathematik-klasse-1.probenmaker.json', 'utf8'))
+  const first = old.probe.sections[0]
+  first.task.card = '4e'
+  first.task.prompt = 'Archivfassung'
+  first.points = 8
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  const file = { name: 'alt.probenmaker.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) }
+  const upload = page.locator('input[type=file]')
+  const rejected = page.waitForEvent('dialog')
+  page.once('dialog', d => d.dismiss())
+  await upload.setInputFiles(file)
+  expect((await rejected).message()).toContain('Kopie')
+  await expect(page.getByRole('heading', { name: 'Meine Proben' })).toBeVisible()
+  page.once('dialog', d => d.accept())
+  await upload.setInputFiles(file)
+  await expect(page.getByText('38 Punkte', { exact: true })).toBeVisible()
+  await expect(page.locator('#entwurf')).not.toContainText('Archivfassung')
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+})
+
 test('Bildaufgabe anlegen, aus dem Pool sichern und als Kopie in der Probe behalten', async ({ page }, info) => {
   await page.goto('./')
   const own = page.getByRole('button', { name: 'Eigene Aufgaben' })

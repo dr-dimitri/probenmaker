@@ -14,8 +14,8 @@ export class Drawing implements Sheet {
 
   constructor(measure: Measure) { this.measure = measure }
 
-  label(text: string, x: number, y: number, size: number, bold = false, color = ink, href?: string) {
-    this.labels.push({ text, x, y, size, bold, color, href })
+  label(text: string, x: number, y: number, size: number, bold = false, color = ink) {
+    this.labels.push({ text, x, y, size, bold, color })
   }
 
   center(text: string, x: number, y: number, size: number, bold = true, color = ink) {

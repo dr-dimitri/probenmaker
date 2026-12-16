@@ -15,16 +15,15 @@
           "id": "zehn-fuellen",
           "topicId": "mathematik/1.2",
           "title": "Zehnerstreifen",
-          "prompt": "Wie viel fehlt bis 10? Schreibe die Plusaufgaben.",
+          "prompt": "Zähle die weißen Felder. Wie viele fehlen zum vollen Streifen?",
           "points": 3,
-          "card": "4e",
           "blocks": [
             {
               "type": "tens",
               "filled": [
-                5,
-                9,
-                7
+                2,
+                8,
+                6
               ]
             }
           ]
@@ -38,24 +37,23 @@
           "id": "acht-legen",
           "topicId": "mathematik/1.2",
           "title": "Plättchen bis acht",
-          "prompt": "Ergänze auf 8. Zeichne und rechne.",
+          "prompt": "In jedes Feld sollen 8 Punkte. Male die fehlenden dazu.",
           "points": 3,
-          "card": "4f",
           "blocks": [
             {
               "type": "pictures",
               "items": [
                 {
                   "symbol": "circle",
-                  "count": 3
+                  "count": 6
                 },
                 {
                   "symbol": "circle",
-                  "count": 7
+                  "count": 1
                 },
                 {
                   "symbol": "circle",
-                  "count": 4
+                  "count": 5
                 }
               ],
               "answer": "none"
@@ -65,21 +63,21 @@
               "style": "equations",
               "rows": [
                 [
-                  3,
+                  6,
                   "+",
                   null,
                   "=",
                   8
                 ],
                 [
-                  7,
+                  1,
                   "+",
                   null,
                   "=",
                   8
                 ],
                 [
-                  4,
+                  5,
                   "+",
                   null,
                   "=",
@@ -124,10 +122,9 @@
           "id": "nachbarn",
           "topicId": "mathematik/1.1",
           "title": "Nachbarzahlen bis 10",
-          "prompt": "Welche Zahl kommt davor und danach?",
+          "prompt": "Zähle in jeder Reihe um 1 weiter.",
           "points": 4,
           "half": true,
-          "card": "1c/d",
           "blocks": [
             {
               "type": "cells",
@@ -135,21 +132,21 @@
               "rows": [
                 [
                   null,
+                  2,
+                  3
+                ],
+                [
                   4,
+                  5,
                   null
                 ],
                 [
                   null,
-                  6,
-                  null
+                  7,
+                  8
                 ],
                 [
-                  null,
-                  3,
-                  null
-                ],
-                [
-                  null,
+                  8,
                   9,
                   null
                 ]
@@ -166,23 +163,23 @@
           "id": "zahlenreihe",
           "topicId": "mathematik/1.1",
           "title": "Vorwärts zählen",
-          "prompt": "Zähle von 5 an weiter. Fülle die Lücken.",
+          "prompt": "Von 8 bis 16. Welche fünf Zahlen fehlen?",
           "points": 5,
-          "card": "1a",
           "blocks": [
             {
               "type": "cells",
               "style": "boxes",
               "rows": [
                 [
-                  5,
-                  null,
-                  7,
+                  8,
                   null,
                   null,
-                  10,
+                  11,
                   null,
-                  null
+                  13,
+                  null,
+                  null,
+                  16
                 ]
               ]
             }
@@ -197,28 +194,27 @@
           "id": "punkte-farbe",
           "topicId": "mathematik/1.2",
           "title": "Rechenfelder zum Anmalen",
-          "prompt": "Male für die erste Zahl blaue Punkte, für die zweite rote. Rechne.",
+          "prompt": "Male die erste Zahl rot und die zweite blau. Addiere.",
           "points": 4,
-          "card": "3e",
           "blocks": [
             {
               "type": "counters",
               "pairs": [
                 [
-                  5,
-                  3
+                  3,
+                  5
+                ],
+                [
+                  6,
+                  1
                 ],
                 [
                   2,
-                  6
+                  8
                 ],
                 [
-                  4,
-                  3
-                ],
-                [
-                  1,
-                  9
+                  5,
+                  4
                 ]
               ],
               "mode": "color"
@@ -234,51 +230,50 @@
           "id": "zehn-zerlegen",
           "topicId": "mathematik/1.2",
           "title": "Die Zehn zerlegen",
-          "prompt": "Ergänze jede Rechnung zur 10.",
+          "prompt": "Das Ergebnis ist immer 10. Was gehört auf die Linien?",
           "points": 6,
-          "card": "4e",
           "blocks": [
             {
               "type": "cells",
               "style": "equations",
               "rows": [
                 [
-                  4,
+                  null,
+                  "+",
+                  7,
+                  "=",
+                  10
+                ],
+                [
+                  5,
                   "+",
                   null,
                   "=",
                   10
                 ],
                 [
-                  2,
+                  9,
                   "+",
                   null,
                   "=",
                   10
                 ],
                 [
+                  null,
+                  "+",
+                  0,
+                  "=",
+                  10
+                ],
+                [
+                  null,
+                  "+",
                   3,
-                  "+",
-                  null,
                   "=",
                   10
                 ],
                 [
-                  8,
-                  "+",
-                  null,
-                  "=",
-                  10
-                ],
-                [
-                  6,
-                  "+",
-                  null,
-                  "=",
-                  10
-                ],
-                [
-                  1,
+                  7,
                   "+",
                   null,
                   "=",

@@ -26,6 +26,8 @@ it('zeichnet die leere Vorlage und acht Aufgaben auf genau zwei A4-Seiten', asyn
     const pdf = await PDFDocument.load(bytes)
     expect(pdf.getPages().map(p => p.getSize())).toEqual([{ width, height }, { width, height }])
     const text = pages.map(sheet => sheet.labels.map(label => label.text))
+    expect(text.flat().join(' ')).not.toMatch(/copyright|©|CC BY|LISUM|creativecommons/i)
+    for (const page of pdf.getPages()) expect(page.node.Annots()?.size() ?? 0).toBe(0)
     expect(text[0]).toContain('Name:')
     expect(text[1]).not.toContain('Name:')
     expect(text[1]).toContain('Viel Erfolg!')
@@ -53,6 +55,7 @@ it('platziert alle Aufgaben auch bei mehreren Blättern innerhalb des Satzspiege
     const numbers = pages.flatMap(sheet => sheet.labels.map(l => l.text).filter(s => /^\d+\.$/.test(s)))
     expect(numbers).toEqual(probe.sections.map((_, i) => (i + 1) + '.'))
     for (const sheet of pages) {
+      expect(sheet.labels.map(l => l.text).join(' ')).not.toMatch(/copyright|©|CC BY|LISUM|creativecommons/i)
       for (const line of sheet.lines) {
         expect(Math.max(line.y1, line.y2)).toBeLessThan(height - 50)
         expect(Math.max(line.x1, line.x2)).toBeLessThan(width - 40)

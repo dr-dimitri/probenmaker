@@ -4,6 +4,29 @@ import { bankSchema, topicIndex, type Task } from './schema'
 import { matchDetails } from '../search'
 
 export const pool = bankSchema.parse(raw).tasks
+const renamed = new Map([
+  ['karten-plus', 'enten-am-see'], ['karten-minus', 'moehren-ernte'],
+  ['karten-gleich', 'laternen'], ['geschichte', 'ballons'],
+])
+
+// Original records stay untouched. Only offer a new version of old bundled tasks.
+export function updatedCopy(probe: Probe) {
+  const changed: number[] = []
+  const sections = probe.sections.map((section, index) => {
+    const old = section.task
+    if (!old || !('card' in old)) return section
+    const id = renamed.get(old.id) ?? old.id
+    const replacement = pool.find(task => task.id === id && task.topicId === old.topicId)
+    if (!replacement) return section
+    changed.push(index + 1)
+    const task = structuredClone(replacement)
+    const spaces = old.blocks.filter(block => block.type === 'space')
+    task.blocks = task.blocks.map(block => block.type === 'space' ? spaces.shift() ?? block : block)
+    return { ...section, task, title: task.title, points: section.points ?? old.points }
+  })
+  return changed.length ? { changed, probe: { ...probe, sections } } : undefined
+}
+
 const exampleTasks = [
   'zehn-fuellen', 'acht-legen', 'haus-sieben', 'nachbarn', 'zahlenreihe', 'punkte-farbe', 'zehn-zerlegen', 'fischteiche',
 ].map(id => pool.find(task => task.id === id)!)

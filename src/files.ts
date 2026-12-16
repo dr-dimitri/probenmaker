@@ -56,7 +56,8 @@ const sectionSchema = z.strictObject({
   topicId: z.string(),
   title: z.string().refine(isLabel),
   area: z.string().refine(isLabel),
-  task: taskSchema.optional(),
+  // Only legacy probe snapshots may contain an old card identifier.
+  task: taskSchema.extend({ card: z.string().max(8).optional() }).optional(),
   points: z.int().min(0).max(99).optional(),
   pageBreak: z.boolean().optional(),
   space: spaceSchema.optional(),

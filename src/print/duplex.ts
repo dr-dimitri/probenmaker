@@ -1,5 +1,5 @@
 import { pointsFor, totalPoints, type Probe, type Section } from '../probe'
-import { lisum, type Task } from '../tasks/schema'
+import type { Task } from '../tasks/schema'
 import { drawTask } from './blocks'
 import { Drawing, blue, gray, ink, mm } from './drawing'
 import { height, width, wrap, type Measure } from './layout'
@@ -121,15 +121,6 @@ function finish(c: Drawing, probe: Probe) {
   footerMotifs(c, middle, y + 25)
 }
 
-function credits(c: Drawing, rows: Row[]) {
-  const sources = rows.flatMap(r => r.slots).filter(s => s.section.task?.card)
-  if (!sources.length) return
-  const numbers = sources.map(s => s.number).join(', ')
-  c.label('Aufg. ' + numbers + ' nach LISUM (2020), Erfolgreich rechnen lernen · für Probenmaker bearbeitet',
-    margin, bottom + 14, 8, false, '#495469', lisum.url)
-  c.label('CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0/', margin, bottom + 25, 8, false, '#495469', lisum.licenseUrl)
-}
-
 export function duplexLayout(probe: Probe, measure: Measure) {
   const front = new Drawing(measure)
   const firstY = heading(front, probe)
@@ -179,7 +170,6 @@ export function duplexLayout(probe: Probe, measure: Measure) {
       if (!rows.length) c.line(margin + gutter, start, margin + gutter, end)
     }
     if (last) finish(c, probe)
-    credits(c, rows)
     c.label('Seite ' + (index + 1) + ' von ' + pages.length, right - 60, bottom + 16, 9, false, '#495469')
     return c
   })

@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { ArrowUpRight, Check, ChevronDown, Plus, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import type { Probe } from '../probe'
 import { PointsField } from '../PointsField'
 import { download } from '../files'
@@ -7,7 +7,7 @@ import { pack } from './transfer'
 import { drawTask } from '../print/blocks'
 import { Marks } from '../print/Preview'
 import { contentWidth } from '../print/duplex'
-import { cards, lisum, topicIndex, type Task } from './schema'
+import { topicIndex, type Task } from './schema'
 import { pool, searchTasks, taskMatches } from './catalog'
 
 export const taskMime = 'application/x-probenmaker-task'
@@ -83,11 +83,6 @@ export function TaskList({ tasks, probe, selected, onFilter, onPick, onDelete, o
           }}>
             <summary>Aufgabe ansehen{!pool.includes(task) && ' · Eigene Aufgabe'}</summary>
             {open.includes(task.id) && <TaskArt task={task} />}
-            {task.card && <div className="attribution">
-              Bearbeitet nach <a href={lisum.url + '#page=' + cards[task.card]} target="_blank" rel="noreferrer">
-                LISUM 2020, Karte {task.card} <ArrowUpRight size={12} />
-              </a> · <a href={lisum.licenseUrl} target="_blank" rel="noreferrer">{lisum.license}</a>
-            </div>}
             {!pool.includes(task) && <div className="flex flex-wrap gap-4 mt-3">
               <button className="link" onClick={() => download({ file: pack([task]), filename: task.id + '.aufgaben.json' })}>
                 Aufgabe sichern

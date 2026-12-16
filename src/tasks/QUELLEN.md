@@ -1,6 +1,8 @@
-# Quellen des Aufgabenpools
+# Archiv zum früheren Aufgabenpool
 
-Die mit `card` gekennzeichneten Aufgaben in [pool.json](pool.json) sind Bearbeitungen
+Die aktuelle Fassung verwendet eigene Aufgaben. Dieser interne Vermerk gilt nur für frühere Fassungen und archivierte Proben.
+
+Die mit `card` gekennzeichneten Aufgaben im [früheren Pool](https://github.com/dr-dimitri/probenmaker/blob/d4498d6/src/tasks/pool.json) waren Bearbeitungen
 der [Karteikarten zur Handreichung „Erfolgreich rechnen lernen“](https://bildungsserver.berlin-brandenburg.de/fileadmin/bbb/unterricht/faecher/naturwissenschaften/mathematik/Materialien_zur_Diagnose_und_Foerderung_im_Mathematikunterricht/Erfolgreich_rechnen_lernen-Zusatzmaterial/Karteikarten.pdf),
 Zusatzmaterial zum Diagnosebogen, LISUM, 2020. Original und Bearbeitungen stehen unter
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

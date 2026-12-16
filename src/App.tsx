@@ -7,7 +7,7 @@ import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
 import { addTask, defaultTitle, examTitle, newExam, subjectOf, withTitle, type Probe } from './probe'
-import { pool } from './tasks/catalog'
+import { pool, updatedCopy } from './tasks/catalog'
 import type { Task } from './tasks/schema'
 import { listProbes, personalTasks, removeProbe, saveProbe, StaleProbeError, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
@@ -111,6 +111,15 @@ export function App() {
   }
 
   function startDraft(next: Probe, original?: SavedProbe, modified = true) {
+    const updated = updatedCopy(next)
+    if (updated) {
+      const positions = updated.changed.join(', ')
+      if (!confirm('Für die Positionen ' + positions + ' gibt es neue Aufgaben. Eine Kopie mit diesen Aufgaben öffnen? Das Original bleibt erhalten.')) return
+      next = updated.probe
+      if (original) next = { ...next, title: ('Kopie von ' + next.title).slice(0, 100) }
+      original = undefined
+      modified = true
+    }
     if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
     setProbe(next)
     setOverrides(new Map())

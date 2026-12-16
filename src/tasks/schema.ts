@@ -1,21 +1,6 @@
 import { z } from 'zod'
 import { subjects } from '../curriculum/grade1'
 
-export const lisum = {
-  title: 'Erfolgreich rechnen lernen – Zusatzmaterial zum Diagnosebogen',
-  url: 'https://bildungsserver.berlin-brandenburg.de/fileadmin/bbb/unterricht/faecher/naturwissenschaften/mathematik/Materialien_zur_Diagnose_und_Foerderung_im_Mathematikunterricht/Erfolgreich_rechnen_lernen-Zusatzmaterial/Karteikarten.pdf',
-  author: 'LISUM, 2020',
-  license: 'CC BY-SA 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-}
-
-export const cards = {
-  '1a': 1, '1b': 1, '1c/d': 3, '1e': 5, '1h': 7, '2b': 9,
-  '3a': 19, '3b': 19, '3c': 21, '3d': 21, '3e': 23, '3f': 23,
-  '4a': 33, '4b': 33, '4c': 35, '4d': 35, '4e': 37, '4f': 37,
-  '8c': 57, '8d': 57,
-}
-
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}]+$/u)
 const number = (max: number) => z.int().min(0).max(max)
 const many = <T extends z.ZodType>(item: T, max: number) => z.array(item).min(1).max(max)
@@ -71,7 +56,6 @@ export const taskSchema = z.strictObject({
   prompt: text(150),
   points: number(99),
   half: z.boolean().optional(),
-  card: z.enum(Object.keys(cards) as (keyof typeof cards)[]).optional(),
   blocks: many(blockSchema, 8),
 })
 

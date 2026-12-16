@@ -54,9 +54,8 @@ Das Einfügen einer Poolaufgabe wechselt zum Leistungsnachweis.
 ## Aufgabenpool erweitern
 
 Mitgeliefert sind 26 Aufgaben für Mathematik, fünf für Deutsch und zwei für
-Heimat- und Sachunterricht. Davon sind 21 Bearbeitungen von frei lizenzierten
-[LISUM-Karteikarten](src/tasks/QUELLEN.md). Auf den betreffenden PDF-Seiten
-verlinkt der Quellenhinweis das Original und die Lizenz.
+Heimat- und Sachunterricht. Alle mitgelieferten Aufgaben und Illustrationen
+sind eigene Entwürfe. Der [Leitfaden](AGENTS.md) gilt auch für neue Inhalte.
 
 Über **Eigene Aufgaben → Aufgabe anlegen** kannst du ein Thema wählen, einen
 Auftrag eingeben und ein zugeschnittenes PNG- oder JPEG-Bild mit einer Schreibfläche
@@ -82,7 +81,9 @@ Mit **Als Datei sichern** neben dem jeweiligen Eintrag lädst du eine bearbeitba
 oder einem anderen Gerät als neuen Entwurf ein. Bestehende Proben bleiben erhalten.
 
 Die Sicherung enthält alle ausgewählten Aufgaben samt Bildern. Ältere Dateien
-der Version 1 können weiter geöffnet werden.
+der Version 1 können weiter geöffnet werden. Für Proben mit inzwischen ersetzten
+Karteikarten schlägt die App eine Kopie mit den aktuellen Aufgaben vor. Sie zeigt
+die betroffenen Nummern vor dem Öffnen an. Das Original bleibt unverändert.
 
 ## Ohne Internet arbeiten
 

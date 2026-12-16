@@ -30,7 +30,7 @@ it('akzeptiert weder doppelte Kennungen noch ungültige Daten oder externe Bilde
   const task = pool[0]
   expect(bankSchema.safeParse({ format: 'probenmaker-aufgaben', version: 1, grade: 1, tasks: [task, task] }).success).toBe(false)
   for (const patch of [
-    { points: -1 }, { topicId: 'mathematik/42' },
+    { points: -1 }, { topicId: 'mathematik/42' }, { card: '4a' },
     { blocks: [{ type: 'house', roof: 8, left: [10] }] },
     { blocks: [{ type: 'image', data: 'https://example.com/image.jpg', alt: 'Foto', heightMm: 30 }] },
     { blocks: [{ type: 'counters', mode: 'color', pairs: [[7, 4]] }] },

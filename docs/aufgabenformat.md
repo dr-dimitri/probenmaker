@@ -11,7 +11,8 @@ Format. Seine Kennungen sind im Editor bereits belegt.
 1. Trenne gedanklich den Druckbogen von der einzelnen Aufgabe. Name, Datum, Klasse,
    Nummer, Punktefeld, Seitenränder und Gruß ergänzt die Vorlage. Lass Namen,
    Lösungen, Korrekturen und Handschrift weg. Verwende nur Material, das du
-   übernehmen darfst. Halte Quelle, Bearbeitung und Lizenz fest.
+   ohne Urheber- und Lizenzhinweise in der Anwendung und auf dem Ausdruck
+   verwenden darfst. Erstelle bei Bedarf eigene Aufgaben und Motive.
 2. Ermittle Fach, Lernbereich und Thema im [Themenkatalog](../src/curriculum/grade1.ts).
    Die Kennung setzt sich aus Fachkürzel und Themenziffer zusammen, etwa
    `mathematik/1.2`. Überprüfe die Zuordnung in `topicIndex`.
@@ -27,7 +28,7 @@ Format. Seine Kennungen sind im Editor bereits belegt.
    Punkte und Schreibplatz. Vergleiche die Vorschau und den PDF-Ausdruck mit
    dem Ausgangsbild. Beachte dabei auch die Lesbarkeit in Schwarz-Weiß.
 6. Importiere die Datei für den eigenen Browser. Für eine dauerhaft mitgelieferte
-   Aufgabe ergänze stattdessen den Pool im Projekt und die [Quellen](../src/tasks/QUELLEN.md).
+   Aufgabe ergänze stattdessen den Pool im Projekt gemäß den [Entwicklungsanweisungen](../AGENTS.md).
    Prüfe anschließend mit `npm test`, `npm run build` und `npm run test:e2e`.
 
 ## Beispiel mit zwei Bausteinen
@@ -71,7 +72,6 @@ doppelten, bereits belegten oder ungültigen Kennung vollständig zurück.
 | `prompt` | Arbeitsauftrag im Druck, bis 150 Zeichen. |
 | `points` | Ganze Zahl von 0 bis 99. Die Lehrkraft kann die Wertung im Entwurf ändern. |
 | `half` | Optional. Mit `true` dürfen zwei aufeinanderfolgende passende Aufgaben nebeneinander stehen. Ein Umbruch vor der zweiten verhindert die Paarung. |
-| `card` | Optional. Ausschließlich die passende Kartenkennung für eine Bearbeitung der verzeichneten LISUM-Quelle. Für weitere Quellen die Zuordnung und die Ausgabe im PDF ergänzen. |
 | `blocks` | 1–8 Bausteine in Druckreihenfolge. |
 
 ## Bausteine
