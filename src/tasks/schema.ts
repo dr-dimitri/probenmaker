@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { subjects } from '../curriculum/grade1'
+import { rulingIds } from '../rulings'
 
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}]+$/u)
 const number = (max: number) => z.int().min(0).max(max)
 const many = <T extends z.ZodType>(item: T, max: number) => z.array(item).min(1).max(max)
 export const spaceSchema = z.strictObject({
   type: z.literal('space'),
-  style: z.enum(['grid', 'lines', 'primary', 'blank']),
+  style: z.enum([...rulingIds, 'blank'] as const),
   rows: z.int().min(1).max(10),
 })
 const symbol = z.enum(['apple', 'fish', 'sun', 'flower', 'star', 'circle', 'square', 'triangle'])
@@ -40,7 +41,8 @@ export const blockSchema = z.discriminatedUnion('type', [
     type: z.literal('pictures'),
     items: many(z.strictObject({ symbol, count: z.int().min(1).max(10), second: number(10).optional() }), 4),
     answer: z.enum(['sum', 'word', 'letter', 'count', 'none']),
-  }).refine(p => p.items.every(item => (item.count + (item.second ?? 0) <= 10) &&
+    writing: spaceSchema.optional(),
+  }).refine(p => (!p.writing || p.answer === 'word') && p.items.every(item => (item.count + (item.second ?? 0) <= 10) &&
     (p.answer === 'sum' ? item.second !== undefined : item.second === undefined) &&
     (p.answer !== 'none' || item.count <= 8))),
   z.strictObject({ type: z.literal('pattern'), items: many(symbol.nullable(), 10) }),
@@ -70,3 +72,10 @@ export type Task = z.infer<typeof taskSchema>
 export type Block = z.infer<typeof blockSchema>
 export type SymbolName = z.infer<typeof symbol>
 export type Space = z.infer<typeof spaceSchema>
+
+export function writingSpace(block: Block): Space | undefined {
+  if (block.type === 'space') return block
+  if (block.type === 'pictures' && block.answer === 'word') {
+    return block.writing ?? { type: 'space', rows: 1, style: 'primary' }
+  }
+}

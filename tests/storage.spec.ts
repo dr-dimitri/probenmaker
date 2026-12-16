@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { insertSpace } from './space'
 
 test('Speichern, nach Neuladen öffnen, ändern, kopieren und löschen', async ({ page }) => {
   await page.goto('./')
@@ -8,7 +9,7 @@ test('Speichern, nach Neuladen öffnen, ändern, kopieren und löschen', async (
   await page.getByLabel('Fach').selectOption('deutsch')
   await title.fill('Meine erste Probe')
   await page.getByLabel('Datum').fill('2026-12-17')
-  await page.getByLabel('Platzhalter hinzufügen').selectOption({ label: 'Gespräche führen' })
+  await insertSpace(page, { label: 'Gespräche führen' })
   await save.click()
   await expect(page.getByRole('status')).toHaveText('Gespeichert')
   await page.reload()
@@ -52,7 +53,7 @@ test('eine Probendatei als unabhängigen Entwurf öffnen', async ({ page }) => {
   await page.goto('./')
   await page.getByLabel('Fach').selectOption('deutsch')
   await page.getByLabel('Vorlage').selectOption('plain')
-  await page.getByLabel('Platzhalter hinzufügen').selectOption({ label: 'Szenen spielen' })
+  await insertSpace(page, { label: 'Szenen spielen' })
   await page.getByRole('button', { name: 'Speichern' }).click()
   const library = page.getByRole('button', { name: 'Meine Proben' })
   await library.click()

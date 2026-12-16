@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { insertSpace } from './space'
 import { test, expect } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
 
@@ -9,7 +10,7 @@ test('A4-Vorschau und Download enthalten zwei Seiten mit den gewählten Themen',
   await page.getByLabel('Titel der Probe').fill(title)
   await page.getByLabel('Datum').fill('2026-12-17')
   for (const id of ['1.1', '1.2', '1.3', '3.2']) {
-    await page.getByLabel('Platzhalter hinzufügen').selectOption('mathematik/' + id)
+    await insertSpace(page, 'mathematik/' + id)
   }
   await page.getByRole('button', { name: 'Vorschau' }).click()
   const dialog = page.getByRole('dialog')

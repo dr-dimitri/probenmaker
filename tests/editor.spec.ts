@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { insertSpace } from './space'
 
 test('Lehrplan filtert Aufgaben auch bei leeren Themen und verändert keinen Entwurf', async ({ page }) => {
   await page.goto('./')
@@ -39,7 +40,7 @@ test('Lehrplan filtert Aufgaben auch bei leeren Themen und verändert keinen Ent
   await expect(page.getByRole('listitem')).toHaveCount(0)
   await page.getByRole('button', { name: /Musikalische Grundlagen/ }).click()
   await expect(page.getByRole('listitem')).toHaveCount(0)
-  await page.getByLabel('Platzhalter hinzufügen').selectOption({ label: 'Musikalische Grundlagen' })
+  await insertSpace(page, { label: 'Musikalische Grundlagen' })
   await expect(page.getByRole('listitem')).toHaveCount(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
@@ -48,7 +49,7 @@ test('auf schmalen Bildschirmen direkt zum Entwurf und zurück springen', async 
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
   await page.getByLabel('Fach').selectOption('deutsch')
-  await page.getByLabel('Platzhalter hinzufügen').selectOption({ label: 'Szenen spielen' })
+  await insertSpace(page, { label: 'Szenen spielen' })
   await page.getByRole('link', { name: 'Zum Entwurf (1)' }).click()
   await expect(page.getByLabel('Titel der Probe')).toBeInViewport()
   await page.getByRole('link', { name: 'Zum Anfang' }).click()

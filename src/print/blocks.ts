@@ -1,33 +1,11 @@
-import type { Block, Space, Task } from '../tasks/schema'
+import { writingSpace, type Block, type Task } from '../tasks/schema'
+import { drawSpace, spaceHeight } from './space'
 import { Drawing, gray, ink, mm } from './drawing'
 import { wrap, type Measure } from './layout'
 import { symbol } from './symbols'
 
 type Cells = Extract<Block, { type: 'cells' }>
 type Pictures = Extract<Block, { type: 'pictures' }>
-
-function space(c: Drawing, x: number, y: number, width: number, { rows, style }: Space) {
-  if (style === 'grid') {
-    const columns = Math.max(1, Math.floor(width / (7 * mm)))
-    const step = width / columns
-    for (let i = 0; i <= rows; i++) c.line(x, y + step * i, x + width, y + step * i, gray, .5)
-    for (let i = 0; i <= columns; i++) c.line(x + step * i, y, x + step * i, y + rows * step, gray, .5)
-    return rows * step
-  }
-  if (style === 'primary') {
-    for (let i = 0; i < rows; i++) {
-      for (let j = 0; j < 4; j++) {
-        const baseline = y + i * 51 + 2 + j * 11
-        c.line(x, baseline, x + width, baseline, j === 2 ? '#496387' : '#9babc0', j === 2 ? .95 : .55)
-      }
-    }
-    return rows * 51 - 13
-  }
-  const h = rows * 27
-  if (style === 'blank') c.rect(x, y, width, h, gray, undefined, .6)
-  else for (let i = 1; i <= rows; i++) c.line(x, y + 27 * i, x + width, y + 27 * i, gray)
-  return h
-}
 
 function cells(c: Drawing, y: number, w: number, block: Cells) {
   const boxes = block.style === 'boxes'
@@ -57,6 +35,7 @@ function cells(c: Drawing, y: number, w: number, block: Cells) {
 function pictures(c: Drawing, y: number, width: number, block: Pictures) {
   const each = width / block.items.length
   const answer = block.answer
+  const space = writingSpace(block)
   const h = answer === 'sum' || answer === 'none' ? 77 : 65
   if (each < 72) throw new RangeError('Die Bilder benötigen eine breitere Zeile.')
   block.items.forEach(({ symbol: name, count, second }, i) => {
@@ -87,9 +66,9 @@ function pictures(c: Drawing, y: number, width: number, block: Pictures) {
     }
     if (answer === 'count' || answer === 'letter') c.rect(mid - 16, y + h + 4, 32, 29, ink)
     if (answer === 'sum') c.line(x + 9, y + h + 30, x + each - 9, y + h + 30)
-    if (answer === 'word') space(c, x + 5, y + h + 5, w, { type: 'space', rows: 1, style: 'primary' })
+    if (space) drawSpace(c, x + 5, y + h + 5, w, space)
   })
-  return h + (answer === 'word' ? 44 : answer === 'none' ? 0 : 35)
+  return h + (space ? 5 + spaceHeight(space) : answer === 'none' ? 0 : 35)
 }
 
 function blockContent(c: Drawing, y: number, w: number, block: Block): number {
@@ -105,7 +84,7 @@ function blockContent(c: Drawing, y: number, w: number, block: Block): number {
       c.art.push({ kind: 'image', data: block.data, alt: block.alt, x: 0, y, w, h })
       return h
     }
-    case 'space': return space(c, 0, y, w, block)
+    case 'space': return drawSpace(c, 0, y, w, block)
     case 'cells': return cells(c, y, w, block)
     case 'pictures': return pictures(c, y, w, block)
     case 'house': {

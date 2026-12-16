@@ -130,9 +130,7 @@ select { padding-right: 8px; font-weight: 550; text-overflow: ellipsis; }
 .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(178px, 31%); gap: 17px; }
 .selected-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 26px 0 14px; }
 .selected-title h3 { display: flex; align-items: center; gap: 8px; }
-.space-picker { position: relative; min-height: 32px; overflow: hidden; }
-.space-picker select { position: absolute; inset: 0; height: 100%; opacity: 0; margin: 0; }
-.space-picker:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 5px; }
+.space-picker { min-height: 32px; }
 .selected-title span { font-size: 13px; padding: 1px 7px; }
 .selected-title strong { margin-left: auto; min-width: 6.5em; text-align: right; font-size: 14px; color: var(--primary); }
 .bank-switch { display: flex; padding: 4px; background: #f2f3f9; border-radius: 10px; margin-top: 18px; }
@@ -195,7 +193,20 @@ summary:hover { text-decoration: underline; }
 .break-choice { margin-top: 15px; cursor: pointer; }
 .break-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .space-tools { flex-wrap: wrap; gap: 12px; }
-.space-tools label:first-child { flex: 1 1 170px; }
+.space-tools label:first-child { flex: 1 1 270px; }
+.space-tools label:last-child { flex: 1 0 74px; max-width: 96px; }
+.ruling-select { display: block; position: relative; margin-top: 7px; }
+.ruling-select select { margin: 0; appearance: none; padding-right: 30px; }
+.ruling-select .lucide { position: absolute; pointer-events: none; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.ruling-select:has(.ruling-sample) select { padding-left: 72px; }
+.ruling-sample { pointer-events: none; width: 52px; }
+.ruling-select .ruling-sample { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+.ruling-sample line, .ruling-sample path { vector-effect: non-scaling-stroke; }
+.space-preview { display: block; width: 100%; margin-top: 16px; }
+@media (max-width: 370px) {
+  .ruling-select:has(.ruling-sample) select { padding-left: 49px; }
+  .ruling-select .ruling-sample { width: 34px; left: 8px; }
+}
 .section-item strong { font-weight: 620; }
 .detail { margin-bottom: 2px; }
 .editor .link { gap: 6px; }
@@ -205,7 +216,35 @@ body:has(dialog[open]) { overflow: hidden; }
   margin-bottom: 12px; padding: 6px 12px; background: var(--tint); font-size: 14px;
 }
 .task-dialog { color: inherit; margin: auto; width: min(540px, 96vw); max-height: 94dvh; }
-.task-dialog fieldset:not([hidden]) { display: grid; gap: 14px; margin-top: 20px; min-width: 0; }
+.task-dialog form > fieldset:not([hidden]) { display: grid; gap: 14px; margin-top: 20px; min-width: 0; }
+.ruling-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.ruling-groups fieldset { display: grid; gap: 8px; min-width: 0; }
+.ruling-groups fieldset:first-child { grid-row: span 2; }
+.ruling-groups legend { font-size: 14px; font-weight: 620; margin-bottom: 8px; }
+.ruling-choice {
+  display: flex; align-items: center; gap: 12px; position: relative; padding: 8px 13px;
+  cursor: pointer; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; font-weight: 620;
+}
+.ruling-choice small { display: block; color: var(--muted); font-size: 13px; font-weight: 480; }
+.ruling-choice input { margin: 0; width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+.ruling-choice:hover { border-color: #9c92ff; }
+.ruling-choice:has(:checked) { border-color: var(--primary); color: var(--primary); background: #f7f6ff; }
+.ruling-choice:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
+@media (max-width: 530px) {
+  .space-dialog { max-width: 96vw; }
+  .space-dialog .toolbar .btn { flex: 1 1 0; }
+  .ruling-groups { gap: 12px; }
+  .ruling-choice { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 2px; font-size: 13px; }
+  .ruling-choice small { display: inline; font-size: 12px; margin-left: 5px; }
+  .ruling-choice input { position: absolute; top: 8px; left: 7px; }
+  .ruling-choice .ruling-sample { width: 46px; }
+}
+@media (max-width: 370px) {
+  .space-dialog.panel { padding: 14px; }
+  .space-dialog h2 { font-size: 16px; }
+  .space-dialog .panel-head { margin-bottom: 8px; }
+  .space-dialog .ruling-choice { padding-block: 6px; }
+}
 .task-pair { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
 .task-dialog input[type=file] { padding: 7px; font-size: 13px; overflow: hidden; }
 .task-dialog input::file-selector-button {

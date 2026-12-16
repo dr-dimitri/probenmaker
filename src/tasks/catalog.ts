@@ -1,6 +1,7 @@
 import raw from './pool.json'
 import { addTask, examTitle, subjectOf, type Probe } from '../probe'
-import { bankSchema, topicIndex, type Task } from './schema'
+import { bankSchema, topicIndex, writingSpace, type Task } from './schema'
+import { rulingLabel, rulings } from '../rulings'
 import { matchDetails } from '../search'
 
 export const pool = bankSchema.parse(raw).tasks
@@ -40,10 +41,16 @@ export function taskMatches(task: Task, query: string) {
   if (!query.trim()) return []
   const { topic } = topicIndex.get(task.topicId)!
   const details = task.blocks.flatMap(block => {
+    const space = writingSpace(block)
+    if (space) {
+      const { style } = space
+      const label = style === 'blank' ? 'Zeichenfläche' :
+        (rulings[style].guides ? 'Schreiblinien' : 'Kästchen') + ' · ' + rulingLabel(style)
+      return block.type === 'pictures' ? ['Bild', label] : [label]
+    }
     switch (block.type) {
       case 'text': return [block.text]
       case 'image': return ['Bild', block.alt]
-      case 'space': return [{ primary: 'Schreiblinien', grid: 'Kästchen', lines: 'Linien', blank: 'Zeichenfläche' }[block.style]]
       case 'cells': return [block.style === 'boxes' ? 'Kästchen' : 'Rechnung',
         ...block.rows.map(row => row.map(cell => cell ?? '□').join(' '))]
       default: return ['Bild']

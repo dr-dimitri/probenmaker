@@ -12,15 +12,16 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
    mindestens einem der gewählten Themen gehören. Mit dem × entfernst du
    einen Filter. Die Lehrplan-Stichwörter gelten nur für die Themensuche.
 3. Ziehe eine Aufgabe in den Entwurf oder klicke auf das Plus. Über
-   **+ Schreibfläche** im Entwurf kannst du gezielt eine leere Fläche mit
-   Kästchen, Linien, Erstklasslineatur oder einem Zeichenfeld einfügen.
-   Das geht in allen 13 Fächern.
+   **+ Schreibfläche** wählst du ein Thema und siehst vor dem Einfügen alle
+   Muster. Unter **Linien** stehen die Lineaturen 0 bis 4, unter **Kästchen**
+   R (10 mm), 7 (7 mm) und 5 (5 mm). Die leere Zeichenfläche bleibt verfügbar.
 4. Passe Titel, Datum und Punkte an. Im Pool steht der feste Standardwert.
    Im Entwurf kannst du je Aufgabe 0 bis 99 Punkte vergeben. Leere das Feld
    und verlasse es, um wieder den Standardwert zu verwenden.
    Ziehe am Griff oder benutze die Pfeile zum
    Sortieren. **Schreibflächen anpassen** ändert Art und Zeilenzahl in dieser
-   Probe. Mit **Auf neuer Seite beginnen** kannst du den Umbruch vorgeben.
+   Probe, auch für die Wörter unter Bildern. Mit **Auf neuer Seite beginnen**
+   kannst du den Umbruch vorgeben.
 5. Prüfe die Seiten in der **Vorschau**. **PDF exportieren** lädt die Fassung
    direkt herunter, auch ohne vorheriges Speichern. Zum Drucken DIN A4,
    100 % und beidseitigen Druck an der langen Kante wählen.
@@ -31,6 +32,7 @@ eine Probe mit Zehnerstreifen, Zahlenhaus, Fischen und 33 Punkten ausprobieren.
 | Datei | Verwendung |
 | --- | --- |
 | [Leere A4-Vorlage](output/pdf/probenvorlage-klasse-1.pdf) | Vorder- und Rückseite zum Ausdrucken |
+| [Alle acht Lineaturen](output/pdf/lineaturen.pdf) | Druckmuster mit Linien auf der Vorderseite und Kästchen auf der Rückseite |
 | [Beispiel Mathematik](output/pdf/beispiel-mathematik-klasse-1.pdf) | Derselbe Aufbau mit Aufgaben und leeren Antwortfeldern |
 | [Bearbeitbares Beispiel](output/beispiel-mathematik-klasse-1.probenmaker.json) | **Meine Proben → Datei öffnen** |
 | [Zwei neue Bildaufgaben](output/bildaufgaben.aufgaben.json) | **Eigene Aufgaben → Datei importieren**, danach in Mathematik und Deutsch verfügbar |
@@ -49,6 +51,8 @@ Die letzte Seite enthält das Feld für die Gesamtpunktzahl und den Abschlussgru
 Eine einzelne Aufgabenzeile lässt die Rückseite als zusätzliche Schreibfläche frei.
 
 Das **Schreibblatt** bleibt für ältere Proben und reine Themenlisten verfügbar.
+Über **Thema hinzufügen** wählst du die Lineatur. Die Zeilenzahl richtet
+sich hier automatisch nach dem Platz unter dem jeweiligen Thema.
 Das Einfügen einer Poolaufgabe wechselt zum Leistungsnachweis.
 
 ## Aufgabenpool erweitern

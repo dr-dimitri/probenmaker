@@ -1,10 +1,12 @@
 import { useState, type DragEvent } from 'react'
 import { ArrowDown, ArrowUp, Eye, FilePenLine, GripVertical, Plus, X } from 'lucide-react'
 import {
-  addTask, defaultTitle, examTitle, moveSection, sectionId, subjectOf, toggleTopic, totalPoints,
+  addTask, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
   type Probe, type Section,
 } from './probe'
-import { topicIndex, type Space, type Task } from './tasks/schema'
+import { writingSpace, type Space, type Task } from './tasks/schema'
+import { SpaceDialog, SpacePreview, SpaceSelect } from './SpaceSelect'
+import { contentWidth } from './print/duplex'
 import { PointsField } from './PointsField'
 import { fillExample } from './tasks/catalog'
 import { checkSize } from './tasks/transfer'
@@ -31,14 +33,7 @@ function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space
   }
   return <>
     <div className="space-tools">
-      <label className="field">Schreibfläche
-        <select value={space.style} onChange={e => change({ style: e.target.value as Space['style'] })}>
-          <option value="grid">Kästchen</option>
-          <option value="lines">Linien</option>
-          <option value="primary">Schreiblinien · Klasse 1</option>
-          <option value="blank">Zeichenfläche</option>
-        </select>
-      </label>
+      <SpaceSelect value={space.style} onChange={style => change({ style })} />
       <label className="field">Zeilen
         <select value={space.rows} onChange={e => change({ rows: Number(e.target.value) })}>
           {Array.from({ length: 10 }, (_, n) => <option key={n}>{n + 1}</option>)}
@@ -54,6 +49,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
   const { sections } = probe
   const duplex = !!probe.template
   const [target, setTarget] = useState<number>()
+  const [addingSpace, setAddingSpace] = useState(false)
   const fallback = duplex ? examTitle(subject) : defaultTitle(subject)
   const area = new Set(sections.map(s => s.area)).size === 1 ? sections[0].area : ''
   const hasTasks = sections.some(s => s.task)
@@ -127,21 +123,12 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
       </div>
       <div className="selected-title">
         <h3 aria-live="polite">{duplex ? 'Aufgaben' : 'Ausgewählte Themen'} <span>{sections.length}</span></h3>
-        <label className="link space-picker">
+        <button className="link space-picker" onClick={() => setAddingSpace(true)} aria-haspopup="dialog">
           <Plus size={15} />{duplex ? 'Schreibfläche' : 'Thema hinzufügen'}
-          <select aria-label="Platzhalter hinzufügen" value="" onChange={event => {
-            const entry = topicIndex.get(event.target.value)
-            if (entry) onChange(toggleTopic(probe, entry.area, entry.topic))
-          }}>
-            <option value="" disabled>Thema für die Schreibfläche wählen</option>
-            {subject.areas.map(area => <optgroup key={area.number} label={area.title}>
-              {area.topics.map(topic => <option key={topic.id} value={topic.id}
-                disabled={sections.some(s => s.topicId === topic.id && !s.task)}>{topic.title}</option>)}
-            </optgroup>)}
-          </select>
-        </label>
+        </button>
         {duplex && <strong aria-live="polite">{totalPoints(probe)} {totalPoints(probe) === 1 ? 'Punkt' : 'Punkte'}</strong>}
       </div>
+      {addingSpace && <SpaceDialog probe={probe} onChange={onChange} onClose={() => setAddingSpace(false)} />}
       {!sections.length ? (
         <div className="empty">
           <img src={notebook} width="186" height="136" alt="" />
@@ -155,7 +142,7 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
       ) : (
         <ol className="grid gap-3">
           {sections.map((s, i) => {
-            const space: Space = s.space ?? { type: 'space', style: subject.id === 'mathematik' ? 'grid' : 'lines', rows: 4 }
+            const space = sectionSpace(s, subject.id)
             return <li className={'draft-card' + (target === i ? ' drag-in' : '')} key={sectionId(s)}
               onDragOver={event => dragOver(event, i)} onDrop={event => drop(event, i)}>
               <div className="section-item">
@@ -179,24 +166,36 @@ export function Editor({ probe, tasks, onChange, onPreview }: Props) {
                     onClick={() => onChange({ ...probe, sections: sections.filter(item => item !== s) })}><X /></button>
                 </div>
               </div>
-              {duplex && <div className="draft-body">
-                {s.task ? <>
+              <div className="draft-body">
+                {!duplex ? <>
+                  <SpaceSelect value={space.style} onChange={style => update(i, { space: { ...space, style } })} />
+                  <p className="detail mt-2">Die Zeilenzahl passt sich dem freien Platz auf dem Schreibblatt an.</p>
+                </> : s.task ? <>
                   <TaskArt task={s.task} />
-                  {s.task.blocks.some(block => block.type === 'space') && <details className="space-editor">
+                  {s.task.blocks.some(writingSpace) && <details className="space-editor">
                     <summary>Schreibflächen anpassen</summary>
-                    {s.task.blocks.map((block, j) => block.type === 'space' &&
-                      <SpaceTools key={j} space={block} onUpdate={next => {
-                        const task = { ...s.task!, blocks: s.task!.blocks.map((b, k) => k === j ? next : b) }
+                    {s.task.blocks.map((block, j) => {
+                      const current = writingSpace(block)
+                      return current && <SpaceTools key={j} space={current} onUpdate={next => {
+                        const replacement = block.type === 'pictures' ? { ...block, writing: next } : next
+                        const task = { ...s.task!, blocks: s.task!.blocks.map((b, k) => k === j ? replacement : b) }
                         checkSize(task)
                         update(i, { task })
-                      }} />)}
+                      }} />
+                    })}
                   </details>}
-                </> : <SpaceTools space={space} onUpdate={next => update(i, { space: next })} />}
-                {i > 0 && <label className="break-choice">
+                </> : <>
+                  <SpaceTools space={space} onUpdate={next => {
+                    checkSize({ title: s.title, prompt: s.title, blocks: [next] })
+                    update(i, { space: next })
+                  }} />
+                  <SpacePreview space={space} width={contentWidth(false)} />
+                </>}
+                {duplex && i > 0 && <label className="break-choice">
                   <input type="checkbox" checked={!!s.pageBreak} onChange={e => update(i, { pageBreak: e.target.checked })} />
                   Auf neuer Seite beginnen
                 </label>}
-              </div>}
+              </div>
             </li>
           })}
         </ol>

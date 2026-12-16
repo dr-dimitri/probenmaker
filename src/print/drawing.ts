@@ -30,7 +30,7 @@ export class Drawing implements Sheet {
     this.art.push({ kind: 'shape', x, y, d, scale, fill, stroke, weight })
   }
 
-  rect(x: number, y: number, w: number, h: number, stroke: string, fill?: string, weight = .85) {
+  rect(x: number, y: number, w: number, h: number, stroke?: string, fill?: string, weight = .85) {
     this.path(x, y, 'M0 0 H' + w + ' V' + h + ' H0 Z', 1, fill, stroke, weight)
   }
 

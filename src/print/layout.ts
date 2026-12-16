@@ -1,4 +1,7 @@
-import { subjectOf, type Probe } from '../probe'
+import { sectionSpace, subjectOf, type Probe } from '../probe'
+import type { Space } from '../tasks/schema'
+import { Drawing } from './drawing'
+import { drawSpace, spaceHeight } from './space'
 
 // A4, in points measured from the top left. The preview and PDF use the same positions.
 export const width = 595.28
@@ -42,19 +45,11 @@ export function wrap(text: string, available: number, size: number, measure: Mea
   return lines
 }
 
-function writingSpace(sheet: Sheet, top: number, bottom: number, squared: boolean) {
-  const step = squared ? (right - margin) / 25 : 27
-  const rows = Math.floor((bottom - top) / step)
-  for (let i = squared ? 0 : 1; i <= rows; i++) {
-    const y = top + i * step
-    sheet.lines.push({ x1: margin, x2: right, y1: y, y2: y, color: rule, thickness: 0.55 })
-  }
-  if (squared) {
-    for (let i = 0; i <= 25; i++) {
-      const x = margin + i * step
-      sheet.lines.push({ x1: x, x2: x, y1: top, y2: top + rows * step, color: rule, thickness: 0.55 })
-    }
-  }
+function fillSpace(sheet: Drawing, top: number, bottom: number, style: Space['style']) {
+  const space: Space = { type: 'space', style, rows: 1 }
+  while (spaceHeight(space) <= bottom - top) space.rows++
+  space.rows--
+  if (space.rows) drawSpace(sheet, margin, top, right - margin, space)
 }
 
 export function layout(probe: Probe, measure: Measure): Sheet[] {
@@ -69,7 +64,7 @@ export function layout(probe: Probe, measure: Measure): Sheet[] {
   const count = Math.max(1, Math.ceil(probe.sections.length / 3))
 
   return Array.from({ length: count }, (_, page) => {
-    const sheet: Sheet = { labels: [], lines: [] }
+    const sheet = new Drawing(measure)
     function label(text: string, x: number, y: number, size: number, bold = false, color = ink) {
       sheet.labels.push({ text, x, y, size, color, bold })
     }
@@ -86,15 +81,14 @@ export function layout(probe: Probe, measure: Measure): Sheet[] {
     ruleAt(margin, right, nameY + 20, accent, 1.4)
 
     const sections = probe.sections.slice(page * 3, page * 3 + 3)
-    const squared = subject.id === 'mathematik'
-    if (sections.length === 0) writingSpace(sheet, start, bottom, squared)
+    if (sections.length === 0) fillSpace(sheet, start, bottom, subject.id === 'mathematik' ? 'grid' : 'lines')
     sections.forEach((section, index) => {
       const available = (bottom - start) / sections.length
       const y = start + available * index
       label(String(page * 3 + index + 1) + '.', margin, y, 15, true, accent)
       const lines = wrap(section.title, right - margin - 32, 15, measure)
       lines.forEach((text, i) => label(text, margin + 32, y + 20 * i, 15, true))
-      writingSpace(sheet, y + 20 * lines.length, y + available - 28, squared)
+      fillSpace(sheet, y + 20 * lines.length, y + available - 28, sectionSpace(section, subject.id).style)
     })
     ruleAt(margin, right, height - 57)
     label('Seite ' + (page + 1) + ' von ' + count, right - 70, height - 35, 10, false, '#62697d')

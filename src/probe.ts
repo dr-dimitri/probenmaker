@@ -1,5 +1,6 @@
 import { subjects, type Area, type Subject, type Topic } from './curriculum/grade1'
 import { topicIndex, type Space, type Task } from './tasks/schema'
+import { defaultStyle } from './rulings'
 
 export interface Section {
   topicId: string
@@ -30,6 +31,11 @@ export function examTitle(subject: Subject) {
 
 export function sectionId(section: Section) {
   return section.task?.id ?? section.topicId
+}
+
+// Older probes without an explicit style used squares for maths and single lines elsewhere.
+export function sectionSpace(section: Section, subjectId: string): Space {
+  return section.space ?? { type: 'space', style: subjectId === 'mathematik' ? 'grid' : 'lines', rows: 4 }
 }
 
 export function pointsFor(section: Section) {
@@ -70,10 +76,13 @@ export function withTitle(probe: Probe): Probe {
 }
 
 // Keep the chosen text with the probe, even if a future curriculum update renames it.
-export function toggleTopic(probe: Probe, area: Area, topic: Topic): Probe {
+export function toggleTopic(probe: Probe, area: Area, topic: Topic, style: Space['style'] = defaultStyle(probe.subjectId)): Probe {
   const remaining = probe.sections.filter(section => sectionId(section) !== topic.id)
   if (remaining.length === probe.sections.length) {
-    remaining.push({ topicId: topic.id, title: topic.title, area: area.title })
+    remaining.push({
+      topicId: topic.id, title: topic.title, area: area.title,
+      space: { type: 'space', style, rows: 4 },
+    })
   }
   return { ...probe, sections: remaining }
 }

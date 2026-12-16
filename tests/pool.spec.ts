@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { insertSpace } from './space'
 
 test('Aufgabensuche zeigt den Fundort und übernimmt keine Stichwörter aus dem Lehrplan', async ({ page }) => {
   await page.goto('./')
@@ -109,7 +110,7 @@ test('Aufgaben suchen, einfügen, umordnen und um Schreibflächen ergänzen', as
   await expect(page.getByRole('listitem')).toHaveCount(2)
   await page.getByRole('button', { name: 'Plättchen bis acht nach oben' }).click()
   await expect(page.getByRole('listitem').first()).toContainText('Plättchen bis acht')
-  await page.getByLabel('Platzhalter hinzufügen').selectOption('mathematik/1.1')
+  await insertSpace(page, 'mathematik/1.1')
   await page.getByRole('combobox', { name: 'Schreibfläche' }).selectOption('primary')
   await page.getByLabel('Zeilen').selectOption('2')
   await page.getByRole('checkbox').last().check()

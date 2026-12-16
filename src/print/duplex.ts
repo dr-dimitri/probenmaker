@@ -1,4 +1,4 @@
-import { pointsFor, totalPoints, type Probe, type Section } from '../probe'
+import { pointsFor, sectionSpace, totalPoints, type Probe, type Section } from '../probe'
 import type { Task } from '../tasks/schema'
 import { drawTask } from './blocks'
 import { Drawing, blue, gray, ink, mm } from './drawing'
@@ -43,7 +43,7 @@ function heading(c: Drawing, probe: Probe) {
 function taskFor(section: Section, subjectId: string): Pick<Task, 'prompt' | 'blocks'> {
   return section.task ?? {
     prompt: section.title,
-    blocks: [section.space ?? { type: 'space', style: subjectId === 'mathematik' ? 'grid' : 'lines', rows: 4 }],
+    blocks: [sectionSpace(section, subjectId)],
   }
 }
 

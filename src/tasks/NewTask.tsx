@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import type { Subject } from '../curriculum/grade1'
 import { saveTasks } from '../storage'
+import { SpaceSelect } from '../SpaceSelect'
+import { defaultStyle } from '../rulings'
 import { checkTask, embedImage, readPack } from './transfer'
-import { taskSchema, type Task } from './schema'
+import { taskSchema, type Space, type Task } from './schema'
 
 interface Props {
   subject: Subject
@@ -39,7 +41,7 @@ async function fromForm(form: FormData) {
 export function NewTask({ subject, topicId, tasks, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [upload, setUpload] = useState(false)
-  const [style, setStyle] = useState(subject.id === 'mathematik' ? 'grid' : 'lines')
+  const [style, setStyle] = useState<Space['style'] | ''>(defaultStyle(subject.id))
   const [picture, setPicture] = useState<File>()
   const [thumbnail, setThumbnail] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -121,16 +123,8 @@ export function NewTask({ subject, topicId, tasks, onClose, onSaved }: Props) {
             setPicture(undefined)
           }}><X /></button>
         </div>}
-        <div className="task-pair">
-          <label className="field">Schreibfläche
-            <select name="style" value={style} onChange={e => setStyle(e.target.value)}>
-              <option value="grid">Kästchen</option>
-              <option value="lines">Linien</option>
-              <option value="primary">Schreiblinien · Klasse 1</option>
-              <option value="blank">Zeichenfläche</option>
-              <option value="">Nur Bild</option>
-            </select>
-          </label>
+        <div className="space-tools">
+          <SpaceSelect value={style} onChange={setStyle} imageOnly />
           <label className="field">Zeilen
             <input type="number" name="rows" disabled={!style} required min={1} max={10} defaultValue={3} />
           </label>

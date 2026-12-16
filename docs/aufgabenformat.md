@@ -79,7 +79,7 @@ doppelten, bereits belegten oder ungültigen Kennung vollständig zurück.
 | `type` | Felder und Wirkung |
 | --- | --- |
 | `text` | `text` enthält bis zu 240 Zeichen Fließtext. Der Umbruch erfolgt automatisch. |
-| `space` | `rows` von 1 bis 10. `style` ist `grid` für etwa 7 mm große Kästchen, `lines` für einfache Linien, `primary` für vierlinige Schreibzeilen oder `blank` für ein Zeichenfeld. |
+| `space` | `rows` von 1 bis 10. `style` bestimmt die Lineatur oder mit `blank` ein leeres Zeichenfeld. Die Maße stehen in der Tabelle unten. |
 | `cells` | `style` ist `boxes` für Kästchen oder `equations` für Rechnungen. `rows` enthält 1–10 Arrays mit je 1–12 Feldern. Ein Feld enthält eine Zahl von 0 bis 100, bis zu drei Zeichen oder `null`. Beispiel für eine freie Ergebnislinie ist `[[6,"+",2,"=",null]]`. |
 | `pictures` | `items` enthält 1–4 Gruppen mit `symbol` und `count` von 1 bis 10. `answer` ist `count`, `letter`, `word`, `sum` oder `none`. Nur bei `sum` kommt `second` für eine zweite Bildreihe dazu, zusammen höchstens 10. Bei `none` sind bis zu 8 Symbole je Zeichenfeld möglich. |
 | `pattern` | `items` enthält bis zu 10 Symbole oder `null` für eine Lücke. |
@@ -94,6 +94,29 @@ nutzen und die Aufgabe anschließend über **Aufgabe sichern** exportieren.
 Dabei werden JPEG und PNG bis 16 MiB direkt im Browser neu kodiert. Für importierte
 Bilddaten entferne private Metadaten bereits vor dem Einbetten. Fremde URLs,
 frei eingegebener SVG-Code und HTML werden nicht als Bilder geladen.
+
+## Schreibflächen
+
+Eine Zeile in `rows` ist eine vollständige Schreibzeile oder eine Reihe Kästchen.
+Bei `pictures` mit `answer` gleich `word` lässt sich mit `writing` ein
+`space`-Baustein für die Fläche unter jedem Bild angeben. Ohne diese Angabe
+erscheint unter jedem Bild eine Zeile der Lineatur 1.
+
+| Gruppe | Lineatur | `style` | Druckmaß bei 100 % |
+| --- | --- | --- | --- |
+| Linien | 0 | `line0` | Vier Linien mit 6 mm Abstand und Häuschen |
+| Linien | 1 | `primary` | Vier Linien mit 5 mm Abstand |
+| Linien | 2 | `line2` | Vier Linien mit 4 mm Abstand |
+| Linien | 3 | `line3` | Zwei Linien mit 3,5 mm Abstand |
+| Linien | 4 | `lines` | Einzellinien im Abstand von 10 mm |
+| Kästchen | R | `gridR` | 10 × 10 mm |
+| Kästchen | 7 | `grid` | 7 × 7 mm |
+| Kästchen | 5 | `grid5` | 5 × 5 mm |
+
+Die bisherigen Kennungen `primary`, `lines` und `grid` bleiben gültig.
+Die Druckmaße gelten auch bei halber Aufgabenbreite. Am Rand bleiben nur
+ganze Kästchen. Bei großen Lineaturen passen eventuell weniger als zehn
+Zeilen zusammen mit dem Auftrag auf eine A4-Seite.
 
 ## Druck und Speicherung
 
