@@ -69,7 +69,15 @@ export function merge(previous: Entry, incoming?: Task): Entry {
     entry.local = current
     conflicts.add('order')
   } else {
-    reconcileBlocks(local, central, base, merged, conflicts)
+    if (previous.bases.order?.baseHash === null && hash(local.order) !== hash(central.order)) {
+      // A legacy list with no trustworthy membership history is one field.
+      // An absent block could have been removed deliberately.
+      for (const key of paths(merged, local)) {
+        if (key !== 'order' && !key.startsWith('blocks/')) continue
+        if (key in local) merged[key] = local[key]
+        else delete merged[key]
+      }
+    } else reconcileBlocks(local, central, base, merged, conflicts)
     try {
       const candidate = assemble(previous.id, merged)
       checkSize(candidate)

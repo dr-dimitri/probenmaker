@@ -80,3 +80,14 @@ it('verwirft keine Werte bei unvereinbaren Tabellenänderungen', () => {
   expect(next.retry).toBe(false)
   expect(next.local).toEqual(table([['d', 'e']], ['X', 'Y']))
 })
+
+it('mischt bei unbekannter Herkunft keine neu zugeordneten Blöcke in die alte Aufgabe', () => {
+  const row = { ...emptyEntry(pool[0].id), central: task('A') }
+  const old = { ...task('B'), blocks: [{ type: 'text' as const, text: 'Eigenes Material' }] }
+  edit(row, old, true)
+  const next = merge(row, { ...task('D'), title: 'Neuer Titel' })
+  expect(next.local?.blocks).toEqual(row.local?.blocks)
+  expect(next.local?.title).toBe('Neuer Titel')
+  expect(next.local?.prompt).toBe('B')
+  expect(next.central?.blocks).toEqual(pool[0].blocks)
+})
