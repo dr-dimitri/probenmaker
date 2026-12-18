@@ -28,7 +28,26 @@ App und [Redaktion](https://github.com/dr-dimitri/probenmaker-redaktion) bleiben
 2. Für eine Annahme `{"version":1,"kind":"approval","patch":…,"paths":["prompt"]}` mit dem unveränderten Vorschlag verwenden. Optional enthält `edited` die vollständige redaktionelle Zielfassung. Nur gewählte Felder dürfen abweichen. Eine direkte Pflege oder Rücknahme verwendet `{"version":1,"kind":"update","tasks":[],"deleted":["beispiel"]}`. Wiederhergestellte Aufgaben zusätzlich unter `restore` per ID benennen. Eine Ablehnung erzeugt keinen Eintrag.
 3. Die Eingangsprüfung des PR und die konkreten Änderungen kontrollieren. Nach dem Zusammenführen die vollständige, 40-stellige Commit-ID auf [Redaktion → main](https://github.com/dr-dimitri/probenmaker-redaktion/commits/main/) kopieren. Pro Revision eine Freigabe abschließen, bevor die nächste vorbereitet wird.
 4. Im privaten App-Projekt [Pooländerung freigeben](https://github.com/dr-dimitri/probenmaker/actions/workflows/freigabe.yml) öffnen. **Run workflow** wählen, Branch `main` belassen, die Commit-ID einfügen und bestätigen. Nur das GitHub-Konto `dr-dimitri` kann diesen Stand freigeben. Hat sich der Redaktionsbranch inzwischen geändert, die neue Fassung erneut prüfen.
-5. [Freigegebenen Pool veröffentlichen](https://github.com/dr-dimitri/probenmaker/actions/workflows/pool.yml) startet danach automatisch. Ein erfolgreicher Lauf der Freigabeprüfung für den aktuellen App-Commit ist erforderlich. Das signierte Manifest und die geprüften Daten werden zusammen in einem Commit veröffentlicht. Den Erfolg im Veröffentlichungslauf kontrollieren.
+5. [Freigegebenen Pool veröffentlichen](https://github.com/dr-dimitri/probenmaker/actions/workflows/pool.yml) startet danach automatisch. Ein erfolgreicher Lauf der Freigabeprüfung für den aktuellen App-Commit ist erforderlich. Das signierte Manifest und die geprüften Daten werden zusammen in einem Commit veröffentlicht. Den Erfolg im Veröffentlichungslauf kontrollieren. Ohne neue Revision entfällt der zweite Job.
+
+### Getrennte Veröffentlichung
+
+Der Job `prepare` prüft das Journal und die Bilder ohne Signier- und Schreibschlüssel.
+`npm run pool:publish -- private-data/approved public-data candidate` benötigt einen
+bereits signierten Ausgangsstand. Nur bei einer neuen Revision entsteht der Ordner
+`candidate`. Er enthält den öffentlichen Gesamtstand, die Änderung und eine Datei
+mit Revision und Prüfsummen. GitHub bewahrt dieses private Laufartefakt einen Tag auf.
+
+Der Job `publish` läuft auf einer frischen Maschine ohne npm-Installation, Bilderkennung
+oder privates Journal. Er prüft die Übergabe aus demselben Lauf, die bisherige Signatur,
+die nächste Revision und die Prüfsummen. Nur `node scripts/sign-pool.mjs` erhält den
+Signierschlüssel. Der Schreibschlüssel wird erst danach für den Lesepool verwendet.
+Ein inzwischen geänderter Hauptbranch stoppt den Push. Bei einem Fehler den gesamten
+Workflow erneut starten, damit GitHub abgelaufene Artefakte neu erzeugt.
+
+Die Trennung begrenzt den Zugriff der Bild- und Aufgabenverarbeitung auf Schlüssel.
+Die inhaltliche Prüfung erfolgt weiterhin im ersten Job. Schreibrechte am App-Projekt
+bleiben sicherheitskritisch, weil ein geänderter Workflow die Trennung aufheben könnte.
 
 ## Betrieb und Wiederanlauf
 

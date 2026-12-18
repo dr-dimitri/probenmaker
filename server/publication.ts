@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pool } from '../src/tasks/catalog'
 import { identifier } from '../src/tasks/schema'
@@ -84,7 +84,8 @@ async function immutable(directory: string, release: Release) {
 // Replay the reviewed, append-only journal. The public branch never contains
 // patch bodies, private filenames, decisions or signing material.
 export async function publish(directory: string, journal: unknown[], keys: Keys,
-  signing: { id: string; key: CryptoKey }, options: { single?: boolean; interrupt?: () => void } = {}) {
+  signing: { id: string; key: CryptoKey } | { stage: string },
+  options: { single?: boolean; interrupt?: () => void } = {}) {
   const file = join(directory, 'manifest.json')
   const old = await readFile(file, 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error
@@ -92,7 +93,7 @@ export async function publish(directory: string, journal: unknown[], keys: Keys,
   })
   const head = old ? await verifyManifest(JSON.parse(old), keys) : undefined
   if (head && head.revision > journal.length) throw new Error('Verkürzte Historie')
-  if (options.single && (!journal.length || journal.length > (head?.revision ?? 0) + 1)) {
+  if ((options.single || 'stage' in signing) && (!journal.length || journal.length > (head?.revision ?? 0) + 1)) {
     throw new Error('Für jede neue Revision ist eine eigene Freigabe nötig')
   }
   let state = baseline()
@@ -108,6 +109,17 @@ export async function publish(directory: string, journal: unknown[], keys: Keys,
       if (revision === head.revision && (head.history !== history || head.full.digest !== digest(bytes(state.pool)))) {
         throw new Error('Veränderte Historie')
       }
+      continue
+    }
+    if ('stage' in signing) {
+      // Only public data crosses the runner boundary. No proposal or editorial journal.
+      if (!head) throw new Error('Signierter Ausgangsstand fehlt')
+      await mkdir(signing.stage)
+      const delta = bytes(result.delta), full = bytes(state.pool)
+      await writeFile(join(signing.stage, 'delta.json'), delta, { flag: 'wx' })
+      await writeFile(join(signing.stage, 'full.json'), full, { flag: 'wx' })
+      await writeFile(join(signing.stage, 'revision.json'), bytes({ revision, history,
+        delta: digest(delta), full: digest(full), previous: digest(Buffer.from(old)) }), { flag: 'wx' })
       continue
     }
     deltas.push(await immutable(directory, result.delta))

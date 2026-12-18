@@ -14,7 +14,10 @@ concurrency:
   group: pool-publication
   cancel-in-progress: false
 jobs:
-  publish:
+  prepare:
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      record: ${{ steps.prepare.outputs.record }}
     if: >-
       github.repository == 'dr-dimitri/probenmaker' && github.ref == 'refs/heads/main' &&
       vars.POOL_ENABLED == 'true' &&
@@ -35,6 +38,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
+          package-manager-cache: false
       - run: npm ci --ignore-scripts
       - name: Zuletzt erfolgreich freigegebenen Redaktionscommit ermitteln
         id: approval
@@ -60,19 +64,88 @@ jobs:
           repository: dr-dimitri/probenmaker-pool
           ref: main
           path: public-data
-          ssh-key: ${{ secrets.PUBLISH_KEY }}
-      - run: npm run pool:publish -- private-data/approved public-data
+          persist-credentials: false
+      - name: Geprüfte Daten ohne Signier- oder Schreibschlüssel vorbereiten
+        id: prepare
         if: steps.approval.outputs.commit
+        run: |
+          set -euo pipefail
+          npm run pool:publish -- private-data/approved public-data candidate
+          if test -d candidate; then
+            echo "record=$(sha256sum candidate/revision.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        if: steps.prepare.outputs.record
+        with:
+          name: pool-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            candidate/delta.json
+            candidate/full.json
+            candidate/revision.json
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.artifact && needs.prepare.outputs.record
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sign-pool.mjs
+            /src/sync/public-keys.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dr-dimitri/probenmaker-pool
+          ref: main
+          path: base
+          persist-credentials: false
+          sparse-checkout: manifest.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+          path: candidate
+      - name: Übergabe an genau diesen Prüflauf binden
+        env:
+          RECORD: ${{ needs.prepare.outputs.record }}
+        run: |
+          set -euo pipefail
+          [[ "$RECORD" =~ ^[0-9a-f]{64}$ ]]
+          test "$(sha256sum candidate/revision.json | cut -d' ' -f1)" = "$RECORD"
+      - name: Manifest isoliert mit Node signieren
+        run: node scripts/sign-pool.mjs
         env:
           POOL_PRIVATE_KEY: ${{ secrets.POOL_PRIVATE_KEY }}
           POOL_KEY_ID: ${{ vars.POOL_KEY_ID }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dr-dimitri/probenmaker-pool
+          ref: main
+          path: public-data
+          ssh-key: ${{ secrets.PUBLISH_KEY }}
       - working-directory: public-data
-        if: steps.approval.outputs.commit
         run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git -C ../base rev-parse HEAD)"
+          test ! -L manifest.json
+          for file in ../sealed/[0-9]*.json; do
+            target=$(basename "$file")
+            test ! -e "$target" && test ! -L "$target" || exit 1
+            cp "$file" "$target"
+          done
+          cp ../sealed/manifest.json manifest.json
           git config user.name "Probenmaker"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- '*.json'
-          if ! git diff --cached --quiet; then
-            git commit -m "Veröffentliche geprüften Stand"
-            git push origin HEAD:main
-          fi
+          git commit -m "Veröffentliche geprüften Stand"
+          git push origin HEAD:main
