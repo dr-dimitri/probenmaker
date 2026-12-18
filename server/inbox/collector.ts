@@ -1,15 +1,16 @@
 import { z } from 'zod'
-import { checked, storeFile, type GitHubCall, Retry } from '../draft'
+import { checked } from '../draft'
 import { inspect } from '../validation'
+import { preview } from './preview'
 import { filename, maxFile, verifyFile, verifyManifest } from '../../src/sync/manifest'
 import { inbox } from '../../src/sync/inbox'
 import { patchLimit } from '../../src/sync/patch'
-import type { Patch, Release } from '../../src/sync/contract'
+import { hash, type Patch, type Release } from '../../src/sync/contract'
 import publicKeys from '../../src/sync/public-keys.json' with { type: 'json' }
 import { signedRequest } from './auth'
 
-export const mailbox = 'dr-dimitri/probenmaker-eingang'
-export const mailboxId = 1499582675
+export const mailbox = 'dr-dimitri/probenmaker-redaktion'
+export const mailboxId = 1499535977
 const jobs = z.array(z.strictObject({
   id: z.uuidv4(), state: z.enum(['waiting', 'review']), pr: z.int().positive().nullable(),
 }).refine(row => (row.state === 'waiting') === (row.pr === null))).max(20)
@@ -27,8 +28,11 @@ export async function publishedPool() {
   return verifyFile(await read(filename(header.full), maxFile), header.full, true)
 }
 
-export function connections(key: CryptoKey, token: string) {
+type GitHubCall = (path: string, method?: 'GET' | 'POST' | 'PUT' | 'PATCH', body?: unknown, optional?: boolean) => Promise<any>
+
+export function connections(key: CryptoKey | undefined, token: string) {
   const service = async (path: string, method = 'POST', body = '') => {
+    if (!key) throw new Error('Abholschlüssel fehlt')
     const result = await fetch(await signedRequest(key, method, inbox + '/internal/' + path, body))
     if (!result.ok) {
       console.error('Eingangsstufe Dienst, Statuscode %d', result.status)
@@ -48,77 +52,50 @@ export function connections(key: CryptoKey, token: string) {
   return { service, github }
 }
 
-export async function collect({ service, github }: ReturnType<typeof connections>, loadPool: () => Promise<Release>) {
+export type Api = ReturnType<typeof connections>
+
+export async function checkRepo(github: GitHubCall) {
   const repo = await github('')
-  // The installation token's permissions are assigned by the workflow.
-  // The API's optional user permission summary is absent for GitHub Apps.
   if (repo.id !== mailboxId || repo.private !== true || repo.full_name !== mailbox || repo.default_branch !== 'main') {
     throw new Error('Falscher Posteingang')
   }
-  console.log('Privates Eingangsrepository bestätigt.')
-  const main = await github('/branches/main')
-  const head = z.string().regex(/^[0-9a-f]{40}$/).parse(main.commit.sha)
-  const pending = jobs.parse(await (await service('pending')).json())
-  console.log('Signierte Abholung erfolgreich.')
-  const pool = await loadPool()
-  let reviewed = 0, rejected = 0, failed = 0
-  for (const job of pending) {
-    try {
-      let patch: Patch | undefined
-      if (job.state === 'waiting') {
-        const data = new Uint8Array(await (await service('data/' + job.id, 'GET')).arrayBuffer())
-        if (!data.length || data.length > patchLimit) throw new Error('Übertragung unvollständig')
-        try {
-          patch = (await inspect({ pool, decisions: {} }, data)).patch
-          if (patch.proposalId !== job.id) throw new Error()
-        } catch {
-          await service('result', 'POST', JSON.stringify({ id: job.id, state: 'rejected', pr: null }))
-          rejected++
-          continue
-        }
-      }
-      const result = await submitIssue(head, job, patch, github, async () => {
-        await service('reserve/' + job.id)
-      })
-      await service('result', 'POST', JSON.stringify({ id: job.id, ...result }))
-      reviewed++
-    } catch (reason) {
-      // Never echo submitted data, API responses or tokens into Actions logs.
-      failed++
-      if (reason instanceof Retry && reason.global) break
-    }
-  }
-  return { revision: pool.revision, reviewed, rejected, failed }
 }
 
-// The already deployed queue schema uses "pr" for the remote review number.
-// This repository uses issues, so its token needs no pull-request permissions.
-async function submitIssue(head: string, job: { id: string; pr: number | null }, patch: Patch | undefined,
-  request: GitHubCall, reserve: () => Promise<void>) {
-  const title = 'Aufgabenvorschlag ' + job.id
-  let issue = job.pr ? await request('/issues/' + job.pr) : undefined
-  if (!job.pr) {
-    // List the repository directly. Search indexing can lag after a lost reply.
-    for (let page = 1; ; page++) {
-      const rows = await request('/issues?state=all&per_page=100&page=' + page)
-      if (!Array.isArray(rows)) throw new Error('Unbekannte Antwort')
-      issue = rows.find(row => row.title === title && !row.pull_request && row.user?.login === 'github-actions[bot]')
-      if (issue || rows.length < 100) break
+export interface Package {
+  patch: Patch
+  before: string
+  body: string
+  images: string[]
+}
+
+// The image decoder and the public submission have no GitHub write token.
+// Only the second, independent job can store the checked files.
+export async function collect({ service, github }: Api, loadPool: () => Promise<Release>) {
+  await checkRepo(github)
+  const pending = jobs.parse(await (await service('pending')).json())
+  const pool = await loadPool()
+  const items: Package[] = []
+  let rejected = 0
+  for (const job of pending) {
+    // A closed issue is never evidence of an editorial decision.
+    if (job.state !== 'waiting') continue
+    const data = new Uint8Array(await (await service('data/' + job.id, 'GET')).arrayBuffer())
+    if (!data.length || data.length > patchLimit) throw new Error('Übertragung unvollständig')
+    let result
+    try {
+      result = await inspect({ pool, decisions: {} }, data)
+      if (result.patch.proposalId !== job.id) throw new Error()
+    } catch {
+      await service('result', 'POST', JSON.stringify({ id: job.id, state: 'rejected', pr: null }))
+      rejected++
+      continue
     }
+    const previous = pool.tasks.find(task => task.id === result.patch.taskId)
+    const { body, images } = await preview(result.submitted, previous)
+    const conflict = result.report.some(row => row.status === 'conflict')
+    items.push({ patch: result.patch, before: hash(previous),
+      body: (conflict ? '**Konflikt mit dem bisherigen Stand. Bitte eine neue Fassung einreichen.**\n\n' : '') + body,
+      images: images.map(image => Buffer.from(image.data).toString('base64')) })
   }
-  if (!issue) {
-    if (!patch || patch.proposalId !== job.id) throw new Error('Vorschlag fehlt')
-    const { branch, path } = await storeFile(head, patch, request)
-    const file = 'https://github.com/' + mailbox + '/blob/' + branch + '/' + path
-    await reserve()
-    issue = await request('/issues', 'POST', { title, body: [
-      '[Vorschlagsdatei öffnen](' + file + ')',
-      'Für die Annahme die gewünschten Felder in der privaten Redaktion prüfen und separat freigeben.',
-      'Zum Ablehnen dieses Issue als **nicht geplant** schließen. Das Schließen veröffentlicht keine Aufgaben.',
-    ].join('\n\n') })
-  }
-  if (!Number.isSafeInteger(issue?.number) || issue.number < 1 || issue.pull_request ||
-    issue.user?.login !== 'github-actions[bot]' || (job.pr && job.pr !== issue.number)) throw new Error('Fremdes Issue')
-  const state = issue.state === 'closed' ? issue.state_reason === 'completed' ? 'merged' : 'rejected' : 'review'
-  return { state, pr: issue.number as number }
+  return { revision: pool.revision, items, rejected }
 }

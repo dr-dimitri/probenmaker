@@ -1,31 +1,118 @@
 name: Private Vorschläge abholen
+run-name: ${{ github.event_name == 'issue_comment' && format('Entscheidung zu Issue #{0}', github.event.issue.number) || 'Private Vorschläge abholen' }}
 on:
   workflow_dispatch:
-permissions:
-  contents: write
-  issues: write
+  issue_comment:
+    types: [created]
+permissions: {}
 concurrency:
-  group: eingang
-  cancel-in-progress: false
+  group: redaktion
+  queue: max
 jobs:
-  collect:
+  prepare:
     if: >-
-      github.repository == 'dr-dimitri/probenmaker-eingang' && github.ref == 'refs/heads/main' &&
-      github.event.repository.private && vars.INBOX_ENABLED == 'true' &&
-      github.event_name == 'workflow_dispatch' && github.actor_id == '87113560'
+      github.repository == 'dr-dimitri/probenmaker-redaktion' && github.repository_id == '1499535977' &&
+      github.ref == 'refs/heads/main' && github.event.repository.private &&
+      vars.INBOX_ENABLED == 'true' && vars.APP_COMMIT != '' &&
+      github.actor_id == '87113560' && github.triggering_actor == 'dr-dimitri' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+         github.event.issue.state == 'open' && github.event.issue.user.login == 'github-actions[bot]' &&
+         github.event.comment.user.id == 87113560 &&
+         (github.event.comment.body == '/freigeben' || github.event.comment.body == '/ablehnen')))
+    permissions:
+      contents: read
+      issues: read
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      app: ${{ steps.check.outputs.commit }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          repository: dr-dimitri/probenmaker
+          ref: ${{ vars.APP_COMMIT }}
+          persist-credentials: false
+      - id: check
+        env:
+          APP: ${{ vars.APP_COMMIT }}
+        run: |
+          [[ "$APP" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" == "$APP" ]]
+          echo "commit=$APP" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Eingang prüfen und private Vorschauen erstellen
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          INBOX_SIGNING_KEY: ${{ secrets.INBOX_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --import tsx server/inbox/run.ts collect
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: github.event_name == 'issue_comment'
+        with:
+          ref: main
+          path: editorial
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /approved/
+            /decisions/
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: github.event_name == 'issue_comment'
+        with:
+          repository: dr-dimitri/probenmaker-pool
+          ref: main
+          path: pool
+          persist-credentials: false
+      - name: Entscheidung mit der Vorschau und dem signierten Pool vergleichen
+        if: github.event_name == 'issue_comment'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: EDITORIAL_HEAD=$(git -C editorial rev-parse HEAD) node --import tsx server/inbox/run.ts prepare
+      - id: upload
+        if: hashFiles('auftrag.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: redaktion-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: auftrag.json
+  write:
+    needs: prepare
+    if: needs.prepare.outputs.artifact && vars.INBOX_ENABLED == 'true'
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dr-dimitri/probenmaker
+          ref: ${{ needs.prepare.outputs.app }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Posteingang prüfen und Vorschläge als private Issues ablegen
-        run: node abholen.mjs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+      - name: Vorschläge als private Issues ablegen
+        if: github.event_name == 'workflow_dispatch'
         env:
-          INBOX_SIGNING_KEY: ${{ secrets.INBOX_SIGNING_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
+          INBOX_SIGNING_KEY: ${{ secrets.INBOX_SIGNING_KEY }}
+        run: node --import tsx server/inbox/run.ts deliver
+      - name: Bestätigte Entscheidung eintragen und Issue schließen
+        if: github.event_name == 'issue_comment'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INBOX_SIGNING_KEY: ${{ secrets.INBOX_SIGNING_KEY }}
+        run: node --import tsx server/inbox/run.ts complete

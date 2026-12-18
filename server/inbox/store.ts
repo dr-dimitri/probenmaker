@@ -92,8 +92,8 @@ export async function pending(db: Database, now: number) {
       WHERE state IN ('merged','rejected') AND updated<?)`).bind(now - 90 * day),
     db.prepare("DELETE FROM jobs WHERE state IN ('merged','rejected') AND updated<?").bind(now - 90 * day),
   ])
-  return (await db.prepare(`SELECT id,state,pr FROM jobs WHERE state='waiting' OR
-    (state='review' AND updated<?) ORDER BY updated ASC LIMIT 20`).bind(now - hour).all()).results
+  return (await db.prepare(`SELECT id,state,pr FROM jobs WHERE state='waiting'
+    ORDER BY created ASC LIMIT 20`).all()).results
 }
 
 export async function reserveOpening(db: Database, id: string, now: number) {
@@ -112,5 +112,10 @@ export async function finish(db: Database, id: string, state: 'review' | 'merged
     db.prepare(`DELETE FROM parts WHERE job=? AND EXISTS
       (SELECT 1 FROM jobs WHERE id=? AND state<>'waiting')`).bind(id, id),
   ])
-  if (!updated.meta.changes) throw new Denied(409)
+  if (!updated.meta.changes) {
+    // A lost response after a durable decision must not block issue closure.
+    const same = await db.prepare('SELECT 1 FROM jobs WHERE id=? AND state=? AND pr IS ?')
+      .bind(id, state, pr).first()
+    if (!same) throw new Denied(409)
+  }
 }
