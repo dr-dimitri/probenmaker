@@ -9,7 +9,7 @@ import { fields, digest, hash, patchSchema, releaseSchema, syncedTask, taskPath,
 import { algorithm, bytes, filename, verifyFile, verifyManifest, type Header, type Keys } from '../src/sync/manifest'
 import { review, type ReviewState } from '../src/sync/patch'
 import { paths } from '../src/sync/state'
-import { validateTask } from './validation'
+import { cleanImages, validateTask } from './validation'
 
 const approval = z.discriminatedUnion('kind', [
   z.strictObject({ version, kind: z.literal('approval'), patch: patchSchema,
@@ -27,6 +27,7 @@ export async function advance(state: ReviewState, data: unknown) {
   const previous = state.pool.revision, revision = previous + 1
   const delta: Release = { version: 1, previous, revision, tasks: [], deleted: [], receipts: [] }
   const decisions = { ...state.decisions }
+  const tasks = new Map(state.pool.tasks.map(task => [task.id, task]))
   if (input.kind === 'approval') {
     const result = review(state, input.patch, input.paths)
     if (!result.task || result.approved.length !== input.paths.length ||
@@ -38,17 +39,17 @@ export async function advance(state: ReviewState, data: unknown) {
         !input.paths.includes(path) && hash(before[path]) !== hash(after[path]))) throw new Error('Fremde Felder')
       result.task = input.edited
     }
+    result.task = await cleanImages(result.task, tasks.get(result.task.id))
     delta.tasks = [result.task]
     delta.receipts = confirmations(result, revision)
     decisions[input.patch.proposalId] = result.decision
   } else {
     if (input.tasks.some(task => state.pool.deleted.includes(task.id) && !input.restore.includes(task.id)) ||
         input.deleted.some(id => !state.pool.tasks.some(task => task.id === id))) throw new Error('Reservierte oder fehlende ID')
-    delta.tasks = input.tasks
+    for (const task of input.tasks) delta.tasks.push(await cleanImages(task, tasks.get(task.id)))
     delta.deleted = input.deleted
   }
   releaseSchema.parse(delta)
-  const tasks = new Map(state.pool.tasks.map(task => [task.id, task]))
   const deleted = new Set(state.pool.deleted)
   for (const id of delta.deleted) {
     tasks.delete(id)

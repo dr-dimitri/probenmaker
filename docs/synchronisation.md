@@ -32,6 +32,17 @@ App und [Redaktion](https://github.com/dr-dimitri/probenmaker-redaktion) bleiben
 
 ## Betrieb und Wiederanlauf
 
+Vor der Veröffentlichung erzeugt die Redaktion neue oder geänderte PNG- und
+JPEG-Bilder aus den dekodierten Pixeln neu. Die Ausrichtung wird angewendet.
+Metadaten und angehängte Dateiinhalte werden verworfen. Die private Einreichung
+bleibt im Original erhalten. Sichtbare Namen oder andere persönliche Daten müssen
+weiterhin vor der Freigabe geprüft werden. Der Empfangsbeleg enthält den Hash der
+Einreichung und den der veröffentlichten Fassung. Eine abweichende Kodierung kann
+deshalb als redaktionelle Änderung erscheinen. Bereits veröffentlichte Bilddaten
+bleiben bei reinen Textänderungen identisch. Vor Updates der Bildbibliothek das
+Journal gegen den letzten signierten Stand prüfen. Bei abweichenden Bytes bricht
+die Veröffentlichung zum Schutz der Historie ab.
+
 Der Veröffentlicher liest über die [GitHub-API für Workflow-Läufe](https://docs.github.com/en/rest/actions/workflow-runs) die letzte erfolgreiche persönliche Freigabe auf `main`. Der Titel des Laufs bindet die vollständige Commit-ID. Er lädt genau diesen Redaktionsstand. Der stündliche Wiederanlauf und ein manueller Neustart der Veröffentlichung verwenden dieselbe Freigabe. Ein identischer Stand erzeugt keinen neuen Commit. Ohne verfügbaren Freigabelauf wird nichts verteilt. Ist der Nachweis abgelaufen, kann die Redaktion den geprüften Stand erneut freigeben.
 
 Ein Abbruch vor dem Push belässt den bisherigen Stand. Die letzten 32 Änderungen sind direkt adressierbar. Der vollständige Stand enthält alle Löschungen und Übernahmebestätigungen. Für eine Rücknahme eine neue, höhere Revision freigeben. Frühere öffentliche Daten bleiben in der Historie. Zum Anhalten der Veröffentlichungen die App-Variable `POOL_ENABLED` auf `false` setzen und gegebenenfalls laufende Veröffentlichungen abbrechen.
