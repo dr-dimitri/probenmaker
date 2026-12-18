@@ -29,7 +29,9 @@ function run(trace: Action[]) {
   const draft = addTask(newExam(), first)
   draft.sections[0].points = 17
   let current: string | undefined = 'A', base = 'A', central: string | undefined = 'A'
-  let rev = 0, edits = 0, sent = 0, accepted = 0
+  let rev = 0, edits = 0
+  const submitted = new Map<string, string>()
+  const accepted = new Map<string, number>()
   let open: { id: string; value: string; from: string; edit: number } | undefined
   let last: Release | undefined
   const variants = new Set<string | undefined>()
@@ -47,7 +49,8 @@ function run(trace: Action[]) {
         const item = propose(row, rev, ['prompt'])
         storeProposal(state, item)
         open = { id: item.patch.proposalId, from: base, value: current, edit: edits }
-        sent++
+        expect(submitted.has(open.id)).toBe(false)
+        submitted.set(open.id, current)
       }
     } else if (action === 'B' || action === 'C' || action === 'reset') {
       if (!current || !central) continue
@@ -68,7 +71,7 @@ function run(trace: Action[]) {
           proposalId: open.id, taskId: id, path: 'prompt' })
         if (edits > open.edit || current === open.value) base = open.value
         next = action === 'approve' ? open.value : 'Später' + rev
-        accepted++
+        accepted.set(open.id, rev + 1)
         open = undefined
       } else if (action === 'match') next = current
       else if (action === 'delete') next = undefined
@@ -93,8 +96,14 @@ function run(trace: Action[]) {
     expect(catalogFor(state).tasks.map(task => task.id)).toEqual(current ? [id] : [])
     expect(result.edits.prompt ?? 0).toBe(edits)
     expect(state.meta.revision).toBe(rev)
-    expect(state.proposals.size).toBe(sent)
-    expect([...state.proposals.values()].flatMap(item => item.accepted)).toHaveLength(accepted)
+    expect(result.central?.prompt).toBe(central)
+    expect(state.proposals.size).toBe(submitted.size)
+    for (const [proposalId, value] of submitted) {
+      const proposal = state.proposals.get(proposalId)!
+      expect(proposal.patch.changes).toMatchObject([{ path: 'prompt', value }])
+      const revision = accepted.get(proposalId)
+      expect(proposal.accepted).toMatchObject(revision ? [{ proposalId, revision, path: 'prompt' }] : [])
+    }
     if (current && current !== central) expect(result.bases.prompt?.baseHash).toBe(hash(base))
     expect(new Set(result.variants.map(item => item?.prompt))).toEqual(variants)
     expect(draft.sections[0]).toMatchObject({ task: first, points: 17 })
@@ -108,7 +117,11 @@ it('prüft reproduzierbare Ereignisfolgen und reduziert Fehler auf eine kurze Sp
     catch {
       for (let i = events.length - 1; i >= 0; i--) {
         const shorter = events.filter((_, n) => n !== i)
-        try { run(shorter) } catch { events = shorter }
+        try { run(shorter) } catch {
+          events = shorter
+          // An earlier removal can make a previously required later step redundant.
+          i = events.length
+        }
       }
       throw new Error('Startwert ' + seed + ', Folge ' + events.join(' → '), { cause: failure(events) })
     }
