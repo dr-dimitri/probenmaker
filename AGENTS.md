@@ -5,7 +5,15 @@
 - Jede umgesetzte Änderung prüfen, separat committen und auf GitHub pushen.
 - Jede Änderung in `main` mergen und anschließend auch `main` auf GitHub aktualisieren. Ein Push nur auf den Arbeitsbranch reicht nicht aus.
 - Vor dem Merge den aktuellen Stand von `origin` abrufen und den lokalen `main` aktualisieren. Vorhandene Änderungen erhalten.
-- Nach dem Merge und Push auf `main` wechseln, den lokalen `main` mit `origin/main` abgleichen und prüfen, dass der umgesetzte Commit in beiden enthalten ist. Anschließend den vollständig gemergten Arbeitsbranch lokal mit `git branch -d` löschen. Remote-Branches bleiben bestehen.
+- Nach dem Merge und Push auf `main` wechseln, mit `git fetch --prune origin` veraltete Remote-Verweise entfernen und `main` mit `git merge --ff-only origin/main` aktualisieren. Prüfen, dass der umgesetzte Commit in beiden Branches enthalten ist.
+- GitHub löscht die Head-Branches gemergter Pull Requests. Für einen direkten Merge vor Ort genügt es, die Commits über `main` zu pushen. Dafür keinen zusätzlichen Remote-Branch anlegen.
+- Nach dem Abgleich `sh scripts/cleanup-branches.sh` ausführen und mit `git branch -vv` kontrollieren. Auch den aktuellen Arbeitsbranch außerhalb von `codex/` nach bestätigtem Merge in beide Hauptbranches lokal mit `git branch -d -- <branch>` entfernen. Andere Worktrees und nicht vollständig gemergte Branches erhalten. Niemals eine Löschung erzwingen.
+- Für automatische Bereinigung nach einem Pull auf `main` kann `scripts/cleanup-branches.sh` in diesem Klon als ausführbarer `post-merge`-Hook installiert werden. Vorhandene Hooks erhalten.
+
+## Issues abschließen
+
+- Vor dem Abschluss die Abnahmekriterien der betroffenen Issues mit dem Stand auf `main` und den Testergebnissen abgleichen. Nur vollständig erledigte Issues schließen.
+- Bei vollständiger Umsetzung `Closes #<Nummer>` im Commit oder in der PR-Beschreibung verwenden. Nach dem Merge den Status prüfen und erledigte, noch offene Issues schließen. Bei Teilumsetzungen nur die Nummer referenzieren. Sammel-Issues erst nach Abnahme aller erforderlichen Teilaufgaben schließen.
 
 ## Aufgaben und Druck
 
