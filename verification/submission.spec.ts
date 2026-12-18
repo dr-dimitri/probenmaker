@@ -51,6 +51,8 @@ test('übermittelt die bestätigte Auswahl ohne Konto an einen getrennten privat
       await task.locator('summary').click()
       await task.getByText('Änderung vorschlagen').click()
       const dialog = page.getByRole('dialog')
+      await expect(dialog).toContainText('privat in einem GitHub-Issue')
+      await expect(dialog).toContainText('Du brauchst kein GitHub-Konto.')
       await dialog.getByRole('checkbox').check()
       expect(requests).toEqual([])
       await dialog.getByText('Zur Prüfung senden').click()
@@ -64,6 +66,7 @@ test('übermittelt die bestätigte Auswahl ohne Konto an einen getrennten privat
       expect(request.changes).toMatchObject([{ path: 'prompt', value: 'Neuer Auftrag' }])
       await dialog.getByText('Fertig').click()
       await page.getByRole('button', { name: 'Poolstand und Sicherung' }).click()
+      await expect(dialog).toContainText('Zehnerstreifen')
       await expect(dialog).toContainText('Privat eingegangen · Abholung ausstehend')
     } finally { await server.close() }
   } finally {

@@ -28,11 +28,11 @@ export function label(proposal: Proposal) {
   }
   if (proposal.accepted.length) return 'Teilweise übernommen'
   switch (proposal.delivery?.state) {
-    case 'challenge': return 'Wartend · Prüfung erforderlich'
-    case 'waiting': return proposal.delivery.remote ? 'Privat eingegangen · Abholung ausstehend' : 'Wartend'
-    case 'review': return 'Zur Prüfung eingegangen'
-    case 'merged': return 'Geprüft · Veröffentlichung ausstehend'
-    case 'rejected': return 'Abgelehnt'
+    case 'challenge': return 'Versand ausstehend · Spamschutz prüfen'
+    case 'waiting': return proposal.delivery.remote ? 'Privat eingegangen · Abholung ausstehend' : 'Eingang noch nicht bestätigt'
+    case 'review': return 'In Prüfung bei der Redaktion'
+    case 'merged': return 'Freigegeben · Bestätigung im Aufgabenpool ausstehend'
+    case 'rejected': return proposal.delivery.remote ? 'Abgelehnt' : 'Versand fehlgeschlagen'
     default: return 'Lokal gespeichert'
   }
 }

@@ -5,7 +5,7 @@ import { canSend, label } from '../sync/delivery'
 import { Challenge } from './Challenge'
 import { writePool } from '../storage'
 import { poolFile, readPoolFile, restore } from '../sync/backup'
-import type { PoolState } from '../sync/state'
+import { active, type PoolState } from '../sync/state'
 
 export function PoolTools({ state }: { state: PoolState }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -45,12 +45,20 @@ export function PoolTools({ state }: { state: PoolState }) {
         }} />
         <button className="btn" disabled={busy} onClick={() => input.current?.click()}><FileUp />Sicherung einlesen</button>
       </div>
-      {state.proposals.size > 0 && <h3 className="mt-4">Vorschläge</h3>}
+      {state.proposals.size > 0 && <>
+        <h3 className="mt-4">Vorschläge</h3>
+        {canSend && <p className="detail mt-1">Die Redaktion holt Vorschläge zur privaten Prüfung ab.
+          Die App zeigt das Ergebnis der Freigabe, sobald der signierte Aufgabenpool es bestätigt.</p>}
+      </>}
       {[...state.proposals.values()].reverse().map(item => {
         const id = item.patch.proposalId
+        const title = item.patch.changes.find(change => change.path === 'title')
+        const entry = state.entries.get(item.patch.taskId)
+        const name = title?.op === 'set' && typeof title.value === 'string' ? title.value : entry && active(entry)?.title
         return <div className="proposal-field" key={id}>
-          <strong>{item.patch.taskId} · {label(item)}</strong>
-          <span className="detail">{id}</span>
+          <strong>{name ?? item.patch.taskId}</strong>
+          <span aria-live="polite">{label(item)}</span>
+          <span className="detail">Vorschlag · {id}</span>
           <button className="link" onClick={() => download({ file: new Blob([JSON.stringify(item.patch)],
             { type: 'application/json' }), filename: item.patch.taskId + '.vorschlag.json' })}>Vorschlag sichern</button>
           {canSend && item.delivery?.state === 'challenge' && !item.accepted.length &&

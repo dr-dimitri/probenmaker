@@ -154,7 +154,8 @@ export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) 
       {error && <p className="error" role="alert">{error}</p>}
       {error && unsaved && !upload && <button type="button" className="link" onClick={() =>
         download({ file: pack(unsaved), filename: unsaved[0].id + '.aufgaben.json' })}>Aufgabe als Datei sichern</button>}
-      <p className="detail mt-4">Deine Aufgaben bleiben in diesem Browser.</p>
+      <p className="detail mt-4">Deine Aufgaben bleiben in diesem Browser. Nach dem Speichern kannst du
+        eine neue Aufgabe unter „Aufgabe ansehen“ der Redaktion vorschlagen.</p>
       <div className="toolbar justify-end mt-4">
         <button type="button" className="btn plain" onClick={onClose} disabled={busy}>Abbrechen</button>
         <button type="submit" className="btn primary" disabled={busy}>

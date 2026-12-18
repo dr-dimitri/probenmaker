@@ -27,9 +27,10 @@ export function Challenge({ id }: { id: string }) {
         const receipt = await confirmed(id, token)
         if (closed) return
         if (receipt?.state === 'challenge') return failed()
-        if (receipt?.state === 'rejected') return setMessage('Der Vorschlag wurde abgelehnt.')
+        if (receipt?.state === 'rejected') return setMessage(receipt.remote ?
+          'Der Vorschlag wurde abgelehnt.' : 'Versand fehlgeschlagen. Bitte prüfe die Aufgabe.')
         setMessage((receipt?.remote ? 'Privat eingegangen. ' : 'Eingang noch nicht bestätigt. ') +
-          'Den Versandstatus findest du unter „Poolstand und Sicherung“.')
+          'Den Stand der Prüfung siehst du unter „Poolstand und Sicherung“.')
       }).catch(failed).finally(() => clearTimeout(timeout))
       return () => { closed = true; clearTimeout(timeout); controller.abort() }
     }

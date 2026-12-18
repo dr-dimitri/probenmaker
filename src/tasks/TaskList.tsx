@@ -96,7 +96,9 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
             {open.includes(task.id) && <TaskArt task={task} />}
             {local && <div className="flex flex-wrap gap-4 mt-3">
               {entry && !entry.deleted && <button className="link" aria-haspopup="dialog"
-                onClick={() => setSelection({ entry, revision: catalog.state!.meta.revision })}>Änderung vorschlagen</button>}
+                onClick={() => setSelection({ entry, revision: catalog.state!.meta.revision })}>
+                {entry.central ? 'Änderung vorschlagen' : 'Aufgabe vorschlagen'}
+              </button>}
               <button className="link" onClick={() => download({ file: pack([task], customized), filename: task.id + '.aufgaben.json' })}>
                 Aufgabe sichern
               </button>
