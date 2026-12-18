@@ -5,8 +5,8 @@ import {
   addSpace, addTask, commonArea, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
   type Probe, type Section,
 } from './probe'
-import { writingSpace, type Space, type Task } from './tasks/schema'
-import { SpaceDialog, SpacePreview, SpaceSelect } from './SpaceSelect'
+import { topicIndex, writingSpace, type Space, type Task } from './tasks/schema'
+import { SpaceDialog, SpaceFields, SpacePreview, SpaceSelect } from './SpaceSelect'
 import { rulings } from './rulings'
 import { contentWidth } from './print/duplex'
 import { PointsField } from './PointsField'
@@ -15,6 +15,7 @@ import { checkSize } from './tasks/transfer'
 import { sectionMime, taskMime } from './tasks/TaskList'
 import { TaskArt } from './tasks/TaskArt'
 import { PromptDialog } from './tasks/PromptDialog'
+import { DraftTaskDialog } from './tasks/DraftTaskDialog'
 import notebook from './notebook.svg'
 
 interface Props {
@@ -27,9 +28,9 @@ interface Props {
 
 function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space) => void }) {
   const [warning, setWarning] = useState('')
-  function change(patch: Partial<Space>) {
+  function change(next: Space) {
     try {
-      onUpdate({ ...space, ...patch })
+      onUpdate(next)
       setWarning('')
     } catch (reason) {
       if (!(reason instanceof RangeError)) throw reason
@@ -37,14 +38,7 @@ function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space
     }
   }
   return <>
-    <div className="space-tools">
-      <SpaceSelect value={space.style} onChange={style => change({ style })} />
-      <label className="field">Zeilen
-        <select value={space.rows} onChange={e => change({ rows: Number(e.target.value) })}>
-          {Array.from({ length: 10 }, (_, n) => <option key={n}>{n + 1}</option>)}
-        </select>
-      </label>
-    </div>
+    <SpaceFields space={space} onChange={change} />
     {warning && <p className="error" role="alert">{warning}</p>}
   </>
 }
@@ -55,7 +49,7 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
   const duplex = !!probe.template
   const [target, setTarget] = useState<number>()
   const [addingSpace, setAddingSpace] = useState(false)
-  const [editing, setEditing] = useState<number>()
+  const [editing, setEditing] = useState<{ index: number; quick: boolean }>()
   const fallback = duplex ? examTitle(subject) : defaultTitle(subject)
   const area = commonArea(sections)
   const sampleSize = exampleSize(subject.id, tasks)
@@ -63,8 +57,8 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
 
   function update(i: number, section: Section) {
     const next = { ...probe, sections: sections.map((s, j) => i === j ? section : s) }
-    if (section.task?.prompt !== sections[i].task?.prompt && !fitsBackup(next)) {
-      throw new RangeError('Die Probe ist zu groß für eine Sicherung. Kürze den Auftrag.')
+    if (section.task !== sections[i].task && !fitsBackup(next)) {
+      throw new RangeError('Die Probe ist zu groß für eine Sicherung. Verkleinere das Bild oder kürze die Aufgabe.')
     }
     onChange(next)
   }
@@ -195,11 +189,20 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
                   <p className="detail mt-2">Die Zeilenzahl passt sich dem freien Platz auf dem Schreibblatt an.</p>
                 </> : s.task ? <>
                   <TaskArt task={s.task} />
-                  <button className="link mt-3" aria-haspopup="dialog" onClick={() => setEditing(i)}>
-                    <PencilLine size={14} />Auftrag ändern
-                  </button>
-                  {editing === i && <PromptDialog task={s.task} scope="draft" onClose={() => setEditing(undefined)}
-                    onApply={task => update(i, { ...s, task })} />}
+                  <div className="flex items-center flex-wrap gap-4 mt-3">
+                    <button className="link" aria-haspopup="dialog" onClick={() => setEditing({ index: i, quick: false })}>
+                      <PencilLine size={15} />Aufgabe bearbeiten
+                    </button>
+                    <button className="link" aria-haspopup="dialog" onClick={() => setEditing({ index: i, quick: true })}>
+                      Auftrag ändern
+                    </button>
+                  </div>
+                  {editing?.index === i && (editing.quick ?
+                    <PromptDialog task={s.task} scope="draft" onClose={() => setEditing(undefined)}
+                      onApply={task => update(i, { ...s, task })} /> :
+                    <DraftTaskDialog task={s.task} onClose={() => setEditing(undefined)}
+                      onApply={task => update(i, { ...s, task, title: task.title, topicId: task.topicId,
+                        area: topicIndex.get(task.topicId)!.area.title })} />)}
                   {s.task.blocks.some(writingSpace) && <details className="space-editor">
                     <summary>Schreibflächen anpassen</summary>
                     {s.task.blocks.map((block, j) => {

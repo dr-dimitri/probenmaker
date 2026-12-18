@@ -385,3 +385,29 @@ dialog::backdrop { background: #1a1e35a6; }
 
 .proposal-field { display: grid; gap: 5px; padding: 12px 0; overflow-wrap: anywhere; font-size: 14px; }
 .task-dialog input[type=checkbox] { width: 17px; height: 17px; flex: none; accent-color: var(--primary); }
+
+.task-editor { width: 968px; }
+.task-editor-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px;
+}
+.task-inputs, .edit-preview {
+  max-height: min(660px, 94vh - 200px); min-height: 210px; overflow: auto; overscroll-behavior: contain;
+}
+.task-inputs { display: grid; align-content: start; gap: 16px; padding: 3px 12px 4px 3px; min-width: 0; }
+.block-fields { min-width: 0; padding: 12px 14px 14px; border-radius: 12px; background: var(--page); }
+.block-fields legend { float: left; width: 100%; margin-bottom: 5px; font-size: 14px; font-weight: 650; }
+.block-fields legend + * { clear: both; }
+.block-fields .task-pair, .block-fields .space-tools { margin-top: 10px; }
+.block-fields .space-tools label:first-child { flex-basis: 210px; }
+.block-fields .detail { margin-top: 6px; }
+.block-row { display: flex; gap: 5px; align-items: center; margin: 6px 0; font-size: 14px; }
+.block-row :is(input, select), .grid-letters { font-size: 14px; height: 36px; margin: 0; padding-inline: 5px; }
+.block-row input[type=number] { width: 58px; }
+.block-row.cells input { padding: 0 2px; text-align: center; }
+.block-row.motifs, .block-row.words { flex-wrap: wrap; }
+.block-row.motifs select, .block-row.words input { flex: 1 1 110px; }
+.wall-fields .block-row { justify-content: center; }
+.grid-letters { margin-top: 6px; padding-inline: 10px; font-family: monospace; letter-spacing: .5em; }
+.edit-preview { padding: 18px; border: 1px solid var(--line); background: var(--page); border-radius: 12px; }
+.edit-preview .task-art { margin-top: 14px; border-radius: 6px; padding: 12px; }
+.dialog-actions { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 18px; justify-content: flex-end; }

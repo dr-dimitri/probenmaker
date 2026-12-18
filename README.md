@@ -69,7 +69,19 @@ Aufgaben und Schreibflächen aus dem Entwurf. Fach, Vorlage, Titel, Untertitel
 und Datum bleiben erhalten. Bei einer geöffneten gespeicherten Probe arbeitest
 du anschließend in einem neuen Entwurf weiter. Die gespeicherte Fassung bleibt erhalten.
 
-## Auftrag ändern
+## Aufgaben in der Probe bearbeiten
+
+Über **Aufgabe bearbeiten** unter der Aufgabe im Probenentwurf änderst du Titel,
+Lehrplanthema, Auftrag und die Inhalte der einzelnen Bausteine. So kannst du
+zum Beispiel Zahlen austauschen, Antwortmöglichkeiten ändern oder ein Bild
+ersetzen. Rechts siehst du die Aufgabe mit deinen Eingaben. Der Titel hilft dir
+im Editor, auf dem Blatt steht der Auftrag.
+
+Mit **In den Entwurf übernehmen** gilt die Änderung nur für diese Probe.
+Punkte, Reihenfolge und Seitenumbrüche bleiben erhalten. Klicke oben auf
+**Speichern**, um die Probe mit den Änderungen aufzubewahren.
+
+### Nur den Auftrag ändern
 
 Klicke bei der Aufgabe auf **Auftrag ändern**. Unter dem Textfeld siehst du die
 Aufgabe mit deinem neuen Text. Der Auftrag darf bis zu 150 Zeichen lang sein.

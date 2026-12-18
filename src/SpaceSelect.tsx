@@ -54,6 +54,17 @@ export function SpaceSelect(props: Props) {
   </label>
 }
 
+export function SpaceFields({ space, onChange }: { space: Space; onChange: (space: Space) => void }) {
+  return <div className="space-tools">
+    <SpaceSelect value={space.style} onChange={style => onChange({ ...space, style })} />
+    <label className="field">Zeilen
+      <select value={space.rows} onChange={e => onChange({ ...space, rows: Number(e.target.value) })}>
+        {Array.from({ length: 10 }, (_, n) => <option key={n}>{n + 1}</option>)}
+      </select>
+    </label>
+  </div>
+}
+
 interface DialogProps {
   onSelect: (style: Style) => void
   onClose: () => void
