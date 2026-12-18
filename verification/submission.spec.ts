@@ -68,6 +68,34 @@ test('übermittelt die bestätigte Auswahl ohne Konto an einen getrennten privat
       await page.getByRole('button', { name: 'Poolstand und Sicherung' }).click()
       await expect(dialog).toContainText('Zehnerstreifen')
       await expect(dialog).toContainText('Privat eingegangen · Abholung ausstehend')
+      await page.keyboard.press('Escape')
+
+      // The batch uses the same private inbox. Already submitted versions
+      // and the personal exam header must never enter a new request.
+      await page.getByLabel('Titel der Probe').fill('Meine private Probe')
+      await page.getByRole('button', { name: 'Beispiel mit 8 Aufgaben laden' }).click()
+      await page.getByLabel('Punkte für Zahlenhaus 7').fill('0')
+      await page.getByLabel('Punkte für Fische im Teich').fill('9')
+      const changes = page.getByRole('button', { name: 'Geänderte Aufgaben' })
+      await changes.click()
+      await expect(dialog.getByRole('checkbox', { name: 'Zehnerstreifen' })).toBeDisabled()
+      await dialog.getByText('Alle Änderungen auswählen').click()
+      await expect(dialog).toContainText('2 ausgewählt')
+      expect(requests).toHaveLength(3)
+      await dialog.getByText('Zur Prüfung senden').click()
+      await expect(dialog.getByText('Privat eingegangen · Abholung ausstehend')).toHaveCount(3, { timeout: 35_000 })
+      const posted = sql.prepare('SELECT content FROM parts').all().map(row =>
+        JSON.parse(new TextDecoder().decode(row.content as Uint8Array)))
+      expect(posted).toHaveLength(3)
+      expect(posted).toContainEqual(expect.objectContaining({ taskId: 'haus-sieben',
+        changes: [expect.objectContaining({ path: 'points', value: 0 })] }))
+      expect(posted).toContainEqual(expect.objectContaining({ taskId: 'fischteiche',
+        changes: [expect.objectContaining({ path: 'points', value: 9 })] }))
+      expect(JSON.stringify(posted)).not.toContain('Meine private Probe')
+      await dialog.getByText('Fertig').click()
+      await changes.click()
+      await expect(dialog.getByText('Zur Prüfung senden')).toBeDisabled()
+      expect(requests.filter(path => path === '/api/proposals')).toHaveLength(3)
     } finally { await server.close() }
   } finally {
     process.env.NODE_ENV = 'test'

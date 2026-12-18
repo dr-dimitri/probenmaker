@@ -37,6 +37,7 @@ export function storeProposal(state: PoolState, proposal: Proposal) {
   const previous = state.proposals.get(proposalId)
   if (previous && hash(previous.patch) !== hash(proposal.patch)) throw new Error('Vorschlags-ID belegt')
   if (!previous) state.proposals.set(proposalId, proposal)
+  return previous ?? proposal
 }
 
 export interface Decision {

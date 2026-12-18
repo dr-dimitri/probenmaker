@@ -10,13 +10,20 @@ declare global {
   interface Window { turnstile?: Turnstile }
 }
 
-export function Challenge({ id }: { id: string }) {
+export function Challenge({ id, onFinish }: { id: string; onFinish?: (id: string, failed: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [message, setMessage] = useState('Prüfung wird geladen …')
   useEffect(() => {
-    let closed = false, widget: string | undefined
+    let closed = false, finished = false, widget: string | undefined
+    function finish(failed: boolean) {
+      if (!onFinish || closed || finished) return
+      finished = true
+      onFinish(id, failed)
+    }
     const failed = () => {
+      if (finished) return
       if (!closed) setMessage('Prüfung nicht möglich. Du kannst die Datei exportieren oder die Prüfung unter „Poolstand und Sicherung“ wiederholen.')
+      finish(true)
     }
     if (!siteKey) {
       const controller = new AbortController()
@@ -27,6 +34,7 @@ export function Challenge({ id }: { id: string }) {
         const receipt = await confirmed(id, token)
         if (closed) return
         if (receipt?.state === 'challenge') return failed()
+        finish(false)
         if (receipt?.state === 'rejected') return setMessage(receipt.remote ?
           'Der Vorschlag wurde abgelehnt.' : 'Versand fehlgeschlagen. Bitte prüfe die Aufgabe.')
         setMessage((receipt?.remote ? 'Privat eingegangen. ' : 'Eingang noch nicht bestätigt. ') +
@@ -37,14 +45,18 @@ export function Challenge({ id }: { id: string }) {
     const timeout = setTimeout(failed, 15_000)
     const script = document.createElement('script')
     function show() {
-      if (!box.current || closed || !window.turnstile) return
+      if (!box.current || closed || finished || !window.turnstile) return
       clearTimeout(timeout)
       setMessage('Bitte bestätige die Prüfung zum Versand.')
       widget = window.turnstile.render(box.current, { sitekey: siteKey, action: 'proposal',
         callback: async (token: string) => {
-          if (closed) return
+          if (closed || finished) return
           setMessage('Der Versandstatus steht unter „Poolstand und Sicherung“.')
-          try { await confirmed(id, token) } catch { failed() }
+          try {
+            const receipt = await confirmed(id, token)
+            if (receipt?.state === 'challenge') failed()
+            else finish(false)
+          } catch { failed() }
         },
         'expired-callback': failed, 'error-callback': failed, 'timeout-callback': failed })
     }
@@ -61,6 +73,6 @@ export function Challenge({ id }: { id: string }) {
       if (widget) window.turnstile?.remove(widget)
       script.remove()
     }
-  }, [id])
+  }, [id, onFinish])
   return <div className="mt-4"><div ref={box} /><p aria-live="polite" className="detail">{message}</p></div>
 }

@@ -1,6 +1,7 @@
 import { useState, type DragEvent } from 'react'
 import { ArrowDown, ArrowUp, Eraser, Eye, FilePenLine, GripVertical, PencilLine, Plus, X } from 'lucide-react'
 import { fitsBackup } from './files'
+import { trackEdit } from './sync/drafts'
 import {
   addSpace, addTask, commonArea, defaultTitle, examTitle, moveSection, sectionId, sectionSpace, subjectOf, totalPoints,
   type Probe, type Section,
@@ -56,6 +57,9 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
   const hasTasks = sections.some(s => s.task)
 
   function update(i: number, section: Section) {
+    if (section.task && section.task !== sections[i].task) {
+      section = trackEdit(sections[i], section, tasks.find(task => task.id === section.task?.id))
+    }
     const next = { ...probe, sections: sections.map((s, j) => i === j ? section : s) }
     if (section.task !== sections[i].task && !fitsBackup(next)) {
       throw new RangeError('Die Probe ist zu groß für eine Sicherung. Verkleinere das Bild oder kürze die Aufgabe.')

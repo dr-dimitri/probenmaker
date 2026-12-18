@@ -37,16 +37,21 @@ export function label(proposal: Proposal) {
   }
 }
 
-export function authorize(state: PoolState, proposal: Proposal) {
-  const match = [...state.proposals.values()].find(previous => previous.delivery &&
+export function authorizedProposal(state: PoolState, proposal: Proposal) {
+  return [...state.proposals.values()].find(previous => previous.delivery &&
     previous.patch.taskId === proposal.patch.taskId && hash(previous.edits) === hash(proposal.edits) &&
     hash(previous.patch.changes) === hash(proposal.patch.changes))
+}
+
+export function authorize(state: PoolState, proposal: Proposal) {
+  const match = authorizedProposal(state, proposal)
   if (match) return match
   const delivery: Delivery = { state: 'challenge', next: 0, attempts: 0,
     secret: digest(crypto.getRandomValues(new Uint8Array(32))) }
-  const item = { ...proposal, delivery }
-  storeProposal(state, item)
-  return item
+  // The dialog may already have saved the same proposal for an offline export.
+  const saved = storeProposal(state, { ...proposal })
+  saved.delivery = delivery
+  return saved
 }
 
 // Proofs never enter IndexedDB. A reload can follow receipts but cannot send

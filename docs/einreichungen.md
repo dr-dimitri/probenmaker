@@ -7,6 +7,14 @@ Unter **Aufgabe ansehen** für eigene Aufgaben **Aufgabe vorschlagen** wählen. 
 
 Unter **Poolstand und Sicherung** steht nach der Bestätigung zunächst **Privat eingegangen · Abholung ausstehend**. Der Statusabruf benötigt ein zufälliges Geheimnis je Vorschlag und gibt keine Aufgabeninhalte zurück.
 
+### Sammelversand aus dem Editor
+
+**Geänderte Aufgaben** bündelt den offenen Entwurf und die lokalen Änderungen aller Fächer. Weitere gespeicherte Proben lassen sich hinzunehmen. Pro Aufgabenkennung wählt die Lehrkraft eine Fassung. Der Vergleich zeigt die zentrale Aufgabe und den Vorschlag. Die App hält die angezeigten Inhalte für die Auswahl fest, selbst wenn ein anderer Tab den Aufgabenpool ändert.
+
+Der Versand verwendet das bestehende Vorschlagsformat. Pro Aufgabe gibt es eine Kennung, eine separate Spamprüfung und einen eigenen Status. Neue Aufgaben können nur einzeln zur Auswahl hinzugefügt werden. Die App sendet keine Probendateien oder Kopfdaten. Die Mengenbegrenzungen gelten weiterhin je Vorschlag. Bei einer fehlgeschlagenen Prüfung fährt die App mit der nächsten Aufgabe fort. Unter **Poolstand und Sicherung** lassen sich offene Prüfungen nachholen.
+
+### Redaktionelle Bearbeitung
+
 1. In der privaten Redaktion [Private Vorschläge abholen](https://github.com/dr-dimitri/probenmaker-redaktion/actions/workflows/eingang.yml) auf `main` einmal mit **Run workflow** starten. Pro gültigem Vorschlag entsteht ein [privates Issue](https://github.com/dr-dimitri/probenmaker-redaktion/issues). In der App steht nun **In Prüfung bei der Redaktion**.
 2. Titel, Fach, Lehrplanthema, Auftrag, Punkte, Bilder und mögliche personenbezogene Daten kontrollieren. Bei einer Änderung zeigt das Issue auch die bisherige Fassung. Über die verlinkte Originaldatei lassen sich Einzelheiten prüfen.
 3. Als `dr-dimitri` allein `/freigeben` oder `/ablehnen` in einem neuen Kommentar schreiben. Die Entscheidung gilt für die gesamte Auswahl. Bearbeitete Kommentare, Pull Requests und bloßes Schließen zählen nicht. Bei einer veralteten Vorschau einen neuen Vorschlag anfordern und den alten ablehnen.

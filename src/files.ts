@@ -3,6 +3,7 @@ import { sectionId, type Probe } from './probe'
 import { z } from 'zod'
 import { spaceSchema, taskSchema } from './tasks/schema'
 import { checkTask } from './tasks/transfer'
+import { sha, taskPath } from './sync/contract'
 
 export const maxSections = 250
 const maxBytes = 32 * 1024 * 1024
@@ -22,7 +23,7 @@ export function filename(title: string, suffix: string) {
 }
 
 export function backup(probe: Probe) {
-  const version = probe.sections.some(s => s.spaceId) ? 3 : 2
+  const version = probe.sections.some(s => s.task && s.draftBases) ? 4 : probe.sections.some(s => s.spaceId) ? 3 : 2
   const json = JSON.stringify({ format: 'probenmaker', version, grade: 1, probe }, null, 2)
   return {
     file: new Blob([json], { type: 'application/json' }),
@@ -65,6 +66,7 @@ const topicSection = z.strictObject({
   area: z.string().refine(isLabel),
   // Only legacy probe snapshots may contain an old card identifier.
   task: taskSchema.extend({ card: z.string().max(8).optional() }).optional(),
+  draftBases: z.record(taskPath, sha).refine(bases => Object.keys(bases).length <= 80).optional(),
   space: spaceSchema.optional(),
 })
 
@@ -84,7 +86,7 @@ export async function readBackup(file: Blob): Promise<Probe> {
   const invalid = new Error('Ungültige Probendatei')
   if (file.size > maxBytes) throw invalid
   const data = JSON.parse(await file.text())
-  if (data?.format !== 'probenmaker' || ![1, 2, 3].includes(data.version) || data.grade !== 1) throw invalid
+  if (data?.format !== 'probenmaker' || ![1, 2, 3, 4].includes(data.version) || data.grade !== 1) throw invalid
   const probe = probeSchema.parse(data.probe)
   const subject = subjects.find(s => s.id === probe.subjectId)
   if (!subject) throw invalid
@@ -96,6 +98,7 @@ export async function readBackup(file: Blob): Promise<Probe> {
       if (data.version < 3) throw invalid
     } else {
       if (!available.has(section.topicId)) throw invalid
+      if (section.draftBases && (!section.task || data.version < 4)) throw invalid
       if (section.task && (section.task.topicId !== section.topicId || section.space || !probe.template)) throw invalid
       if (section.task) await checkTask(section.task)
     }

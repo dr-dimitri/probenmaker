@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Check, Download, FolderOpen, PencilLine, Plus, Save, WandSparkles } from 'lucide-react'
+import { Check, Download, FolderOpen, ListChecks, PencilLine, Plus, Save, WandSparkles } from 'lucide-react'
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
+import { ChangesDialog } from './tasks/ChangesDialog'
 import { Library } from './Library'
 import { watchDelivery } from './sync/delivery'
 import { watchUpdates } from './sync/update'
@@ -21,6 +22,7 @@ export function App() {
   const [record, setRecord] = useState<SavedProbe>()
   const [library, setLibrary] = useState(false)
   const [generating, setGenerating] = useState(false)
+  const [changes, setChanges] = useState(false)
   const [records, setRecords] = useState<SavedProbe[]>([])
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -206,6 +208,9 @@ export function App() {
             </div>
             <div className="toolbar" inert={printing}>
               {record && <button className="btn plain" onClick={() => open()} disabled={busy}><Plus />Neue Probe</button>}
+              <button className="btn" onClick={() => setChanges(true)} disabled={busy || !catalog.state} aria-haspopup="dialog">
+                <ListChecks />Geänderte Aufgaben
+              </button>
               <button className="btn" onClick={() => setGenerating(true)} disabled={busy} aria-haspopup="dialog">
                 <WandSparkles />Probengenerator
               </button>
@@ -227,6 +232,7 @@ export function App() {
           </div>
           {generating && <Generator initialSubject={subjectOf(probe)} tasks={catalog.tasks}
             onClose={() => setGenerating(false)} onApply={startDraft} />}
+          {changes && catalog.state && <ChangesDialog probe={probe} state={catalog.state} onClose={() => setChanges(false)} />}
           {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
         </>}
       </main>

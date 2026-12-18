@@ -256,3 +256,47 @@ test('ein verpasstes Online-Ereignis hält den Abgleich nicht dauerhaft auf', as
   await revision(page, 1)
   expect((await snapshot(page)).entry.central?.prompt).toBe('Auch ohne Ereignis')
 })
+
+test('setzt den Sammelversand nach einem Fehler fort und wiederholt nur die fehlende Aufgabe', async ({ context, page }) => {
+  await page.goto(url)
+  await change(page, 'Nur für den Pool')
+  await page.getByRole('button', { name: 'Beispiel mit 8 Aufgaben laden' }).click()
+  await page.getByLabel('Punkte für Zahlenhaus 7').fill('7')
+  await page.getByLabel('Punkte für Fische im Teich').fill('0')
+  await page.getByRole('button', { name: 'Geänderte Aufgaben' }).click()
+  const dialog = page.getByRole('dialog')
+  const send = dialog.getByText('Zur Prüfung senden')
+  await expect(send).toBeDisabled()
+  await dialog.getByText('Alle Änderungen auswählen').click()
+  await dialog.getByRole('checkbox', { name: 'Fische im Teich' }).uncheck()
+  const other = await context.newPage()
+  await other.goto(url)
+  await change(other, 'Spätere Änderung in einem anderen Tab')
+  await other.close()
+  await expect(dialog).toContainText('Nur für den Pool')
+  await expect(dialog).not.toContainText('Spätere Änderung')
+  await page.evaluate(() => {
+    const render = window.turnstile!.render
+    window.turnstile!.render = (_node, options) => {
+      window.turnstile!.render = render
+      setTimeout(() => (options['error-callback'] as () => void)(), 1)
+      return 'failed'
+    }
+  })
+  expect(sent).toHaveLength(0)
+  await send.click()
+  await expect(dialog).toContainText('Prüfung bei 1 von 2 fehlgeschlagen')
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatchObject({ taskId: pool[0].id, changes: [{ path: 'prompt', value: 'Nur für den Pool' }] })
+  const failed = dialog.getByRole('checkbox', { name: 'Zahlenhaus 7' })
+  await failed.check()
+  await send.click()
+  await expect.poll(() => sent.length).toBe(2)
+  expect(sent[1]).toMatchObject({ taskId: 'haus-sieben', changes: [{ path: 'points', value: 7 }] })
+  await expect(failed).toBeDisabled()
+  await expect(dialog.getByRole('checkbox', { name: 'Fische im Teich' })).not.toBeChecked()
+  await dialog.getByText('Fertig').click()
+  const result = await snapshot(page)
+  expect(result.proposals).toHaveLength(2)
+  expect(result.entry.local?.prompt).toBe('Spätere Änderung in einem anderen Tab')
+})

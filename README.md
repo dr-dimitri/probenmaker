@@ -103,6 +103,32 @@ unterschiedlichen Aufträgen siehst du unter **Aufgabe ansehen** beide Fassungen
 Mit **Original verwenden** kannst du nach Bestätigung die zentrale Fassung übernehmen.
 Entfällt eine zentral gepflegte Aufgabe, bleibt deine Anpassung im Pool.
 
+### Mehrere Aufgaben gemeinsam vorschlagen
+
+1. Öffne im Editor **Geänderte Aufgaben**. Die Liste zeigt Änderungen aus dem
+   offenen Entwurf und aus dem lokalen Aufgabenpool aller Fächer. Mit
+   **Gespeicherte Proben einbeziehen** kannst du auch Änderungen aus anderen
+   Proben in diesem Browser prüfen.
+2. Unter **Änderungen ansehen** vergleichst du den Vorschlag mit der zentralen
+   Aufgabe. Gleiche Fassungen erscheinen nur einmal. Gibt es mehrere Fassungen
+   einer Aufgabe, wähle rechts die gewünschte aus. Ein Wechsel hebt die Markierung
+   für diese Aufgabe auf.
+3. Markiere einzelne Aufgaben oder klicke auf **Alle Änderungen auswählen**.
+   Damit wählst du auch geänderte Punkte und Schreibflächen innerhalb der Aufgaben.
+   Neue eigene Aufgaben werden vollständig übertragen und müssen einzeln markiert
+   werden. Prüfe vor dem Senden alle Texte und Bilder.
+4. **Zur Prüfung senden** schickt für jede markierte Aufgabe einen eigenen
+   Vorschlag an die Redaktion. Der Status steht bei der Aufgabe. Schlägt die
+   Prüfung fehl, kannst du die betroffene Aufgabe erneut auswählen. Bereits
+   eingereichte Fassungen sind für den erneuten Versand gesperrt.
+
+Titel und Datum der Probe, Aufgabenreihenfolge, Seitenumbrüche und freie
+Schreibflächen bleiben lokal. Der Versand ändert weder deine Proben noch deine
+Aufgaben im Pool. Mit **JSON exportieren** kannst du jeden Vorschlag auch
+offline als Datei weitergeben.
+
+### Einzelne Felder im Pool vorschlagen
+
 Öffne **Aufgabe ansehen**. Bei einer eigenen Aufgabe zeigt **Aufgabe vorschlagen**
 die Vorschau mit Fach, Thema und Punkten. Wähle **Ganze neue Aufgabe auswählen**.
 Bei einer Poolaufgabe wählst du unter **Änderung vorschlagen** die gewünschten Felder aus. **JSON exportieren** funktioniert offline.
@@ -201,8 +227,9 @@ Mit **Als Datei sichern** neben dem jeweiligen Eintrag lädst du eine bearbeitba
 `.probenmaker.json` herunter. **Datei öffnen** liest die Sicherung auf diesem
 oder einem anderen Gerät als neuen Entwurf ein. Bestehende Proben bleiben erhalten.
 
-Die Sicherung enthält alle ausgewählten Aufgaben samt Bildern. Ältere Dateien
-der Versionen 1 und 2 können weiter geöffnet werden. Für Proben mit inzwischen ersetzten
+Die Sicherung enthält alle ausgewählten Aufgaben samt Bildern. Version 4 merkt
+sich zusätzlich, welche Aufgabenfelder du im Entwurf geändert hast. Dateien
+der Versionen 1 bis 3 können weiter geöffnet werden. Für Proben mit inzwischen ersetzten
 Karteikarten schlägt die App eine Kopie mit den aktuellen Aufgaben vor. Sie zeigt
 die betroffenen Nummern vor dem Öffnen an. Das Original bleibt unverändert.
 

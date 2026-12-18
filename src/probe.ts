@@ -8,6 +8,8 @@ interface TopicSection {
   title: string
   area: string
   task?: Task
+  // Only fields actually edited in this copy, with their original value hashes.
+  draftBases?: Record<string, string>
   space?: Space
   spaceId?: never
 }
@@ -71,7 +73,7 @@ export function addTask(probe: Probe, task: Task, index = probe.sections.length)
   if (entry?.subject.id !== probe.subjectId || probe.sections.some(s => s.task?.id === task.id)) return probe
   const sections = [...probe.sections]
   sections.splice(index, 0, {
-    topicId: task.topicId, area: entry.area.title, title: task.title, task: structuredClone(task),
+    topicId: task.topicId, area: entry.area.title, title: task.title, task: structuredClone(task), draftBases: {},
   })
   const subject = entry.subject
   const title = !probe.template && probe.title === defaultTitle(subject) ? examTitle(subject) : probe.title

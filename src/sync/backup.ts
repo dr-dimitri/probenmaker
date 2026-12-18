@@ -22,7 +22,10 @@ const schema = z.strictObject({
 const maxSize = 128 * 1024 * 1024
 
 export function poolFile(state: PoolState) {
-  const entries = [...state.entries.values()].filter(row => row.local || row.variants.length || Object.keys(row.edits).length)
+  // A proposal from a probe can belong to a completely untouched pool entry.
+  const proposed = new Set([...state.proposals.values()].map(item => item.patch.taskId))
+  const entries = [...state.entries.values()]
+    .filter(row => proposed.has(row.id) || row.local || row.variants.length || Object.keys(row.edits).length)
     .map(({ confirmed: _confirmed, ...row }) => row)
   // Never transfer a delivery authorization, status secret or a trusted receipt.
   const proposals = [...state.proposals.values()].map(({ patch, edits, hashes }) => ({ patch, edits, hashes }))
