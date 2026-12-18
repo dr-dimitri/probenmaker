@@ -7,6 +7,7 @@ import { Library } from './Library'
 import { watchDelivery } from './sync/delivery'
 import { watchUpdates } from './sync/update'
 import { ThemeSwitch } from './ThemeSwitch'
+import { AppUpdate } from './AppUpdate'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
@@ -187,6 +188,7 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
+        <AppUpdate dirty={dirty} busy={busy || printing} />
         {poolError && <p className="error" role="alert">
           Der lokale Aufgabenpool ist nicht erreichbar. Eigene Aufgaben und geänderte Aufträge können fehlen.
           Prüfe die Browsereinstellungen und lade die Seite neu.

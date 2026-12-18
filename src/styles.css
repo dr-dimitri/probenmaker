@@ -121,6 +121,13 @@ nav svg, .btn svg { width: 18px; height: 18px; }
 .error { margin-top: 16px; background: var(--danger-bg); border-radius: 10px; color: var(--danger); padding: 14px; }
 .icon-btn.delete:enabled:hover { color: var(--danger); background: var(--danger-bg); }
 main { padding-bottom: 56px; }
+.app-update {
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-top: 20px;
+  background: var(--tint); color: var(--accent-text); border: 1px solid var(--picked-line);
+  border-radius: var(--radius); font-size: 15px;
+}
+.app-update div { flex: 1; }
+.app-update p { font-size: 14px; color: var(--secondary); }
 .title-row { justify-content: space-between; gap: 16px; margin-block: 34px 24px; flex-wrap: wrap; }
 h1 { font-size: 35px; font-weight: 740; line-height: 1.22; letter-spacing: -1.3px; overflow-wrap: anywhere; }
 h2 { gap: 10px; font-size: 20px; font-weight: 710; letter-spacing: -.5px; }

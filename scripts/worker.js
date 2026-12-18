@@ -6,7 +6,19 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(current).then(cache => cache.addAll(build.assets)))
 })
 
-// The default waiting phase lets existing editors finish without a forced reload.
+// Never switch another live editor to a different cache mid-session.
+self.addEventListener('message', event => {
+  if (event.data !== 'activate-update' || !event.ports[0] || !event.source?.url.startsWith(self.registration.scope)) return
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    if (windows.some(client => client.id !== event.source.id && client.url.startsWith(self.registration.scope))) {
+      event.ports[0].postMessage('other-tabs')
+      return
+    }
+    await self.skipWaiting()
+  })())
+})
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys()
