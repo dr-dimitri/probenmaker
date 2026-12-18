@@ -1,5 +1,5 @@
 name: Private Vorschläge abholen
-run-name: ${{ github.event_name == 'issue_comment' && format('Entscheidung zu Issue #{0}', github.event.issue.number) || 'Private Vorschläge abholen' }}
+run-name: ${{ github.event_name == 'issue_comment' && format('Entscheidung zu Issue {0}', github.event.issue.number) || 'Private Vorschläge abholen' }}
 on:
   workflow_dispatch:
   issue_comment:
