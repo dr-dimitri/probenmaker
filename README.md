@@ -95,7 +95,7 @@ Unter **Aufgabe ansehen → Änderung vorschlagen** wählst du die gewünschten
 Felder oder eine ganze neue Aufgabe aus. **JSON exportieren** funktioniert offline.
 **Zur Prüfung senden** übermittelt ausschließlich die bestätigte Auswahl an den
 privaten Posteingang. Du brauchst kein GitHub-Konto. Die kurze Prüfung im Browser
-schützt vor Spam. Der Eingang wird alle vier Stunden abgeholt. Erst nach einer
+schützt vor Spam. Die Redaktion holt Vorschläge bei Bedarf ab. Erst nach einer
 separaten Freigabe werden die übernommenen Inhalte öffentlich. Verwende nur
 eigenes, weitergabefähiges Material ohne personenbezogene Daten.
 Spätere Änderungen bleiben lokal erhalten.

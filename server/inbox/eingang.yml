@@ -1,8 +1,6 @@
 name: Private Vorschläge abholen
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '37 */4 * * *'
 permissions:
   contents: write
   issues: write
@@ -14,7 +12,7 @@ jobs:
     if: >-
       github.repository == 'dr-dimitri/probenmaker-eingang' && github.ref == 'refs/heads/main' &&
       github.event.repository.private && vars.INBOX_ENABLED == 'true' &&
-      (github.event_name == 'schedule' || github.actor_id == '87113560')
+      github.event_name == 'workflow_dispatch' && github.actor_id == '87113560'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
