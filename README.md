@@ -232,6 +232,15 @@ Die [Synchronisation](docs/synchronisation.md) und der [Einreichungsdienst](docs
 sind getrennt konfigurierbar. Der Standardbuild prüft den öffentlichen Pool und bietet
 den direkten Versand an. `VITE_POOL_KEYS='{}' VITE_INBOX_ORIGIN='' npm run build`
 erstellt einen lokalen Build ohne beide Dienste.
+Der produktive Build enthält auch offline eine Content Security Policy. Skripte
+kommen im Standardbetrieb ausschließlich von der App selbst. Nur die konfigurierten
+Dienste und die eigene Adresse sind für Datenabrufe zugelassen. Externe Dienste
+benötigen HTTPS, für lokale Tests ist HTTP auf Loopback erlaubt. Der optionale
+Turnstile-Modus erlaubt zusätzlich Skripte und Frames von challenges.cloudflare.com.
+Beim Hosting auf einer eigenen HTTPS-Adresse zusätzlich den HTTP-Header
+`Content-Security-Policy: frame-ancestors 'none'` zum Schutz vor Einbettung setzen.
+Nach einem neuen Build alle offenen App-Tabs schließen und die App erneut öffnen.
+
 Die Freigabeprüfung umfasst zusätzlich `npm run test:service` und `npm run test:flow`
 in einer vom Internet getrennten Testumgebung. Die Veröffentlichung verlangt eine
 erfolgreiche Prüfung für den aktuellen Commit auf `main`.

@@ -6,14 +6,13 @@ import { filename, maxFile, verifyFile, verifyManifest, type Keys, type Referenc
 import publicKeys from './public-keys.json' with { type: 'json' }
 import type { PoolState } from './state'
 import type { Release } from './contract'
+import { publicRoot } from './inbox'
 
 export interface Source {
   root: string
   keys: Keys
   fetch: typeof fetch
 }
-
-const publicRoot = 'https://raw.githubusercontent.com/dr-dimitri/probenmaker-pool/main/'
 
 export function configuredSource(): Source | undefined {
   if (!crypto.subtle) return
