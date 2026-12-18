@@ -1,5 +1,7 @@
 # Probenmaker
 
+[Probenmaker im Browser öffnen](https://dr-dimitri.github.io/probenmaker/)
+
 Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 Die Anwendung ist für den PC ausgelegt. Aufgabenpool und Entwurf stehen nebeneinander.
 Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizontal verschieben.
@@ -200,7 +202,24 @@ Die App lädt keine Proben hoch.
 Für den Offlinebetrieb einmal `npm run build` und dann `npm run preview` ausführen.
 Alternativ den Inhalt von `dist/` auf einem statischen HTTPS-Host bereitstellen.
 Der Service Worker läuft auf localhost und über HTTPS, auch in einem Unterverzeichnis.
-Ein neuer Build wird aktiv, sobald alle Tabs mit der vorherigen Version geschlossen sind.
+Ein Wechsel von localhost oder einer anderen Webadresse zu GitHub Pages legt einen
+eigenen Browserspeicher an. Sichere vorher deine Proben als Dateien und den Pool
+unter **Poolstand und Sicherung**. Öffne die Dateien anschließend unter der neuen Adresse.
+
+## App aktualisieren
+
+Die App prüft beim Öffnen, bei erneuter Verbindung und stündlich, ob eine neue
+Version verfügbar ist. Sobald der Download abgeschlossen ist, kannst du mit
+**Jetzt aktualisieren** neu laden oder mit **Später** weiterarbeiten. Speichere
+vorher deinen Entwurf und schließe weitere Probenmaker-Tabs. Gespeicherte Proben
+findest du nach dem Update unter **Meine Proben**. Auch nach dem Schließen aller
+Tabs wird die heruntergeladene Version beim nächsten Start verwendet.
+
+Die [Freigabeprüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/checks.yml)
+veröffentlicht bei einem Push auf `main` nach erfolgreichen Tests genau den
+geprüften Ordner `dist/` über GitHub Pages. Vor dem Deployment prüft der Workflow,
+ob der Commit noch der aktuelle Stand von `main` ist. Pull Requests und andere
+Branches führen nur Tests aus. Aufgabenfreigaben erfolgen weiterhin getrennt.
 
 ## Lehrplan und Quellen
 

@@ -21,7 +21,11 @@ jobs:
     if: >-
       github.repository == 'dr-dimitri/probenmaker' && github.ref == 'refs/heads/main' &&
       vars.POOL_ENABLED == 'true' &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.actor.id == 87113560))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,7 +74,11 @@ jobs:
         if: steps.approval.outputs.commit
         run: |
           set -euo pipefail
-          npm run pool:publish -- private-data/approved public-data candidate
+          # Public logs must not contain validation errors with private input data.
+          if ! npm run pool:publish -- private-data/approved public-data candidate >/dev/null 2>&1; then
+            echo 'Redaktionsstand konnte nicht geprüft werden. Journal privat prüfen.' >&2
+            exit 1
+          fi
           if test -d candidate; then
             echo "record=$(sha256sum candidate/revision.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           fi

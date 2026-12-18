@@ -30,3 +30,44 @@ jobs:
               env -i HOME="$3" PATH="$4" sh -ec "npm run test:service && npm run test:flow"
           ' isolated "$(id -u)" "$(id -g)" "$HOME" "$PATH"
       - run: npm run test:e2e -- --workers=4
+      - name: Geprüfte Web-App für GitHub Pages bereitstellen
+        if: >-
+          github.repository == 'dr-dimitri/probenmaker' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+          retention-days: 1
+
+  pages:
+    needs: verify
+    if: >-
+      github.repository == 'dr-dimitri/probenmaker' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: probenmaker-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Überholte Prüfläufe von der Veröffentlichung ausschließen
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Getesteten Build veröffentlichen
+        id: deploy
+        if: steps.current.outputs.publish == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
