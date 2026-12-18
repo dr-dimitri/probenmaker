@@ -91,12 +91,14 @@ unterschiedlichen Aufträgen siehst du unter **Aufgabe ansehen** beide Fassungen
 Mit **Original verwenden** kannst du nach Bestätigung die zentrale Fassung übernehmen.
 Entfällt eine zentral gepflegte Aufgabe, bleibt deine Anpassung im Pool.
 
-Unter **Aufgabe ansehen → Änderung vorschlagen** wählst du die gewünschten
-Felder oder eine ganze neue Aufgabe aus. **JSON exportieren** funktioniert offline.
+Öffne **Aufgabe ansehen**. Bei einer eigenen Aufgabe zeigt **Aufgabe vorschlagen**
+die Vorschau mit Fach, Thema und Punkten. Wähle **Ganze neue Aufgabe auswählen**.
+Bei einer Poolaufgabe wählst du unter **Änderung vorschlagen** die gewünschten Felder aus. **JSON exportieren** funktioniert offline.
 **Zur Prüfung senden** übermittelt ausschließlich die bestätigte Auswahl an den
 privaten Posteingang. Du brauchst kein GitHub-Konto. Die kurze Prüfung im Browser
-schützt vor Spam. Die Redaktion holt Vorschläge bei Bedarf ab. Erst nach einer
-separaten Freigabe werden die übernommenen Inhalte öffentlich. Verwende nur
+schützt vor Spam. Die Redaktion holt Vorschläge bei Bedarf ab und prüft sie
+in privaten GitHub-Issues. Nach der Freigabe erfolgt die Veröffentlichung automatisch.
+**Übernommen** erscheint erst nach Bestätigung durch den signierten Pool. Verwende nur
 eigenes, weitergabefähiges Material ohne personenbezogene Daten.
 Spätere Änderungen bleiben lokal erhalten.
 
