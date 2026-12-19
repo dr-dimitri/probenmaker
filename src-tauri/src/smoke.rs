@@ -1,14 +1,14 @@
 //! Only compiled for the debug smoke test. No test RPCs in the application.
-use std::{process, thread, time::Duration};
-use tauri::{webview::PageLoadEvent, Builder, Runtime};
+use std::{path::PathBuf, process, thread, time::Duration};
+use tauri::{webview::PageLoadEvent, Builder, Manager, Wry};
 
-pub fn install<R: Runtime>(builder: Builder<R>) -> Builder<R> {
+pub fn install(builder: Builder<Wry>) -> Builder<Wry> {
     thread::spawn(|| {
         thread::sleep(Duration::from_secs(60));
         eprintln!("Desktop-Test: Zeitüberschreitung beim Start der WebView");
         process::exit(1);
     });
-    let offline = tauri::plugin::Builder::<R>::new("smoke")
+    let offline = tauri::plugin::Builder::<Wry>::new("smoke")
         .js_init_script(
             "Object.defineProperty(navigator, 'onLine', {value: false, configurable: true})",
         )
@@ -22,9 +22,15 @@ pub fn install<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         let view = view.clone();
         thread::spawn(move || loop {
             thread::sleep(Duration::from_millis(200));
-            view.eval_with_callback("window.desktopSmokeResult ?? null", |result| {
+            let app = view.app_handle().clone();
+            view.eval_with_callback("window.desktopSmokeResult === 4 ? (window.desktopSmokeResult = null, 4) : (window.desktopSmokeResult ?? null)", move |result| {
                 match result.as_str() {
                     "" | "null" => (),
+                    "4" => {
+                        // Same handoff as Finder and the single-instance callback.
+                        let folder = PathBuf::from(std::env::var_os("PROBENMAKER_TEST_DIR").unwrap());
+                        crate::shell::queue(&app, [folder.join("Äpfel und Birnen.probenmaker")]);
+                    }
                     "1" | "2" | "3" => {
                         println!("DESKTOP_SMOKE_OK_{result}");
                         process::exit(0);

@@ -80,6 +80,12 @@ void (async () => {
   button('Speichern').click()
   await until('Datei gespeichert', () => find('.save-status').textContent === 'Gespeichert')
   button('Neue Probe').click()
+  await until('Datei schließen', () => find('#entwurf .empty button'))
+  window.desktopSmokeResult = 4
+  await until('Datei im laufenden Fenster öffnen', () => cards().length === 2 &&
+    find('#entwurf input[maxlength="100"]').value === 'Apfelprobe' &&
+    cards()[0].querySelector('input[type=number]').value === '7')
+  button('Neue Probe').click()
   await until('Leere Probe laden', () => find('#entwurf .empty button'))
   const probe = { subjectId: 'mathematik', title: 'Äpfel und Birnen', date: '', sections: [], template: 'duplex' }
   const data = JSON.stringify({ format: 'probenmaker', version: 2, grade: 1, probe })

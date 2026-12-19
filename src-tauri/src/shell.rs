@@ -110,7 +110,7 @@ pub fn take_documents(
     pending.take(&documents, &db)
 }
 
-fn queue(app: &AppHandle, paths: impl IntoIterator<Item = PathBuf>) {
+pub(crate) fn queue(app: &AppHandle, paths: impl IntoIterator<Item = PathBuf>) {
     if app.state::<Pending>().push(paths) {
         let _ = app.emit_to("main", "desktop-action", "files");
     }
