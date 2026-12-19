@@ -14,6 +14,7 @@ interface FileInfo {
 interface Folder {
   root: string
   paths: string[]
+  grantWarning?: boolean
   missing: boolean
 }
 
@@ -21,6 +22,7 @@ export interface LibraryState {
   root: string
   missing: boolean
   unreadable: string[]
+  warning?: boolean
 }
 
 export const libraryState: LibraryState = { root: '', missing: false, unreadable: [] }
@@ -95,7 +97,7 @@ export async function importDocuments(paths: string[]) {
 
 export function createDocumentStore(): ProbeStore {
   async function listProbes() {
-    const { root, paths, missing } = await command<Folder>('list_files')
+    const { root, paths, missing, grantWarning } = await command<Folder>('list_files')
     const records: SavedProbe[] = []
     const unreadable: string[] = []
     const index = new Map<string, { revision: string; text: string }>()
@@ -116,12 +118,14 @@ export function createDocumentStore(): ProbeStore {
         records.push({ ...saved, searchText: index.get(path)!.text })
       } catch { unreadable.push(path) }
     }
+    let warning = grantWarning
     if (!missing) {
       const present = new Set(paths)
       for (const key of index.keys()) if (!present.has(key)) index.delete(key)
-      await setSetting('index', JSON.stringify([...index]))
+      try { await setSetting('index', JSON.stringify([...index])) }
+      catch { warning = true }
     }
-    Object.assign(libraryState, { root, missing, unreadable })
+    Object.assign(libraryState, { root, missing, unreadable, warning })
     return records.sort((a, b) => b.updatedAt - a.updatedAt)
   }
 

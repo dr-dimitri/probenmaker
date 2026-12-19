@@ -31,7 +31,9 @@ pub fn install<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             thread::sleep(Duration::from_millis(200));
             view.eval_with_callback("window.desktopSmokeResult ?? null", |result| {
                 match result.as_str() {
-                    "null" => (),
+                    // WebView2 can lose the current JS context during the
+                    // recovery reload. The watchdog still limits the wait.
+                    "" | "null" => (),
                     "true" => {
                         println!("DESKTOP_SMOKE_OK");
                         process::exit(0);

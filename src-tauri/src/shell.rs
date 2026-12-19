@@ -1,4 +1,4 @@
-use crate::documents::Documents;
+use crate::{database::Database, documents::Documents};
 use std::{
     path::{Component, Path, PathBuf},
     sync::Mutex,
@@ -88,13 +88,13 @@ impl Pending {
         pending.len() != before
     }
 
-    fn take(&self, documents: &Documents) -> Vec<String> {
+    fn take(&self, documents: &Documents, db: &Database) -> Vec<String> {
         let paths = std::mem::take(&mut *self.0.lock().unwrap());
         paths
             .into_iter()
             .filter_map(|path| {
                 let name = path.to_str()?.to_owned();
-                documents.grant(path).ok()?;
+                documents.grant(path, db).ok()?;
                 Some(name)
             })
             .collect()
@@ -102,8 +102,12 @@ impl Pending {
 }
 
 #[tauri::command]
-pub fn take_documents(pending: State<'_, Pending>, documents: State<'_, Documents>) -> Vec<String> {
-    pending.take(&documents)
+pub fn take_documents(
+    pending: State<'_, Pending>,
+    documents: State<'_, Documents>,
+    db: State<'_, Database>,
+) -> Vec<String> {
+    pending.take(&documents, &db)
 }
 
 fn queue(app: &AppHandle, paths: impl IntoIterator<Item = PathBuf>) {
@@ -119,7 +123,11 @@ fn queue(app: &AppHandle, paths: impl IntoIterator<Item = PathBuf>) {
 
 fn arguments(cwd: &Path, args: impl IntoIterator<Item = PathBuf>) -> Vec<PathBuf> {
     // Both the first launch and the single-instance plugin include argv[0].
-    args.into_iter().skip(1).map(|p| cwd.join(p)).collect()
+    args.into_iter()
+        .skip(1)
+        .filter(|p| !p.as_os_str().as_encoded_bytes().starts_with(b"-"))
+        .map(|p| cwd.join(p))
+        .collect()
 }
 
 pub fn install(builder: Builder<Wry>) -> Builder<Wry> {
@@ -175,6 +183,7 @@ mod tests {
         let external = home.path().join("Rechnen mit Geld.probenmaker");
         let args = vec![
             PathBuf::from("editor"),
+            PathBuf::from("--flag=Probe.probenmaker"),
             PathBuf::from("Äpfel.probenmaker"),
             external.clone(),
         ];
@@ -190,10 +199,14 @@ mod tests {
         let root = home.path();
         let data = root.join("App");
         std::fs::create_dir(&data).unwrap();
+        let db = Database::open(&data.join("test.sqlite3")).unwrap();
         let documents = Documents::new(root.join("Proben"), data.clone(), true);
         let pending = Pending::default();
         let first = root.join("Zahlen 10.PROBENMAKER");
         let next = root.join("Äpfel.probenmaker");
+        for path in [&first, &next] {
+            std::fs::write(path, "{}").unwrap();
+        }
         assert!(!pending.push([
             root.join("Probe.probenmaker.json"),
             PathBuf::from("relativ.probenmaker"),
@@ -203,10 +216,14 @@ mod tests {
         assert!(!pending.push([first.clone()]));
         assert!(pending.push([next.clone()]));
         assert_eq!(
-            pending.take(&documents),
+            pending.take(&documents, &db),
             [first.to_str().unwrap(), next.to_str().unwrap()]
         );
-        assert!(pending.take(&documents).is_empty());
+        assert!(pending.take(&documents, &db).is_empty());
+        let persisted: Vec<PathBuf> =
+            serde_json::from_str(&db.setting("granted_paths").unwrap().unwrap()).unwrap();
+        assert_eq!(persisted.len(), 2);
+        assert!(persisted.contains(&first) && persisted.contains(&next));
         assert!(pending.push([first]));
     }
 }

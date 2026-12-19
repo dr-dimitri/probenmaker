@@ -129,6 +129,7 @@ export function DesktopLibrary({ initialRecent, records, loading, onRefresh, onN
       <FolderOpen size={18} /><span>{root}</span>
       <button className="icon-btn" title="Aktualisieren" disabled={blocked} onClick={onRefresh}><RefreshCw /></button>
     </div>
+    {libraryState.warning && <p role="alert" className="error">Die lokale Dateiliste konnte nicht gespeichert werden. Öffne fehlende Dateien beim nächsten Start erneut.</p>}
     {missing && <p role="alert" className="error">Der Probenordner ist nicht erreichbar. Verbinde das Laufwerk erneut oder wähle einen Ordner.</p>}
     {!!unreadable.length && <p role="alert" className="error">Nicht lesbar · {unreadable.join(', ')}</p>}
     {error && <p role="alert" className="error">{error}</p>}

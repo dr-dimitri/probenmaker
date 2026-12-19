@@ -34,11 +34,45 @@ fn extension(path: &Path, ext: &str) -> bool {
         .is_some_and(|s| s.eq_ignore_ascii_case(ext))
 }
 
+// Windows treats device names as reserved even when followed by an extension.
+fn device_name(name: &str) -> bool {
+    let first = name
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end()
+        .to_ascii_uppercase();
+    matches!(
+        first.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) || matches!(
+        first
+            .strip_prefix("COM")
+            .or_else(|| first.strip_prefix("LPT")),
+        Some("1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³")
+    )
+}
+
+fn valid_path(path: &Path) -> bool {
+    path.is_absolute()
+        && path.components().all(|component| match component {
+            Component::ParentDir => false,
+            // The drive letter is a Prefix, not a Normal component. A colon in
+            // a Normal component could refer to an NTFS alternate data stream.
+            Component::Normal(part) => part
+                .to_str()
+                .is_some_and(|part| !(part.contains(':') || cfg!(windows) && device_name(part))),
+            _ => true,
+        })
+}
+
 struct Library {
     root: PathBuf,
     data: PathBuf,
     first_use: bool,
     grants: BTreeSet<PathBuf>,
+    imports: BTreeSet<PathBuf>,
+    grant_warning: bool,
 }
 
 // Serialize checks and replacements across WebViews. Never hold this lock
@@ -53,6 +87,8 @@ impl Documents {
             data: data.canonicalize().unwrap_or(data),
             first_use,
             grants: BTreeSet::new(),
+            imports: BTreeSet::new(),
+            grant_warning: false,
         }))
     }
 
@@ -60,13 +96,14 @@ impl Documents {
         self.0.lock().map_err(|_| "io")
     }
 
-    pub fn grant(&self, path: PathBuf) -> Response<()> {
+    pub fn grant(&self, path: PathBuf, db: &Database) -> Response<()> {
         let mut library = self.lock()?;
-        if !path.is_absolute() || !(extension(&path, EXT) || extension(&path, "json")) {
-            return Err("denied");
+        library.check_input(&path)?;
+        if extension(&path, EXT) && !path.starts_with(&library.root) {
+            library.update_grants(db, None, Some(&path));
+        } else {
+            library.grants.insert(path);
         }
-        library.allowed_dir(path.parent().ok_or("invalid")?)?;
-        library.grants.insert(path);
         Ok(())
     }
 
@@ -78,7 +115,7 @@ impl Documents {
             self.lock()?.grants.extend(
                 paths
                     .into_iter()
-                    .filter(|path| path.is_absolute() && extension(path, EXT)),
+                    .filter(|path| valid_path(path) && extension(path, EXT)),
             );
         }
         Ok(())
@@ -96,19 +133,32 @@ impl Documents {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Listing {
     root: PathBuf,
     paths: BTreeSet<PathBuf>,
     missing: bool,
+    grant_warning: bool,
 }
 
 impl Library {
-    fn update_grants(
-        &mut self,
-        db: &Database,
-        old: Option<&Path>,
-        new: Option<&Path>,
-    ) -> Response<()> {
+    fn check_input(&self, path: &Path) -> Response<()> {
+        if !valid_path(path) || !(extension(path, EXT) || extension(path, "json")) {
+            return Err("denied");
+        }
+        self.allowed_dir(path.parent().ok_or("invalid")?)?;
+        regular(path).map(|_| ())
+    }
+
+    fn allow_read(&mut self, path: &Path) -> Response<()> {
+        if self.imports.remove(path) {
+            self.check_input(path)
+        } else {
+            self.check(path, false)
+        }
+    }
+
+    fn update_grants(&mut self, db: &Database, old: Option<&Path>, new: Option<&Path>) {
         if let Some(old) = old {
             self.grants.remove(old);
         }
@@ -120,8 +170,12 @@ impl Library {
             .iter()
             .filter(|path| extension(path, EXT) && !path.starts_with(&self.root))
             .collect();
-        let json = serde_json::to_string(&paths).map_err(|_| "invalid")?;
-        db.set("granted_paths", Some(&json)).map_err(|_| "io")
+        // A metadata failure does not undo an already committed file. Keep the
+        // new in-memory paths and retry the complete list on the next change.
+        self.grant_warning = match serde_json::to_string(&paths) {
+            Ok(json) => db.set("granted_paths", Some(&json)).is_err(),
+            Err(_) => true,
+        };
     }
 
     fn prepare_for_save(&mut self) -> Response<()> {
@@ -136,16 +190,20 @@ impl Library {
     }
 
     fn allowed_dir(&self, path: &Path) -> Response<()> {
-        if !fs::symlink_metadata(path).map_err(error)?.is_dir()
-            || path.canonicalize().map_err(error)?.starts_with(&self.data)
+        let directory = path.canonicalize().map_err(error)?;
+        if directory.starts_with(&self.data) || !fs::symlink_metadata(path).map_err(error)?.is_dir()
         {
+            return Err("denied");
+        }
+        #[cfg(all(debug_assertions, feature = "smoke", not(test)))]
+        if !directory.starts_with(self.data.parent().ok_or("denied")?) {
             return Err("denied");
         }
         Ok(())
     }
 
     fn check(&self, path: &Path, writing: bool) -> Response<()> {
-        if !path.is_absolute() || path.components().any(|c| c == Component::ParentDir) {
+        if !valid_path(path) {
             return Err("denied");
         }
         if !extension(path, EXT) && (writing || !extension(path, "json")) {
@@ -199,6 +257,7 @@ impl Library {
             root: self.root.clone(),
             paths,
             missing: !available && !self.first_use,
+            grant_warning: self.grant_warning,
         })
     }
 }
@@ -234,6 +293,7 @@ pub async fn list_files(documents: State<'_, Documents>) -> Response<Listing> {
 #[tauri::command]
 pub async fn choose_files(
     documents: State<'_, Documents>,
+    db: State<'_, Database>,
     multiple: bool,
 ) -> Response<Vec<PathBuf>> {
     let dialog = documents
@@ -246,8 +306,11 @@ pub async fn choose_files(
         dialog.pick_file().await.into_iter().collect()
     };
     let paths: Vec<_> = files.into_iter().map(|f| f.path().to_path_buf()).collect();
-    for path in &paths {
-        documents.grant(path.clone())?;
+    if multiple {
+        // Importing creates a managed copy. Only allow one read of the source.
+        documents.lock()?.imports = paths.iter().cloned().collect();
+    } else if let Some(path) = paths.first() {
+        documents.grant(path.clone(), &db)?;
     }
     Ok(paths)
 }
@@ -320,7 +383,7 @@ fn read(path: &Path) -> Response<Document> {
 
 #[tauri::command]
 pub async fn read_document(documents: State<'_, Documents>, path: PathBuf) -> Response<Document> {
-    documents.lock()?.check(&path, false)?;
+    documents.lock()?.allow_read(&path)?;
     read(&path)
 }
 
@@ -394,18 +457,24 @@ fn validate(data: &str) -> Response<()> {
 }
 
 // A suggested filename from the WebView can never supply a directory.
-fn stem(name: &str) -> Response<&str> {
+fn stem(name: &str) -> Response<String> {
     let name = name.trim();
     let base = match name.rsplit_once('.') {
         Some((base, suffix)) if suffix.eq_ignore_ascii_case(EXT) => base.trim(),
         _ => name,
     };
-    if base.trim_matches('.').is_empty()
-        || base.contains(['/', '\\', ':', '\0', '<', '>', '|', '?', '*', '"'])
+    let base = base.trim_end_matches(['.', ' ']);
+    if base.is_empty()
+        || base.chars().any(char::is_control)
+        || base.contains(['/', '\\', ':', '<', '>', '|', '?', '*', '"'])
     {
         return Err("invalid");
     }
-    Ok(base)
+    Ok(if device_name(base) {
+        format!("_{base}")
+    } else {
+        base.to_owned()
+    })
 }
 
 async fn destination(documents: &Documents, name: &str, ext: &str) -> Response<PathBuf> {
@@ -418,7 +487,7 @@ async fn destination(documents: &Documents, name: &str, ext: &str) -> Response<P
         .await
         .ok_or("cancelled")?;
     let path = file.path();
-    if !extension(path, ext) {
+    if !valid_path(path) || !extension(path, ext) {
         return Err("invalid");
     }
     documents
@@ -446,7 +515,7 @@ pub async fn write_document(
             Some(revision.as_deref().ok_or("stale")?),
         )?;
         if !path.starts_with(&library.root) {
-            library.update_grants(&db, None, Some(&path))?;
+            library.update_grants(&db, None, Some(&path));
         }
         return Ok(saved);
     }
@@ -455,7 +524,7 @@ pub async fn write_document(
     let path = destination(&documents, &name, EXT).await?;
     let mut library = documents.lock()?;
     let result = replace(&path, data.as_bytes(), current(&path)?.as_deref())?;
-    library.update_grants(&db, None, Some(&path))?;
+    library.update_grants(&db, None, Some(&path));
     Ok(result)
 }
 
@@ -483,7 +552,7 @@ impl Library {
         check_revision(&target, revision)?;
         check_revision(path, revision)?;
         fs::remove_file(path).map_err(error)?;
-        self.update_grants(db, Some(path), Some(&target))?;
+        self.update_grants(db, Some(path), Some(&target));
         Ok(saved)
     }
 
@@ -530,7 +599,8 @@ pub async fn delete_document(
     library.check(&path, true)?;
     check_revision(&path, &revision)?;
     fs::remove_file(&path).map_err(error)?;
-    library.update_grants(&db, Some(&path), None)
+    library.update_grants(&db, Some(&path), None);
+    Ok(())
 }
 
 #[tauri::command]
@@ -585,7 +655,7 @@ pub async fn export_document(
         .into_iter()
         .find(|ext| extension(Path::new(&name), ext))
         .ok_or("invalid")?;
-    stem(&name)?;
+    let name = stem(&name)?;
     let path = destination(&documents, &name, ext).await?;
     let bytes = STANDARD.decode(data).map_err(|_| "invalid")?;
     let _library = documents.lock()?;
@@ -601,6 +671,78 @@ mod tests {
         r#"{"format":"probenmaker","version":4,"grade":1,"probe":{"title":"Über Geld"}}"#;
     const TWO: &str =
         r#"{"format":"probenmaker","version":2,"grade":1,"probe":{"title":"Rechnen"}}"#;
+
+    #[test]
+    fn imports_allow_one_read_and_never_grant_write_or_library_access() {
+        let home = tempdir().unwrap();
+        let db = Database::open(&home.path().join("test.sqlite3")).unwrap();
+        let docs = Documents::new(home.path().join("Proben"), home.path().join("App"), true);
+        let mut library = docs.lock().unwrap();
+        let file = home.path().join("Extern.probenmaker");
+        let json = home.path().join("Extern.json");
+        for path in [&file, &json] {
+            fs::write(path, ONE).unwrap();
+            library.imports.insert(path.clone());
+        }
+        library.update_grants(&db, None, None);
+        assert_eq!(db.setting("granted_paths").unwrap().as_deref(), Some("[]"));
+        assert!(library.list().unwrap().paths.is_empty());
+        for path in [&file, &json] {
+            assert_eq!(library.check(path, true), Err("denied"));
+            assert!(library.allow_read(path).is_ok());
+            assert_eq!(library.allow_read(path), Err("denied"));
+        }
+    }
+
+    #[test]
+    fn metadata_failure_does_not_invalidate_a_committed_rename() {
+        let home = tempdir().unwrap();
+        let db = Database::open(&home.path().join("test.sqlite3")).unwrap();
+        let docs = Documents::new(home.path().join("Proben"), home.path().join("App"), true);
+        let file = home.path().join("Alt.probenmaker");
+        let stamp = replace(&file, ONE.as_bytes(), None).unwrap();
+        docs.grant(file.clone(), &db).unwrap();
+        db.0.lock()
+            .unwrap()
+            .pragma_update(None, "query_only", true)
+            .unwrap();
+        let mut library = docs.lock().unwrap();
+        let renamed = library.rename(&db, &file, &stamp.revision, "Neu").unwrap();
+        assert!(library.list().unwrap().grant_warning);
+        assert!(library.check(&renamed.path, true).is_ok());
+        assert!(library.check(&file, true).is_err());
+        assert_eq!(read(&renamed.path).unwrap().data, ONE);
+        db.0.lock()
+            .unwrap()
+            .pragma_update(None, "query_only", false)
+            .unwrap();
+        library.update_grants(&db, None, None);
+        assert!(!library.list().unwrap().grant_warning);
+        let paths: Vec<PathBuf> =
+            serde_json::from_str(&db.setting("granted_paths").unwrap().unwrap()).unwrap();
+        assert_eq!(paths, [renamed.path]);
+    }
+
+    #[test]
+    fn imports_and_renames_use_portable_filenames() {
+        let home = tempdir().unwrap();
+        let db = Database::open(&home.path().join("test.sqlite3")).unwrap();
+        let root = home.path().join("Proben");
+        let docs = Documents::new(root.clone(), home.path().join("App"), true);
+        let mut library = docs.lock().unwrap();
+        let file = library.import("con.Titel.probenmaker", ONE).unwrap();
+        assert_eq!(file.path, root.join("_con.Titel.probenmaker"));
+        let renamed = library
+            .rename(&db, &file.path, &file.revision, "LPT1")
+            .unwrap();
+        assert_eq!(renamed.path, root.join("_LPT1.probenmaker"));
+        assert_eq!(read(&renamed.path).unwrap().data, ONE);
+        assert_eq!(stem("NUL").unwrap(), "_NUL");
+        assert_eq!(stem("Com²").unwrap(), "_Com²");
+        assert_eq!(stem("Komma").unwrap(), "Komma");
+        assert!(stem("A\nB").is_err());
+        assert!(library.check(&root.join("A:B.probenmaker"), true).is_err());
+    }
 
     #[test]
     fn default_folder_is_ready_for_the_first_save_dialog() {
@@ -624,12 +766,10 @@ mod tests {
         let file = home.path().join("Rechnen.probenmaker");
         let json = home.path().join("Sammlung.json");
         let docs = Documents::new(root.clone(), data.clone(), true);
-        docs.grant(json.clone()).unwrap();
+        fs::write(&json, "{}").unwrap();
+        docs.grant(json.clone(), &db).unwrap();
         let saved = replace(&file, ONE.as_bytes(), None).unwrap();
-        docs.lock()
-            .unwrap()
-            .update_grants(&db, None, Some(&file))
-            .unwrap();
+        docs.lock().unwrap().update_grants(&db, None, Some(&file));
         let reopened = Documents::new(root.clone(), data.clone(), true);
         reopened.restore(&db).unwrap();
         let mut library = reopened.lock().unwrap();
@@ -650,9 +790,7 @@ mod tests {
             library.list().unwrap().paths,
             BTreeSet::from([renamed.path.clone()])
         );
-        library
-            .update_grants(&db, Some(&renamed.path), None)
-            .unwrap();
+        library.update_grants(&db, Some(&renamed.path), None);
         assert_eq!(db.setting("granted_paths").unwrap().as_deref(), Some("[]"));
     }
 
@@ -752,7 +890,8 @@ mod tests {
                 BTreeSet::from([inside.clone()])
             );
         }
-        documents.grant(outside.clone()).unwrap();
+        let db = Database::open(&home.path().join("test.sqlite3")).unwrap();
+        documents.grant(outside.clone(), &db).unwrap();
         let mut library = documents.lock().unwrap();
         library.grants.insert(json.clone());
         assert!(library.check(&outside, false).is_ok());
@@ -801,8 +940,9 @@ mod tests {
         fs::create_dir(&data).unwrap();
         let nested = data.join("Privat.probenmaker");
         fs::write(&nested, ONE).unwrap();
+        let db = Database::open(&data.join("test.sqlite3")).unwrap();
         let documents = Documents::new(home.path().into(), data, false);
-        assert_eq!(documents.grant(nested.clone()), Err("denied"));
+        assert_eq!(documents.grant(nested.clone(), &db), Err("denied"));
         let library = documents.lock().unwrap();
         assert!(library.list().unwrap().paths.is_empty());
         assert_eq!(library.check(&nested, false), Err("denied"));
