@@ -29,30 +29,44 @@ void (async () => {
     throw new Error('Keine eingebettete App: ' + location.href)
   const { invoke } = window.__TAURI_INTERNALS__
   if (!crypto.subtle) throw new Error('Web Crypto fehlt')
+  async function waitForSnapshot(check) {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 50))
+      const saved = await invoke('get_setting', { key: 'recovery' })
+      if (saved && check(JSON.parse(saved))) return
+    }
+    throw new Error('Entwurf nicht lokal gesichert')
+  }
   const previous = await invoke('get_setting', { key: 'recovery' })
-  if (previous) {
-    await until('Wiederherstellung anbieten', () => find('dialog[open] #desktop-title'))
-    find('dialog[open] .btn.primary').click()
-    await until('Entwurf und Punkte wiederherstellen', () => cards().length === 10 &&
-      cards()[8].querySelector('input[type=number]').value === '9')
-    window.desktopSmokeResult = true
+  if (!previous) {
+    const title = find('#entwurf input[maxlength="100"]')
+    await until('Datei beim Start öffnen', () => title?.value === 'Apfelprobe' && cards().length === 2)
+    if (cards()[0].querySelector('input[type=number]').value !== '7' || !find('.break-choice input:checked'))
+      throw new Error('Punkte oder Umbruch fehlen')
+    button('Vorschau').click()
+    await until('Bild und Schreibfläche auf zwei A4-Seiten', () => {
+      const sheets = document.querySelectorAll('dialog.preview[open] .paper')
+      return sheets.length === 2 && sheets[0].querySelector('image') &&
+        sheets[0].textContent.includes('Zeichne das Symbol nach.') &&
+        sheets[1].textContent.includes('/7') && sheets[1].querySelectorAll('line').length > 8
+    })
+    find('[aria-label="Vorschau schließen"]').click()
+    input(cards()[0].querySelector('input[type=number]'), '8')
+    await waitForSnapshot(snapshot => snapshot.path && snapshot.probe.sections[0]?.points === 8)
+    window.desktopSmokeResult = 1
     return
   }
-  const title = find('#entwurf input[maxlength="100"]')
-  await until('Datei beim Start öffnen', () => title?.value === 'Apfelprobe' && cards().length === 2)
-  if (cards()[0].querySelector('input[type=number]').value !== '7' || !find('.break-choice input:checked'))
-    throw new Error('Punkte oder Umbruch fehlen')
-  button('Vorschau').click()
-  await until('Bild und Schreibfläche auf zwei A4-Seiten', () => {
-    const sheets = document.querySelectorAll('dialog.preview[open] .paper')
-    return sheets.length === 2 && sheets[0].querySelector('image') &&
-      sheets[0].textContent.includes('Zeichne das Symbol nach.') &&
-      sheets[1].textContent.includes('/7') && sheets[1].querySelectorAll('line').length > 8
-  })
-  find('[aria-label="Vorschau schließen"]').click()
-  input(title, 'Änderung')
-  await until('Titel ändern', () => find('.save-status').textContent === 'Nicht gespeichert')
-  input(title, 'Apfelprobe')
+  await until('Wiederherstellung anbieten', () => find('dialog[open] #desktop-title'))
+  find('dialog[open] .btn.primary').click()
+  if (!JSON.parse(previous).path) {
+    await until('Unbenannten Entwurf wiederherstellen', () => cards().length === 10 &&
+      cards()[8].querySelector('input[type=number]').value === '9')
+    window.desktopSmokeResult = 3
+    return
+  }
+  await until('Dateibezug und Punkte wiederherstellen', () => button('Speichern unter …') &&
+    cards().length === 2 && cards()[0].querySelector('input[type=number]').value === '8')
+  input(cards()[0].querySelector('input[type=number]'), '7')
   await until('Datei speichern', () => !button('Speichern').disabled)
   button('Speichern').click()
   await until('Datei gespeichert', () => find('.save-status').textContent === 'Gespeichert')
@@ -103,13 +117,6 @@ void (async () => {
   await until('Schreibfläche einfügen', () => cards().length === 10)
   find('#entwurf .panel-head button:last-child').click()
   await until('PDF und Vorschau erzeugen', () => find('dialog.preview[open] .paper text'))
-  for (let attempt = 0; attempt < 100; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, 50))
-    const saved = await invoke('get_setting', { key: 'recovery' })
-    if (saved && JSON.parse(saved).probe.sections.length === 10) {
-      location.reload()
-      return
-    }
-  }
-  throw new Error('Entwurf nicht lokal gesichert')
+  await waitForSnapshot(snapshot => !snapshot.path && snapshot.probe.sections.length === 10)
+  window.desktopSmokeResult = 2
 })().catch(error => { window.desktopSmokeResult = String(error) })

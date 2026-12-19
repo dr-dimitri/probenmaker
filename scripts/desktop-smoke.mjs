@@ -27,13 +27,19 @@ const webExport = JSON.parse(readFileSync('verification/tauschprobe.probenmaker'
 // skipped write distinguishable from a successful round trip.
 const input = JSON.stringify(webExport)
 writeFileSync(sample, input)
-const { status, error, stdout } = spawnSync('cargo', [
-  'run', '--locked', '--manifest-path', 'src-tauri/Cargo.toml', '--features', 'custom-protocol,smoke', '--', sample,
-], { env, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
-if (stdout) process.stdout.write(stdout)
-if (error) throw error
-if (status !== 0) process.exit(status ?? 1)
-if (!stdout.includes('DESKTOP_SMOKE_OK')) throw new Error('Desktop-Test wurde vorzeitig beendet')
+// Each process exits directly after the last SQLite write. No close handler
+// or live WebView can carry the draft across these starts.
+for (const stage of [1, 2, 3]) {
+  const { status, error, stdout } = spawnSync('cargo', [
+    'run', '--locked', '--manifest-path', 'src-tauri/Cargo.toml', '--features', 'custom-protocol,smoke',
+    '--', ...stage === 1 ? [sample] : [],
+  ], { env, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })
+  if (stdout) process.stdout.write(stdout)
+  if (error) throw error
+  if (status !== 0) process.exit(status ?? 1)
+  assert.ok(stdout.includes('DESKTOP_SMOKE_OK_' + stage), 'Unerwarteter Desktop-Teststand')
+  if (stage === 1) assert.equal(readFileSync(sample, 'utf8'), input)
+}
 const output = readFileSync(sample, 'utf8')
 assert.notEqual(output, input, 'Die Desktop-App hat die Probe nicht neu gespeichert')
 assert.deepEqual(JSON.parse(output), webExport)

@@ -49,7 +49,9 @@ Der veröffentlichte Aufgabenpool und die Prüfung seiner Signaturen bleiben ide
 - `npm run test:release-rules` prüft die Auslöser, erlaubten Paketformate und Dateinamen mit synthetischen Testdaten.
 - `npm run test:desktop` prüft die Desktop-Oberfläche mit simulierten Betriebssystemzugriffen in Chromium und WebKit, darunter Speichern, Konflikte, Wiederherstellung und A4-Seiten.
 - `cargo test --locked --manifest-path src-tauri/Cargo.toml` prüft den nativen Code mit temporären Dateien und SQLite-Datenbanken.
-- `npm run desktop:smoke` öffnet das echte Systemfenster im Debug-Profil. Der Test verwendet eine temporäre Datei mit Umlauten, prüft die Dateizugriffe, erzeugt eine Vorschau und lädt den Entwurf nach einem Neustart der WebView aus der lokalen Sicherung.
+- `npm run desktop:smoke` startet das echte Systemfenster dreimal im selben temporären Debug-Profil. Der Test beendet den Prozess zweimal ohne Schließen-Dialog. Er stellt Änderungen an einer bestehenden Datei und einen neuen Entwurf aus SQLite wieder her.
+
+Die Testdatei `verification/tauschprobe.probenmaker` stammt aus einem Browserexport. Beide Systemfenster und beide Browser prüfen denselben Auftrag mit eigenem Bild, sieben Punkten und einer Schreibfläche nach einem Seitenumbruch. Nach dem Speichern muss der vollständige JSON-Inhalt in jedem System mit der Vorlage übereinstimmen.
 
 Die [Desktop-Prüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/desktop.yml) läuft bei Push und Pull Request auf Windows x64 und macOS arm64. Die Web- und Desktop-Oberflächentests laufen in der [Freigabeprüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/checks.yml). Ein erfolgreicher Lauf baut keine Installationspakete.
 
