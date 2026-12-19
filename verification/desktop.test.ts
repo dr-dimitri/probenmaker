@@ -45,6 +45,22 @@ test('Speichern unter lässt sich abbrechen und trennt Kopie und Original', asyn
   await expect(points).toHaveValue('7')
 })
 
+test('bei gleichem Titel verhindert auch der zweite Speicherversuch einen Datenverlust', async ({ page }) => {
+  const host = await desktop(page)
+  await save(page, 'Übung 1')
+  host.externalEdit(original, 'Fremder Stand')
+  await page.getByRole('button', { name: /Beispiel mit 8/ }).click()
+  const button = page.getByRole('button', { name: 'Speichern', exact: true })
+  await button.click()
+  await expect(page.getByRole('alert')).toContainText('außerhalb')
+  host.writeError = 'exists'
+  await button.click()
+  await expect(page.getByRole('alert')).toContainText('neuen Namen')
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+  await expect(page.locator('.draft-card')).toHaveCount(8)
+  expect(host.title(original)).toBe('Fremder Stand')
+})
+
 test('ein externer Schreibvorgang bleibt beim Speichern als Kopie erhalten', async ({ page }) => {
   const host = await desktop(page)
   await save(page, 'Übung 1')

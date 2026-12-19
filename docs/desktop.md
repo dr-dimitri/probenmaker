@@ -14,7 +14,7 @@ Für beide Systeme werden Node.js ab 22.18, npm und aktuelles stabiles Rust mit 
 
 ## Proben speichern und übertragen
 
-Beim ersten Speichern wählst du im Systemdialog eine Datei mit der Endung `.probenmaker`. Weitere Änderungen speicherst du in derselben Datei. „Speichern unter …“ legt eine eigene Fassung am gewählten Ort an. Die Datei enthält die Aufgaben, Bilder, Punkte, Schreibflächen und Seitenumbrüche. Eine später geänderte Poolaufgabe verändert eine gespeicherte Probe nicht.
+Beim ersten Speichern wählst du im Systemdialog eine neue Datei mit der Endung `.probenmaker`. Weitere Änderungen speicherst du in derselben Datei. „Speichern unter …“ legt eine eigene Fassung am gewählten Ort an. Wähle dafür einen freien Dateinamen. Auch bei unverändertem Titel bleibt das Original erhalten. Die Datei enthält die Aufgaben, Bilder, Punkte, Schreibflächen und Seitenumbrüche. Eine später geänderte Poolaufgabe verändert eine gespeicherte Probe nicht.
 
 Unter **Meine Proben → Ordner wählen** bestimmst du, welchen Ordner die App samt Unterordnern durchsucht. Als Ausgangspunkt dient der Ordner Probenmaker in deinen Dokumenten. Du kannst einen lokal verfügbaren synchronisierten Ordner wählen. Warte vor dem Wechsel des Rechners, bis der Synchronisationsdienst die Datei vollständig übertragen hat. Vermeide gleichzeitiges Bearbeiten. Wenn sich der gespeicherte Stand inzwischen geändert hat, kannst du deine Arbeit als Kopie sichern.
 

@@ -109,7 +109,9 @@ export function App() {
       return await operation() !== false
     } catch (reason) {
       if (reason instanceof StorageCancelled) return false
-      if (reason instanceof StaleProbeError) {
+      if (desktop && reason === 'exists') {
+        setError('Diese Datei ist schon vorhanden. Wähle zum Speichern der Kopie einen neuen Namen.')
+      } else if (reason instanceof StaleProbeError) {
         const conflict = desktop ? 'Die Datei wurde außerhalb der App geändert oder entfernt. ' : 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. '
         if (action === 'save') {
           setRecord(undefined)

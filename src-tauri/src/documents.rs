@@ -519,16 +519,39 @@ pub async fn write_document(
         }
         return Ok(saved);
     }
-    let name = format!("{}.{EXT}", stem(&name)?);
-    documents.lock()?.prepare_for_save()?;
+    // A copy has no trusted revision, even if a save panel confirms an
+    // existing name. Only a document opened with its revision can be replaced.
+    let name = {
+        let mut library = documents.lock()?;
+        library.prepare_for_save()?;
+        library.suggest(&name)?
+    };
     let path = destination(&documents, &name, EXT).await?;
     let mut library = documents.lock()?;
-    let result = replace(&path, data.as_bytes(), current(&path)?.as_deref())?;
+    let result = save_new(&path, &data)?;
     library.update_grants(&db, None, Some(&path));
     Ok(result)
 }
 
+fn save_new(path: &Path, data: &str) -> Response<Stamp> {
+    replace(path, data.as_bytes(), None).map_err(|reason| match reason {
+        "stale" => "exists",
+        other => other,
+    })
+}
+
 impl Library {
+    fn suggest(&self, name: &str) -> Response<String> {
+        let base = stem(name)?;
+        for i in 1..=10000 {
+            let name = numbered_name(&base, i);
+            if !self.root.join(&name).exists() {
+                return Ok(name);
+            }
+        }
+        Err("io")
+    }
+
     fn rename(
         &mut self,
         db: &Database,
@@ -562,12 +585,7 @@ impl Library {
         self.prepare_for_save()?;
         let rev = digest(data.as_bytes());
         for i in 1..=10000 {
-            let suffix = if i == 1 {
-                String::new()
-            } else {
-                format!(" ({i})")
-            };
-            let path = self.root.join(format!("{base}{suffix}.{EXT}"));
+            let path = self.root.join(numbered_name(&base, i));
             self.check(&path, true)?;
             match current(&path)? {
                 Some(hash) if hash == rev => return Ok(stamp(&path, rev, &regular(&path)?)),
@@ -576,6 +594,14 @@ impl Library {
             }
         }
         Err("io")
+    }
+}
+
+fn numbered_name(base: &str, index: usize) -> String {
+    if index == 1 {
+        format!("{base}.{EXT}")
+    } else {
+        format!("{base} ({index}).{EXT}")
     }
 }
 
@@ -671,6 +697,24 @@ mod tests {
         r#"{"format":"probenmaker","version":4,"grade":1,"probe":{"title":"Über Geld"}}"#;
     const TWO: &str =
         r#"{"format":"probenmaker","version":2,"grade":1,"probe":{"title":"Rechnen"}}"#;
+
+    #[test]
+    fn copies_with_unchanged_title_cannot_replace_the_original() {
+        let home = tempdir().unwrap();
+        let docs = Documents::new(home.path().to_owned(), home.path().join("App"), false);
+        let original = home.path().join("Über Geld.probenmaker");
+        fs::write(&original, ONE).unwrap();
+        let name = docs
+            .lock()
+            .unwrap()
+            .suggest("Über Geld.probenmaker")
+            .unwrap();
+        assert_eq!(name, "Über Geld (2).probenmaker");
+        assert_eq!(save_new(&original, TWO).err(), Some("exists"));
+        let saved = save_new(&home.path().join(name), TWO).unwrap();
+        assert_eq!(fs::read_to_string(original).unwrap(), ONE);
+        assert_eq!(fs::read_to_string(saved.path).unwrap(), TWO);
+    }
 
     #[test]
     fn imports_allow_one_read_and_never_grant_write_or_library_access() {
