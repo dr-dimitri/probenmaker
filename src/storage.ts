@@ -2,11 +2,15 @@ import { active, edit, emptyEntry } from './sync/state'
 import { merge } from './sync/merge'
 import { hash } from './sync/contract'
 import type { Task } from './tasks/schema'
+import { createDocumentStore } from './storage/documents'
+import { createDesktopPool } from './storage/desktopPool'
 import { createWebStore } from './storage/web'
 
 export * from './storage/contracts'
 
-const store = createWebStore()
+const store = import.meta.env.MODE === 'desktop'
+  ? { ...createDocumentStore(), ...createDesktopPool() }
+  : createWebStore()
 export const { listProbes, saveProbe, removeProbe } = store
 export const { readPool, writePool, watchTasks, acquire, release } = store
 

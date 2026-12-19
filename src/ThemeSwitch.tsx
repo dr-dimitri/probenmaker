@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState } from 'react'
+import { getSetting, setSetting } from './storage/desktopPool'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import type { Design } from './design/DesignPicker'
 
@@ -10,7 +11,9 @@ const modes = [
 ] as const
 type Mode = typeof modes[number]['value']
 
+const desktop = import.meta.env.MODE === 'desktop'
 function savedMode(): Mode {
+  if (desktop) return 'system'
   try {
     const saved = localStorage.getItem(storageKey)
     if (saved === 'light' || saved === 'dark') return saved
@@ -22,6 +25,13 @@ function savedMode(): Mode {
 
 export function ThemeSwitch({ design }: { design: Design }) {
   const [mode, setMode] = useState(savedMode)
+  const chosen = useRef(false)
+  useLayoutEffect(() => {
+    if (!desktop) return
+    void getSetting(storageKey).then(saved => {
+      if (!chosen.current && (saved === 'light' || saved === 'dark')) setMode(saved)
+    }).catch(() => {})
+  }, [])
 
   useLayoutEffect(() => {
     const system = window.matchMedia('(prefers-color-scheme: dark)')
@@ -41,7 +51,12 @@ export function ThemeSwitch({ design }: { design: Design }) {
   }, [mode, design])
 
   function choose(next: Mode) {
+    chosen.current = true
     setMode(next)
+    if (desktop) {
+      void setSetting(storageKey, next).catch(() => {})
+      return
+    }
     try {
       localStorage.setItem(storageKey, next)
     } catch {

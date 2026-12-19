@@ -4,6 +4,8 @@ import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
 import { ChangesDialog } from './tasks/ChangesDialog'
+import { DesktopLibrary } from './DesktopLibrary'
+import { openDocument, selectDocuments } from './storage/documents'
 import { Library } from './Library'
 import { watchDelivery } from './sync/delivery'
 import { watchUpdates } from './sync/update'
@@ -19,6 +21,8 @@ import { addTask, newExam, subjectOf, withTitle, type Probe } from './probe'
 import { draftForSubject, mergePool, updatedCopy, type TaskPool } from './tasks/catalog'
 import { listProbes, removeProbe, saveProbe, StaleProbeError, StorageCancelled, watchTasks, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
+
+const desktop = import.meta.env.MODE === 'desktop'
 
 export function App() {
   const [design, setDesign] = useState(initialDesign)
@@ -90,7 +94,7 @@ export function App() {
     } catch (reason) {
       if (reason instanceof StorageCancelled) return
       if (reason instanceof StaleProbeError) {
-        const conflict = 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. '
+        const conflict = desktop ? 'Die Datei wurde außerhalb der App geändert oder entfernt. ' : 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. '
         if (action === 'save') {
           setRecord(undefined)
           setDirty(true)
@@ -99,7 +103,9 @@ export function App() {
           setError(conflict + 'Öffne „Meine Proben“ erneut, um den aktuellen Stand zu sehen.')
         }
       } else {
-        setError('Zugriff auf den lokalen Speicher fehlgeschlagen. Prüfe den freien Speicher und die Browsereinstellungen.')
+        setError(desktop
+          ? 'Dateizugriff fehlgeschlagen. Prüfe Dateiformat, Speicherort und Zugriffsrechte.'
+          : 'Zugriff auf den lokalen Speicher fehlgeschlagen. Prüfe den freien Speicher und die Browsereinstellungen.')
       }
     } finally {
       setBusy(false)
@@ -136,9 +142,19 @@ export function App() {
     setError('')
   }
 
-  function save() {
+  function openFile(path?: string, copy = false) {
+    void accessStorage('list', async () => {
+      const file = path ?? (await selectDocuments(false))[0]
+      if (!file) return
+      const next = await openDocument(file)
+      if (file.toLowerCase().endsWith('.json')) startDraft(next.probe)
+      else open(next, copy)
+    })
+  }
+
+  function save(asCopy = false) {
     void accessStorage('save', async () => {
-      const saved = await saveProbe(withTitle(probe), record)
+      const saved = await saveProbe(withTitle(probe), asCopy ? undefined : record)
       setProbe(saved.probe)
       setRecord(saved)
       setDirty(false)
@@ -146,7 +162,7 @@ export function App() {
   }
 
   function remove(saved: SavedProbe) {
-    if (!confirm('„' + saved.probe.title + '“ dauerhaft aus diesem Browser löschen?')) return
+    if (!confirm(desktop ? 'Datei „' + saved.id + '“ dauerhaft löschen?' : '„' + saved.probe.title + '“ dauerhaft aus diesem Browser löschen?')) return
     void accessStorage('delete', async () => {
       await removeProbe(saved)
       setRecords(records.filter(s => s.id !== saved.id))
@@ -204,13 +220,15 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
-        {import.meta.env.MODE !== 'desktop' && <AppUpdate dirty={dirty} busy={busy || printing} />}
+        {!desktop && <AppUpdate dirty={dirty} busy={busy || printing} />}
         {poolError && <p className="error" role="alert">
           Der lokale Aufgabenpool ist nicht erreichbar. Eigene Aufgaben und geänderte Aufträge können fehlen.
           Prüfe die Browsereinstellungen und lade die Seite neu.
         </p>}
         {error && <p className="error" role="alert">{error}</p>}
         {library ? (
+          desktop ? <DesktopLibrary records={records} loading={busy} onDelete={remove} onRefresh={showLibrary}
+            onNew={() => open()} onOpenFile={openFile} /> :
           <Library records={records} loading={busy} onOpen={open} onDelete={remove} onImport={startDraft} />
         ) : <>
           <div className="title-row">
@@ -228,7 +246,8 @@ export function App() {
               <button className="btn tool" onClick={() => setGenerating(true)} disabled={busy} aria-haspopup="dialog">
                 {design === 'original' ? <WandSparkles /> : <Shuffle />}Probengenerator
               </button>
-              <button className="btn" onClick={save} disabled={busy || (!!record && !dirty)}>
+              {desktop && record && <button className="btn" disabled={busy} onClick={() => save(true)}>Speichern unter …</button>}
+              <button className="btn" onClick={() => save()} disabled={busy || (!!record && !dirty)}>
                 <Save />{busy ? 'Speichert …' : 'Speichern'}
               </button>
               <button className="btn primary" onClick={() => print(false)} disabled={busy}>

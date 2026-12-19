@@ -1,5 +1,7 @@
 import { execSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 
 // Keep the smoke profile and services separate from the teacher's installation.
 const config = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'))
@@ -15,6 +17,9 @@ const env = {
 }
 
 execSync('npm run desktop:assets', { env, stdio: 'inherit' })
+const profile = mkdtempSync(join(tmpdir(), 'probenmaker-smoke-'))
+env.PROBENMAKER_TEST_DIR = profile
+process.on('exit', () => rmSync(profile, { recursive: true, force: true, maxRetries: 3 }))
 const { status, error, stdout } = spawnSync('cargo', [
   'run', '--locked', '--manifest-path', 'src-tauri/Cargo.toml', '--features', 'custom-protocol,smoke',
 ], { env, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' })

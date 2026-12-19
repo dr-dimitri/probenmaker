@@ -22,6 +22,21 @@ void (async () => {
   await until('Lokaler Aufgabenpool fehlt', () => find('.task-row') && !find('[role=alert]'))
   if (!['tauri://localhost', 'https://tauri.localhost'].includes(location.protocol + '//' + location.host))
     throw new Error('Keine eingebettete App: ' + location.href)
+  const { invoke } = window.__TAURI_INTERNALS__
+  const probe = { subjectId: 'mathematik', title: 'Äpfel und Birnen', date: '', sections: [], template: 'duplex' }
+  const data = JSON.stringify({ format: 'probenmaker', version: 2, grade: 1, probe })
+  const file = await invoke('import_document', { name: probe.title, data })
+  const listed = await invoke('list_files')
+  const read = await invoke('read_document', { path: file.path })
+  if (!listed.paths.includes(file.path) || read.data !== data || file.revision !== read.revision)
+    throw new Error('Datei konnte nicht wieder geladen werden')
+  const changed = await invoke('write_document', {
+    path: file.path, revision: file.revision, name: probe.title, data: data.replace('Birnen', 'Bananen'),
+  })
+  const rejected = await invoke('delete_document', { path: file.path, revision: file.revision })
+    .then(() => false, reason => reason === 'stale')
+  if (!rejected) throw new Error('Konflikt übersehen')
+  await invoke('delete_document', { path: file.path, revision: changed.revision })
   const root = document.documentElement
   for (const design of ['original', 'schulheft', 'farbkasten', 'werkbank']) {
     const select = find('select[aria-label="Design"]')

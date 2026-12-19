@@ -6,6 +6,7 @@ export interface SavedProbe {
   updatedAt: number
   probe: Probe
   revision?: string
+  searchText?: string
 }
 
 export class StaleProbeError extends Error {}

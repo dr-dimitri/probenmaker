@@ -1,3 +1,4 @@
+import { collection } from './collection'
 import { useEffect, useRef, useState } from 'react'
 import { Copy, FileDown, FileText, FileUp, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react'
 import { download, FileButton } from './fileAccess'
@@ -39,14 +40,18 @@ export function Library({ records, loading, onOpen, onDelete, onImport }: Props)
     <div className="title-row">
       <h1>Meine Proben</h1>
       <div className="toolbar">
-        <FileButton onFile={importFile}><FileUp />Datei öffnen</FileButton>
+        {!!records.length && <button className="btn" disabled={loading} onClick={() => {
+          try { void download(collection(records)) }
+          catch { window.alert('Die Sammlung ist zu groß. Sichere die Proben einzeln.') }
+        }}><FileDown />Alle Proben sichern</button>}
+        <FileButton accept=".probenmaker,.json,application/json" onFile={importFile}><FileUp />Datei öffnen</FileButton>
         <button className="btn primary" onClick={() => onOpen()}><Plus />Neue Probe</button>
       </div>
     </div>
     <div className="storage-note">
       <HardDrive size={18} />Die Proben sind nur in diesem Browser gespeichert. Für ein anderes Gerät kannst du sie als Datei sichern.
     </div>
-    {invalid && <p className="error mb-4" role="alert">Diese Datei lässt sich nicht öffnen. Wähle eine gültige Datei mit der Endung .probenmaker.json.</p>}
+    {invalid && <p className="error mb-4" role="alert">Diese Datei lässt sich nicht öffnen. Wähle eine gültige Datei mit der Endung .probenmaker oder .probenmaker.json.</p>}
     <section className="grid gap-3" aria-label="Gespeicherte Proben" aria-busy={loading}>
       {loading ? <p role="status">Proben werden geladen …</p> : records.length === 0 ?
         <div className="empty">
