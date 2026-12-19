@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import type { Subject } from '../curriculum/grade1'
-import { download } from '../files'
+import { download } from '../fileAccess'
 import { localId } from '../localId'
 import { saveTasks } from '../storage'
 import { SpaceSelect } from '../SpaceSelect'

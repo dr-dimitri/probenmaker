@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FileDown, FolderPlus, ListChecks, Send, X } from 'lucide-react'
-import { download } from '../files'
+import { download } from '../fileAccess'
 import type { Probe } from '../probe'
 import { listProbes, writePool } from '../storage'
 import { changedTasks, includeSaved, type TaskChoice } from '../sync/changes'

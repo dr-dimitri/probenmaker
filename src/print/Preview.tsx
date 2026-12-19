@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Download, X } from 'lucide-react'
-import { download } from '../files'
+import { download } from '../fileAccess'
 import { height, width, type Sheet } from './layout'
 import type { Printable } from './pdf'
 

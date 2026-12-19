@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy, FileDown, FileText, FileUp, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react'
-import { backup, download, readBackup } from './files'
+import { download, FileButton } from './fileAccess'
+import { backup, readBackup } from './files'
 import { subjectOf, type Probe } from './probe'
 import type { SavedProbe } from './storage'
 
@@ -15,8 +16,8 @@ interface Props {
 const modified = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
 
 export function Library({ records, loading, onOpen, onDelete, onImport }: Props) {
-  const fileInput = useRef<HTMLInputElement>(null)
   const pendingImport = useRef<File | undefined>(undefined)
+  useEffect(() => () => { pendingImport.current = undefined }, [])
   const [invalid, setInvalid] = useState(false)
 
   async function importFile(file?: File) {
@@ -26,9 +27,9 @@ export function Library({ records, loading, onOpen, onDelete, onImport }: Props)
     try {
       const probe = await readBackup(file)
       // Image decoding can finish after the teacher left the library or chose a different file.
-      if (fileInput.current && pendingImport.current === file) onImport(probe)
+      if (pendingImport.current === file) onImport(probe)
     } catch {
-      if (fileInput.current && pendingImport.current === file) setInvalid(true)
+      if (pendingImport.current === file) setInvalid(true)
     } finally {
       if (pendingImport.current === file) pendingImport.current = undefined
     }
@@ -38,11 +39,7 @@ export function Library({ records, loading, onOpen, onDelete, onImport }: Props)
     <div className="title-row">
       <h1>Meine Proben</h1>
       <div className="toolbar">
-        <input ref={fileInput} hidden type="file" accept=".json,application/json" onChange={event => {
-          void importFile(event.target.files?.[0])
-          event.target.value = ''
-        }} />
-        <button className="btn" onClick={() => fileInput.current?.click()}><FileUp />Datei öffnen</button>
+        <FileButton onFile={importFile}><FileUp />Datei öffnen</FileButton>
         <button className="btn primary" onClick={() => onOpen()}><Plus />Neue Probe</button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileDown, X } from 'lucide-react'
-import { download } from '../files'
+import { download } from '../fileAccess'
 import { writePool } from '../storage'
 import { differences, propose, storeProposal } from '../sync/patch'
 import { authorize, canSend, label, siteKey } from '../sync/delivery'

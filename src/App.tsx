@@ -11,12 +11,13 @@ import { ThemeSwitch } from './ThemeSwitch'
 import { DesignPicker, designs, initialDesign } from './design/DesignPicker'
 import { Brand } from './design/Brand'
 import { AppUpdate } from './AppUpdate'
-import { download, fitsBackup } from './files'
+import { download } from './fileAccess'
+import { fitsBackup } from './files'
 import { Preview } from './print/Preview'
 import type { Printable } from './print/pdf'
 import { addTask, newExam, subjectOf, withTitle, type Probe } from './probe'
 import { draftForSubject, mergePool, updatedCopy, type TaskPool } from './tasks/catalog'
-import { listProbes, removeProbe, saveProbe, StaleProbeError, watchTasks, type SavedProbe } from './storage'
+import { listProbes, removeProbe, saveProbe, StaleProbeError, StorageCancelled, watchTasks, type SavedProbe } from './storage'
 import type { Subject } from './curriculum/grade1'
 
 export function App() {
@@ -71,7 +72,7 @@ export function App() {
       const { makePdf } = await import('./print/pdf')
       const print = await makePdf(probe)
       if (showPreview) setPreview(print)
-      else download(print)
+      else await download(print)
     } catch (reason) {
       const message = reason instanceof RangeError
         ? reason.message : 'PDF konnte nicht erstellt werden. Bitte lade die Seite neu und versuche es erneut.'
@@ -87,6 +88,7 @@ export function App() {
     try {
       await operation()
     } catch (reason) {
+      if (reason instanceof StorageCancelled) return
       if (reason instanceof StaleProbeError) {
         const conflict = 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. '
         if (action === 'save') {

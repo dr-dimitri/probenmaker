@@ -8,16 +8,6 @@ import { sha, taskPath } from './sync/contract'
 export const maxSections = 250
 const maxBytes = 32 * 1024 * 1024
 
-export function download({ file, filename }: { file: Blob; filename: string }) {
-  const link = document.createElement('a')
-  link.download = filename
-  link.href = URL.createObjectURL(file)
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(link.href), 30_000)
-}
-
 export function filename(title: string, suffix: string) {
   return (title.replace(/[^\p{L}\p{N}._ -]+/gu, '-').replace(/^\.+/, '') || 'Probe') + suffix
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PencilLine, X } from 'lucide-react'
-import { download } from '../files'
+import { download } from '../fileAccess'
 import { StaleTaskError } from '../storage'
 import { maxPromptLength, taskSchema, type Task } from './schema'
 import { TaskArt } from './TaskArt'
