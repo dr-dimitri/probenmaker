@@ -4,13 +4,12 @@ import { hash } from './sync/contract'
 import type { Task } from './tasks/schema'
 import { createDocumentStore } from './storage/documents'
 import { createDesktopPool } from './storage/desktopPool'
-import { createWebStore } from './storage/web'
 
 export * from './storage/contracts'
 
 const store = import.meta.env.MODE === 'desktop'
   ? { ...createDocumentStore(), ...createDesktopPool() }
-  : createWebStore()
+  : (await import('./storage/web')).createWebStore()
 export const { listProbes, saveProbe, removeProbe } = store
 export const { readPool, writePool, watchTasks, acquire, release } = store
 
