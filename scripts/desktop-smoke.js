@@ -2,6 +2,11 @@
 void (async () => {
   const find = selector => document.querySelector(selector)
   const cards = () => [...document.querySelectorAll('#entwurf .draft-card')]
+  const button = label => [...document.querySelectorAll('button')].find(item => item.textContent.trim() === label)
+  function input(field, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value)
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }
   async function until(description, check) {
     for (let attempt = 0; attempt < 200; attempt++) {
       if (check()) return
@@ -33,7 +38,26 @@ void (async () => {
     window.desktopSmokeResult = true
     return
   }
-  await until('Datei beim Start öffnen', () => find('#entwurf input[maxlength="100"]')?.value === 'Apfelprobe')
+  const title = find('#entwurf input[maxlength="100"]')
+  await until('Datei beim Start öffnen', () => title?.value === 'Apfelprobe' && cards().length === 2)
+  if (cards()[0].querySelector('input[type=number]').value !== '7' || !find('.break-choice input:checked'))
+    throw new Error('Punkte oder Umbruch fehlen')
+  button('Vorschau').click()
+  await until('Bild und Schreibfläche auf zwei A4-Seiten', () => {
+    const sheets = document.querySelectorAll('dialog.preview[open] .paper')
+    return sheets.length === 2 && sheets[0].querySelector('image') &&
+      sheets[0].textContent.includes('Zeichne das Symbol nach.') &&
+      sheets[1].textContent.includes('/7') && sheets[1].querySelectorAll('line').length > 8
+  })
+  find('[aria-label="Vorschau schließen"]').click()
+  input(title, 'Änderung')
+  await until('Titel ändern', () => find('.save-status').textContent === 'Nicht gespeichert')
+  input(title, 'Apfelprobe')
+  await until('Datei speichern', () => !button('Speichern').disabled)
+  button('Speichern').click()
+  await until('Datei gespeichert', () => find('.save-status').textContent === 'Gespeichert')
+  button('Neue Probe').click()
+  await until('Leere Probe laden', () => find('#entwurf .empty button'))
   const probe = { subjectId: 'mathematik', title: 'Äpfel und Birnen', date: '', sections: [], template: 'duplex' }
   const data = JSON.stringify({ format: 'probenmaker', version: 2, grade: 1, probe })
   const file = await invoke('import_document', { name: probe.title, data })
@@ -68,8 +92,7 @@ void (async () => {
   drag(first.querySelector('.handle'), find('#entwurf'))
   await until('Aufgabe verschieben', () => cards()[8] === first)
   const points = first.querySelector('input[type=number]')
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(points, '9')
-  points.dispatchEvent(new Event('input', { bubbles: true }))
+  input(points, '9')
   const filter = find('select[aria-label="Thema filtern"]')
   filter.selectedIndex = 1
   filter.dispatchEvent(new Event('change', { bubbles: true }))

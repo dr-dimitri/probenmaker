@@ -1,5 +1,35 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
+import { PDFDocument } from 'pdf-lib'
+
+test('Dieselbe Tauschprobe behält Bild, Auftrag, Punkte, Schreibfläche und Umbruch', async ({ page }) => {
+  const file = 'verification/tauschprobe.probenmaker'
+  const source = JSON.parse(await readFile(file, 'utf8'))
+  await page.goto('./')
+  const library = page.getByRole('button', { name: 'Meine Proben' })
+  await library.click()
+  await page.locator('input[type=file]').setInputFiles(file)
+  await expect(page.getByLabel('Titel der Probe')).toHaveValue(source.probe.title)
+  await expect(page.locator('.draft-card input[type=number]').first()).toHaveValue('7')
+  await expect(page.getByLabel('Auf neuer Seite beginnen')).toBeChecked()
+  await page.getByRole('button', { name: 'Vorschau' }).click()
+  const sheets = page.locator('dialog.preview .paper')
+  await expect(sheets).toHaveCount(2)
+  await expect(sheets.first().locator('image')).toHaveCount(1)
+  await expect(sheets.first()).toContainText('Zeichne das Symbol nach.')
+  await expect(sheets.last()).toContainText('/7')
+  expect(await sheets.last().locator('line').count()).toBeGreaterThan(8)
+  const pdfDownload = page.waitForEvent('download')
+  await page.getByRole('dialog').getByRole('button', { name: 'PDF exportieren' }).click()
+  const pdf = await PDFDocument.load(await readFile(await (await pdfDownload).path()))
+  expect(pdf.getPageCount()).toBe(2)
+  await page.getByLabel('Vorschau schließen').click()
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click()
+  await library.click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: /als Datei sichern/ }).click()
+  expect(JSON.parse(await readFile(await (await download).path(), 'utf8'))).toEqual(source)
+})
 
 test('Alle Proben sichern überträgt beide Fassungen und die Web-App öffnet eine Desktop-Datei', async ({ page }) => {
   await page.goto('./')
