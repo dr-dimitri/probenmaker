@@ -1,6 +1,6 @@
 # Probenmaker auf dem Desktop
 
-Die Desktop-App nutzt denselben React-Editor wie die Web-App. Tauri 2 öffnet ihn auf Windows x64 in WebView2 und auf macOS für Apple Silicon in WKWebView.
+Die Desktop-App nutzt denselben React-Editor wie die Web-App. Tauri 2 öffnet ihn auf Windows x64 in WebView2 und auf macOS für Apple Silicon in WKWebView. Halte WebView2 bzw. macOS und Safari aktuell, damit die Systemdialoge und das A4-Drucklayout funktionieren.
 
 ## Entwicklung
 
@@ -51,7 +51,7 @@ Der veröffentlichte Aufgabenpool und die Prüfung seiner Signaturen bleiben ide
 - `cargo test --locked --manifest-path src-tauri/Cargo.toml` prüft den nativen Code mit temporären Dateien und SQLite-Datenbanken.
 - `npm run desktop:smoke` startet das echte Systemfenster dreimal im selben temporären Debug-Profil. Der Test beendet den Prozess zweimal ohne Schließen-Dialog. Er stellt Änderungen an einer bestehenden Datei und einen neuen Entwurf aus SQLite wieder her.
 
-Die Testdatei `verification/tauschprobe.probenmaker` stammt aus einem Browserexport. Beide Systemfenster und beide Browser prüfen denselben Auftrag mit eigenem Bild, sieben Punkten und einer Schreibfläche nach einem Seitenumbruch. Nach dem Speichern muss der vollständige JSON-Inhalt in jedem System mit der Vorlage übereinstimmen.
+Die Testdatei `verification/tauschprobe.probenmaker` stammt aus einem Browserexport. Beide Systemfenster und beide Browser prüfen denselben Auftrag mit eigenem Bild, sieben Punkten und einer Schreibfläche nach einem Seitenumbruch. Nach dem Speichern muss der vollständige JSON-Inhalt in jedem System mit der Vorlage übereinstimmen. Der native Test simuliert außerdem eine Wiederverbindung mit einem eigens signierten lokalen Testpool. Er benutzt weder produktive Schlüssel noch externe Dienste.
 
 Die [Desktop-Prüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/desktop.yml) läuft bei Push und Pull Request auf Windows x64 und macOS arm64. Die Web- und Desktop-Oberflächentests laufen in der [Freigabeprüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/checks.yml). Ein erfolgreicher Lauf baut keine Installationspakete.
 

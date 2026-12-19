@@ -15,7 +15,8 @@ function securityPolicy(): Plugin {
         return override === undefined ? config.env[name] : JSON.parse(override)
       }
       const connect = new Set(["'self'"])
-      if (config.mode === "desktop") {
+      const desktop = config.mode === 'desktop'
+      if (desktop) {
         connect.add("ipc:")
         connect.add("http://ipc.localhost")
         connect.add("https://ipc.localhost")
@@ -29,8 +30,8 @@ function securityPolicy(): Plugin {
         connect.add(url.origin)
       }
       if (setting('VITE_POOL_KEYS') !== '{}') allow(setting('VITE_POOL_ROOT') || publicRoot)
-      const turnstile = setting('VITE_TURNSTILE_SITE_KEY') && 'https://challenges.cloudflare.com'
-      if (!turnstile) allow(setting('VITE_INBOX_ORIGIN') ?? inbox)
+      const turnstile = !desktop && setting('VITE_TURNSTILE_SITE_KEY') && 'https://challenges.cloudflare.com'
+      if (!desktop && !turnstile) allow(setting('VITE_INBOX_ORIGIN') ?? inbox)
       policy = [
         "default-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
         "script-src 'self'" + (turnstile ? ' ' + turnstile : ''),

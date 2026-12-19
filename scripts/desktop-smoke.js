@@ -9,7 +9,7 @@ void (async () => {
   }
   async function until(description, check) {
     for (let attempt = 0; attempt < 200; attempt++) {
-      if (check()) return
+      if (await check()) return
       await new Promise(resolve => setTimeout(resolve, 50))
     }
     throw new Error(description + ' · ' + (find('[role=alert]')?.textContent ?? document.title))
@@ -51,6 +51,15 @@ void (async () => {
         sheets[1].textContent.includes('/7') && sheets[1].querySelectorAll('line').length > 8
     })
     find('[aria-label="Vorschau schließen"]').click()
+    if (navigator.onLine) throw new Error('Offline-Start fehlgeschlagen')
+    Object.defineProperty(navigator, 'onLine', { value: true })
+    window.dispatchEvent(new Event('online'))
+    await until('Signiertes Poolupdate nach Wiederverbindung', async () => {
+      const [, data] = await invoke('read_pool', { since: null })
+      if (!data) return false
+      const { meta, entries } = JSON.parse(data)
+      return meta.revision === 1 && entries.some(item => item.central?.title === 'Geprüfte Testaufgabe')
+    })
     input(cards()[0].querySelector('input[type=number]'), '8')
     await waitForSnapshot(snapshot => snapshot.path && snapshot.probe.sections[0]?.points === 8)
     window.desktopSmokeResult = 1

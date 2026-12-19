@@ -9,12 +9,14 @@ import { retryDelay } from './update'
 import { inbox } from './inbox'
 import { solve } from './proof'
 
-export const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
-const remote = import.meta.env.VITE_INBOX_ORIGIN ?? inbox
+const desktop = import.meta.env.MODE === 'desktop'
+// A website's challenge and custom API origin do not belong to the local WebView.
+export const siteKey = desktop ? '' : import.meta.env.VITE_TURNSTILE_SITE_KEY
+const configured = import.meta.env.VITE_INBOX_ORIGIN
+const remote = desktop && configured !== '' ? inbox : configured ?? inbox
 const endpoint = siteKey ? '' : remote
 function send(url: string, init: RequestInit) {
-  return import.meta.env.MODE === 'desktop' && endpoint === inbox
-    ? desktopInbox(url, init) : fetch(url, init)
+  return desktop ? desktopInbox(url, init) : fetch(url, init)
 }
 export const canSend = Boolean(siteKey || remote)
 const options = { cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' } as const

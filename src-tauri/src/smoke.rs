@@ -8,7 +8,12 @@ pub fn install<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         eprintln!("Desktop-Test: Zeitüberschreitung beim Start der WebView");
         process::exit(1);
     });
-    builder.on_page_load(move |view, load| {
+    let offline = tauri::plugin::Builder::<R>::new("smoke")
+        .js_init_script(
+            "Object.defineProperty(navigator, 'onLine', {value: false, configurable: true})",
+        )
+        .build();
+    builder.plugin(offline).on_page_load(move |view, load| {
         if view.label() != "main" || !matches!(load.event(), PageLoadEvent::Finished) {
             return;
         }
