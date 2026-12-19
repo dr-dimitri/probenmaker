@@ -1,0 +1,185 @@
+name: Desktop-Release auf ausdrückliche Anforderung
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Angeforderte Version (z. B. 1.0.0)
+        type: string
+        required: true
+      publish:
+        description: Auch als GitHub-Release veröffentlichen
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - name: Version und erfolgreich geprüften Hauptbranch bestätigen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/release-files.mjs version "$VERSION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          for workflow in checks.yml desktop.yml; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?event=push&head_sha=$GITHUB_SHA&branch=main" --jq '.workflow_runs[0].conclusion')
+            test "$result" = success
+          done
+          echo "Version $VERSION · Commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  package:
+    needs: check
+    if: github.run_attempt == 1
+    environment: desktop-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bundle: dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      TARGET: ${{ matrix.target }}
+      BUNDLE: ${{ matrix.bundle }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: rustup default stable
+      - name: Signiertes Windows-Setup mit WebView2-Offlineinstallation
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_PFX: ${{ secrets.WINDOWS_PFX }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX))
+            $password = ConvertTo-SecureString $env:WINDOWS_PFX_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+            if (!$cert.HasPrivateKey) { throw 'Signierzertifikat fehlt' }
+            Remove-Item Env:WINDOWS_PFX, Env:WINDOWS_PFX_PASSWORD
+            $config = @{
+              version = $env:VERSION
+              bundle = @{
+                active = $true
+                windows = @{
+                  certificateThumbprint = $cert.Thumbprint
+                  digestAlgorithm = 'sha256'
+                  timestampUrl = 'http://timestamp.digicert.com'
+                  webviewInstallMode = @{ type = 'offlineInstaller' }
+                }
+              }
+            }
+            $config | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 ci-config.json
+            npx --no-install tauri build --ci --target $env:TARGET --bundles nsis --config "$PWD/ci-config.json"
+            if ($LASTEXITCODE) { throw 'Windows-Build fehlgeschlagen' }
+            $dir = "src-tauri/target/$env:TARGET/release"
+            $bytes = [IO.File]::ReadAllBytes((Resolve-Path "$dir/probenmaker.exe").Path)
+            if ([BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 60) + 4) -ne 0x8664) { throw 'Falsche Architektur' }
+            foreach ($exe in @("$dir/probenmaker.exe", "$dir/bundle/nsis/*-setup.exe")) {
+              $signature = Get-AuthenticodeSignature -FilePath $exe
+              if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint) { throw 'Ungültige Signatur' }
+            }
+          } finally {
+            Remove-Item -LiteralPath $pfx -ErrorAction SilentlyContinue
+            if ($cert) { Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey }
+          }
+      - name: Apple-Silicon-DMG signieren und notarisieren
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          : "${APPLE_CERTIFICATE:?}" "${APPLE_CERTIFICATE_PASSWORD:?}" "${APPLE_SIGNING_IDENTITY:?}"
+          : "${APPLE_ID:?}" "${APPLE_PASSWORD:?}" "${APPLE_TEAM_ID:?}"
+          printf '{"version":"%s","bundle":{"active":true}}' "$VERSION" > ci-config.json
+          npx --no-install tauri build --ci --target "$TARGET" --bundles dmg --config "$PWD/ci-config.json"
+          app="src-tauri/target/$TARGET/release/bundle/macos/Probenmaker.app"
+          test "$(lipo -archs "$app/Contents/MacOS/probenmaker")" = arm64
+          codesign --verify --deep --strict "$app"
+          xcrun stapler validate "$app"
+      - name: Ausschließlich das angeforderte Paket übernehmen
+        shell: bash
+        run: node scripts/release-files.mjs collect "$VERSION" "$TARGET" "src-tauri/target/$TARGET/release/bundle/$BUNDLE" packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.bundle }}
+          path: packages/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - run: node scripts/release-files.mjs verify "$VERSION" packages
+
+  publish:
+    needs: verify
+    if: inputs.publish && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Nur auf ausdrücklichen Veröffentlichungsauftrag freigeben
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Probenmaker $VERSION" --generate-notes --draft packages/*
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false

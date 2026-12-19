@@ -20,6 +20,8 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run check
       - run: npm test
+      - run: npm run test:release-rules
+      - run: npm run test:desktop -- --workers=2
       - run: npm run build
       - name: PR-Dienst und beide Browser ohne externe Netzverbindung prüfen
         run: |

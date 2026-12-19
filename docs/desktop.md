@@ -43,3 +43,37 @@ Ein Doppelklick auf eine `.probenmaker`-Datei öffnet die installierte App. Unte
 Der Druckdialog verwendet die A4-Seiten der Vorschau. Wähle A4, 100 % und schalte zusätzliche Kopf- und Fußzeilen des Drucksystems aus. Für den Duplexdruck eignet sich die Bindung an der langen Kante.
 
 Der veröffentlichte Aufgabenpool und die Prüfung seiner Signaturen bleiben identisch zur Web-App. Für die Standardeinreichung verwendet der Desktop einen eigenen HTTPS-Client mit festem Dienst und der Anwendungsherkunft `https://probenmaker.localhost`. Unterstützt werden nur die Spamprüfung, der Statusabruf und der ausdrücklich ausgewählte Vorschlag. Bei fehlender Verbindung kannst du Vorschläge als JSON sichern.
+
+## Prüfen ohne Release
+
+- `npm run test:release-rules` prüft die Auslöser, erlaubten Paketformate und Dateinamen mit synthetischen Testdaten.
+- `npm run test:desktop` prüft die Desktop-Oberfläche mit simulierten Betriebssystemzugriffen in Chromium und WebKit, darunter Speichern, Konflikte, Wiederherstellung und A4-Seiten.
+- `cargo test --locked --manifest-path src-tauri/Cargo.toml` prüft den nativen Code mit temporären Dateien und SQLite-Datenbanken.
+- `npm run desktop:smoke` öffnet das echte Systemfenster im Debug-Profil. Der Test verwendet eine temporäre Datei mit Umlauten, prüft die Dateizugriffe, erzeugt eine Vorschau und lädt den Entwurf nach einem Neustart der WebView aus der lokalen Sicherung.
+
+Die [Desktop-Prüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/desktop.yml) läuft bei Push und Pull Request auf Windows x64 und macOS arm64. Die Web- und Desktop-Oberflächentests laufen in der [Freigabeprüfung](https://github.com/dr-dimitri/probenmaker/actions/workflows/checks.yml). Ein erfolgreicher Lauf baut keine Installationspakete.
+
+## Desktop-Release nur auf ausdrückliche Aufforderung
+
+**Schon der Bau eines neuen Releases erfordert einen ausdrücklichen Auftrag.** Das gilt auch für Wiederholungen nach einem Fehlschlag. Push, Merge, Tag und das Abschließen von Issues lösen keinen Paketbau aus.
+
+### Signierung vorbereiten
+
+Die GitHub-Umgebung `desktop-signing` für den geschützten Hauptbranch einrichten und den Zugriff auf die Signierschlüssel einschränken. Die folgenden Geheimnisse sind ausschließlich für die jeweilige Signierung vorgesehen.
+
+| Plattform | GitHub-Secrets |
+| --- | --- |
+| Windows | `WINDOWS_PFX` als Base64-kodiertes Code-Signing-Zertifikat mit privatem Schlüssel und `WINDOWS_PFX_PASSWORD` für den Import in den temporären Zertifikatspeicher des Runners |
+| macOS | `APPLE_CERTIFICATE` als Base64-kodierte Developer-ID-Application-P12-Datei, `APPLE_CERTIFICATE_PASSWORD` und `APPLE_SIGNING_IDENTITY` |
+| Apple-Notarisierung | `APPLE_ID`, anwendungsspezifisches `APPLE_PASSWORD` und `APPLE_TEAM_ID` |
+
+### Angeforderten Lauf starten
+
+1. Im [manuellen Desktop-Workflow](https://github.com/dr-dimitri/probenmaker/actions/workflows/desktop-release.yml) „Run workflow“ wählen, auf `main` bleiben und die angeforderte Version als `X.Y.Z` ohne Präfix eingeben. Die Option zur Veröffentlichung bleibt aus, sofern der Auftrag nicht auch die Veröffentlichung umfasst.
+2. Der Workflow prüft den aktuellen Commit sowie die Ergebnisse der beiden Prüfworkflows für diesen Stand. Beide Runner verwenden dieselbe Commit-ID und Versionsnummer. Windows erhält die Offlineinstallation für WebView2. Der Mac-Build ist auf Apple Silicon beschränkt.
+3. Der vollständige Satz besteht aus `Probenmaker-<Version>-Setup.exe` und `Probenmaker-<Version>-arm64.dmg`. Nur bei erfolgreicher gemeinsamer Prüfung und ausdrücklicher Auswahl der Veröffentlichungsoption stellt der Workflow beide Dateien als GitHub-Release bereit. Andernfalls bleiben die Pakete sieben Tage als Laufartefakte verfügbar.
+4. Bei einem Fehler die Logs prüfen und die Ursache beheben. Ein einzelnes Paket oder ein unvollständiger Entwurf darf nicht freigegeben werden. Vor einem erneut angeforderten Lauf Versionsnummer, bestehenden Tag und gegebenenfalls den unveröffentlichten Entwurf kontrollieren. Die Aktion „Re-run jobs“ löst keinen Paketbau aus.
+
+### Installationsprüfung beim nächsten beauftragten Release
+
+Auf jedem Zielsystem die Signatur und Version kontrollieren, die App installieren und ohne Netz starten. Eine Datei mit Leerzeichen und Umlauten per Doppelklick bei geschlossener und laufender App öffnen. Die Beispielproben einschließlich eigener Bilder über den Systemdruckdialog auf A4 prüfen. Einen vorhandenen Datenbestand nach einem Update öffnen, eine Probe zwischen beiden Systemen austauschen und einen Entwurf wiederherstellen. Die Ergebnisse zusammen mit Plattform, Version und Commit beim jeweiligen Release dokumentieren.
