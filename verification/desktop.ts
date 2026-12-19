@@ -40,6 +40,8 @@ export async function desktop(page: Page) {
     questions: [] as { message: string; notice: boolean }[],
     exportError: '',
     queue: [] as string[],
+    reads: [] as string[],
+    pendingRead: undefined as Promise<void> | undefined,
     prints: 0,
     exports: [] as { name: string; bytes: Buffer }[],
     title(path: string): string {
@@ -55,7 +57,7 @@ export async function desktop(page: Page) {
     },
   }
 
-  await page.exposeFunction('desktopInvoke', (command: string, args: Command) => {
+  await page.exposeFunction('desktopInvoke', async (command: string, args: Command) => {
     switch (command) {
       case 'read_pool': return [generation, args.since === generation ? null : pool]
       case 'write_pool':
@@ -70,7 +72,10 @@ export async function desktop(page: Page) {
         return
       case 'list_files': return { root, missing: false, paths: [...files.keys()] }
       case 'choose_files': return [...files.keys()].slice(0, 1)
-      case 'read_document': return files.get(args.path!) ?? { rejection: 'missing' }
+      case 'read_document':
+        host.reads.push(args.path!)
+        await host.pendingRead
+        return files.get(args.path!) ?? { rejection: 'missing' }
       case 'write_document': {
         if (host.writeError) {
           const rejection = host.writeError
@@ -141,5 +146,6 @@ export async function desktop(page: Page) {
   })
   await page.goto('./')
   await page.getByLabel('Titel der Probe').waitFor()
+  await page.locator('#desktop-loading').waitFor({ state: 'detached' })
   return host
 }

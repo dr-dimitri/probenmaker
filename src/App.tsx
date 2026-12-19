@@ -268,11 +268,12 @@ export function App() {
         {desktop && <DesktopSession probe={probe} dirty={dirty} busy={busy || printing} record={record}
           history={history} onAction={desktopAction} onOpenFile={openFile} onDismiss={() => setHistory(undefined)} onSave={() => save()} onError={setError}
           onRestore={async (next, original) => {
-            if (dirty && !await confirmAction('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
+            if (dirty && !await confirmAction('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return false
             setProbe(next)
             setRecord(original)
             setDirty(true)
             setLibrary(false)
+            return true
           }} />}
         {!desktop && <AppUpdate dirty={dirty} busy={busy || printing} />}
         {poolError && <p className="error" role="alert">

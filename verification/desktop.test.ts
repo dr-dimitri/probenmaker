@@ -100,6 +100,36 @@ for (const existing of [false, true]) {
   })
 }
 
+test('Langsames Original blockiert keine Wiederherstellung und lässt den Entwurf unangetastet', async ({ page }) => {
+  const host = await desktop(page)
+  await save(page, 'Übung 1')
+  const title = page.getByLabel('Titel der Probe')
+  await title.fill('Meine letzte Eingabe')
+  await expect.poll(() => host.settings.get('recovery')).toContain('Meine letzte Eingabe')
+  const snapshot = host.settings.get('recovery')
+  let release!: () => void
+  host.pendingRead = new Promise<void>(resolve => { release = resolve })
+  await page.reload()
+  const loading = page.getByRole('dialog', { name: /Entwurfssicherung wird geprüft/ })
+  await expect(loading).toBeVisible()
+  await expect.poll(() => host.reads).toContain(original)
+  await page.keyboard.press('Escape')
+  await expect(loading).toBeVisible()
+  expect(await title.evaluate(input => {
+    input.focus()
+    return document.activeElement === input
+  })).toBe(false)
+  const dialog = page.getByRole('dialog', { name: 'Entwurf wiederherstellen?' })
+  await expect(dialog).toContainText('als Kopie', { timeout: 8000 })
+  release()
+  expect(host.settings.get('recovery')).toBe(snapshot)
+  await dialog.getByRole('button', { name: 'Wiederherstellen' }).click()
+  await expect(title).toHaveValue(/Meine letzte Eingabe/)
+  await expect(page.getByRole('heading', { name: 'Neue Probe' })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+  expect(host.title(original)).toBe('Übung 1')
+})
+
 test('Schließen wartet auf die Entscheidung und erfolgreiches Speichern', async ({ page }) => {
   const host = await desktop(page)
   const title = page.getByLabel('Titel der Probe')
@@ -210,6 +240,26 @@ test('Dateiverknüpfung beim Start und im Betrieb schützt den offenen Entwurf',
     await expect(page.getByRole('status')).toHaveText(accept ? 'Gespeichert' : 'Nicht gespeichert')
   }
   expect(host.questions).toHaveLength(2)
+})
+
+test('Abbruch beim Öffnen mehrerer Dateien beendet die gesamte Übergabe', async ({ page }) => {
+  const host = await desktop(page)
+  await save(page, 'Übung 1')
+  const title = page.getByLabel('Titel der Probe')
+  await title.fill('Zweite Probe')
+  await host.action('save-as')
+  await saved(page)
+  await title.fill('Offene Eingabe')
+  const confirmation = page.waitForEvent('dialog')
+  page.once('dialog', dialog => dialog.dismiss())
+  host.queue.push(original, '/Meine Proben/Zweite Probe.probenmaker')
+  await host.action('files')
+  expect((await confirmation).message()).toContain('verwerfen')
+  await expect(page.getByRole('button', { name: 'Meine Proben' })).toBeEnabled()
+  await expect.poll(() => host.settings.get('recovery')).toContain('Offene Eingabe')
+  expect(host.reads).toEqual([original])
+  expect(host.questions).toHaveLength(1)
+  await expect(title).toHaveValue('Offene Eingabe')
 })
 
 test('Fachwechsel benötigt eine erfolgreiche native Bestätigung', async ({ page }) => {

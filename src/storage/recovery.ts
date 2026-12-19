@@ -33,10 +33,16 @@ export async function recover() {
   snapshot.probe = await checked(snapshot.probe)
   let original: SavedProbe | undefined
   if (snapshot.path) {
+    // A disconnected network drive must not prevent access to the local draft.
+    let timer: ReturnType<typeof setTimeout> | undefined
     try {
-      const current = await openDocument(snapshot.path)
-      if (current.revision === snapshot.revision) original = current
+      const current = await Promise.race([
+        openDocument(snapshot.path),
+        new Promise<undefined>(resolve => { timer = setTimeout(() => resolve(undefined), 2500) }),
+      ])
+      if (current && current.revision === snapshot.revision) original = current
     } catch { /* The disconnected document remains recoverable as a copy. */ }
+    finally { clearTimeout(timer) }
   }
   return { snapshot, original }
 }
