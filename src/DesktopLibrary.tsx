@@ -15,6 +15,7 @@ import type { SavedProbe } from './storage'
 import './desktopLibrary.css'
 
 export interface DesktopLibraryProps {
+  initialRecent: boolean
   records: SavedProbe[]
   loading: boolean
   onRefresh: () => void
@@ -27,7 +28,7 @@ export interface DesktopLibraryProps {
 
 const modified = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
 
-export function DesktopLibrary({ records, loading, onRefresh, onNew, onOpenFile, onDelete,
+export function DesktopLibrary({ initialRecent, records, loading, onRefresh, onNew, onOpenFile, onDelete,
   onHistory, onRename }: DesktopLibraryProps) {
   const [results, setResults] = useState<string[]>([])
   const [error, setError] = useState('')
@@ -35,7 +36,7 @@ export function DesktopLibrary({ records, loading, onRefresh, onNew, onOpenFile,
   const [notes, setNotes] = useState<Notes>()
   const [recent, setRecent] = useState<string[]>([])
   const [expanded, setExpanded] = useState('')
-  const [view, setView] = useState<View>('all')
+  const [view, setView] = useState<View>(initialRecent ? 'recent' : 'all')
   const [sort, setSort] = useState<Sort>('changed')
   const [filter, setFilter] = useState(emptyFilter)
   const [filtersOpen, setFiltersOpen] = useState(false)

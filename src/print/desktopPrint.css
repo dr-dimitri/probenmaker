@@ -1,0 +1,34 @@
+.print-pages { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+
+  :root:has(.print-pages),
+  :root body:has(> .print-pages) {
+    background: white;
+    color-scheme: light;
+    min-width: 0;
+    margin: 0;
+    overflow: visible;
+  }
+
+  /* The editor and the modal backdrop must stay out of the print layout,
+     including designs that set #root to grid. */
+  body:has(> .print-pages) > :not(.print-pages),
+  body:has(> .print-pages) dialog,
+  body:has(> .print-pages) dialog::backdrop { display: none !important; }
+
+  .print-pages {
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-pages > .paper {
+    display: block;
+    width: 210mm;
+    height: 297mm;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .print-pages > .paper + .paper { break-before: page; }
+}

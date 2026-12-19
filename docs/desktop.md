@@ -35,3 +35,11 @@ Der Suchindex, die Einstellungen und der lokale Aufgabenpool liegen in `probenma
 Eine kurze Pause nach einer Änderung sichert den offenen Entwurf auf diesem Gerät. Die eigentliche Datei ändert sich erst beim Speichern. Nach einem unerwarteten Ende bietet die App die letzte lokale Sicherung an. Wurde die ursprüngliche Datei inzwischen geändert oder verschoben, öffnet sich die Sicherung als Kopie.
 
 Über „Frühere Fassungen“ kannst du vor dem Überschreiben gespeicherte Stände als Kopie öffnen. Die App behält pro Datei bis zu fünf Stände mit zusammen höchstens 48 MiB. Diese lokalen Stände werden beim Löschen über die App mit entfernt.
+
+## Dateimenü und Drucken
+
+Ein Doppelklick auf eine `.probenmaker`-Datei öffnet die installierte App. Unter Windows gelten die Tastenkürzel Strg+N, Strg+O, Strg+S, Strg+Umschalt+S, Strg+E und Strg+P für Neu, Öffnen, Speichern, Speichern unter, PDF-Export und Drucken. Auf dem Mac verwendest du jeweils ⌘ anstelle von Strg.
+
+Der Druckdialog verwendet die A4-Seiten der Vorschau. Wähle A4, 100 % und schalte zusätzliche Kopf- und Fußzeilen des Drucksystems aus. Für den Duplexdruck eignet sich die Bindung an der langen Kante.
+
+Der veröffentlichte Aufgabenpool und die Prüfung seiner Signaturen bleiben identisch zur Web-App. Für die Standardeinreichung verwendet der Desktop einen eigenen HTTPS-Client mit festem Dienst und der Anwendungsherkunft `https://probenmaker.localhost`. Unterstützt werden nur die Spamprüfung, der Statusabruf und der ausdrücklich ausgewählte Vorschlag. Bei fehlender Verbindung kannst du Vorschläge als JSON sichern.

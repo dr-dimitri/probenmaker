@@ -1,3 +1,4 @@
+import { desktopInbox } from './desktopInbox'
 import { z } from 'zod'
 import { localId } from '../localId'
 import { acquire, readPool, release, writePool } from '../storage'
@@ -11,6 +12,10 @@ import { solve } from './proof'
 export const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 const remote = import.meta.env.VITE_INBOX_ORIGIN ?? inbox
 const endpoint = siteKey ? '' : remote
+function send(url: string, init: RequestInit) {
+  return import.meta.env.MODE === 'desktop' && endpoint === inbox
+    ? desktopInbox(url, init) : fetch(url, init)
+}
 export const canSend = Boolean(siteKey || remote)
 const options = { cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' } as const
 const response = z.strictObject({ id: z.uuidv4(), state: z.enum(['waiting', 'review', 'merged', 'rejected']) })
@@ -62,7 +67,7 @@ export async function requestProof(id: string, signal: AbortSignal) {
   const proposal = (await readPool()).proposals.get(id)
   if (!remote || siteKey || proposal?.delivery?.state !== 'challenge') throw new Error('Vorschlag nicht bereit')
   const payload = new TextEncoder().encode(JSON.stringify(proposal.patch))
-  const result = await fetch(remote + '/api/challenge', { ...options, method: 'POST', signal,
+  const result = await send(remote + '/api/challenge', { ...options, method: 'POST', signal,
     headers: { 'X-Status-Secret': proposal.delivery.secret, 'X-Patch-Digest': digest(payload) } })
   if (!result.ok) throw new Error('Prüfung nicht verfügbar')
   return solve((await result.json()).challenge, signal)
@@ -92,13 +97,13 @@ async function follow(id: string) {
     if (delivery.next > Date.now() || ['challenge', 'merged', 'rejected'].includes(delivery.state)) return
     const headers = { 'X-Status-Secret': delivery.secret }
     try {
-      let result = await fetch(endpoint + '/api/status/' + id, { ...options, headers, signal: AbortSignal.timeout(10_000) })
+      let result = await send(endpoint + '/api/status/' + id, { ...options, headers, signal: AbortSignal.timeout(10_000) })
       if (result.status === 404 && !delivery.remote) {
         const proof = proofs.get(id)
         if (!proof || proof.until <= Date.now()) {
           delivery.state = 'challenge'
         } else {
-          result = await fetch(endpoint + '/api/proposals', { ...options, method: 'POST', signal: AbortSignal.timeout(15_000),
+          result = await send(endpoint + '/api/proposals', { ...options, method: 'POST', signal: AbortSignal.timeout(15_000),
             headers: { ...headers, 'Content-Type': 'application/json', [siteKey ? 'X-Turnstile' : 'X-Proof']: proof.token },
             body: JSON.stringify(proposal.patch) })
           if (result.status === 403) delivery.state = 'challenge'

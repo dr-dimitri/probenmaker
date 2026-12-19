@@ -2,6 +2,8 @@
 
 mod database;
 mod documents;
+mod inbox;
+mod shell;
 
 #[cfg(all(debug_assertions, feature = "smoke"))]
 mod smoke;
@@ -9,12 +11,17 @@ mod smoke;
 use tauri::{Emitter, Manager};
 
 #[tauri::command]
+fn print_document(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 fn close_window(app: tauri::AppHandle) {
     app.exit(0);
 }
 
 fn main() {
-    let builder = tauri::Builder::default();
+    let builder = shell::install(tauri::Builder::default());
     #[cfg(all(debug_assertions, feature = "smoke"))]
     let builder = smoke::install(builder);
     builder
@@ -38,10 +45,14 @@ fn main() {
             documents.restore(&database)?;
             app.manage(documents);
             app.manage(database);
+            shell::startup(app);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             close_window,
+            print_document,
+            shell::take_documents,
+            inbox::inbox_request,
             documents::rename_document,
             documents::reveal_document,
             database::read_pool,
@@ -68,6 +79,7 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("Probenmaker konnte nicht starten")
         .run(|app, event| {
+            shell::on_event(app, &event);
             if let tauri::RunEvent::ExitRequested {
                 code: None, api, ..
             } = event

@@ -21,6 +21,17 @@
   },
   "bundle": {
     "active": false,
+    "fileAssociations": [{
+      "ext": ["probenmaker"],
+      "name": "Probenmaker-Probe",
+      "description": "Bearbeitbare Probenmaker-Probe",
+      "role": "Editor",
+      "contentTypes": ["de.probenmaker.desktop.probe"],
+      "exportedType": {
+        "identifier": "de.probenmaker.desktop.probe",
+        "conformsTo": ["public.json"]
+      }
+    }],
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
   }
 }

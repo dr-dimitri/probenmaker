@@ -31,6 +31,8 @@ export function App() {
   const [probe, setProbe] = useState(() => newExam())
   const [record, setRecord] = useState<SavedProbe>()
   const [history, setHistory] = useState<string>()
+  const [recent, setRecent] = useState(false)
+  const [directPrint, setDirectPrint] = useState(false)
   const [library, setLibrary] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [changes, setChanges] = useState(false)
@@ -72,7 +74,8 @@ export function App() {
     setProbe(next)
   }
 
-  async function print(showPreview: boolean) {
+  async function print(showPreview: boolean, direct = false) {
+    setDirectPrint(direct)
     setPrinting(true)
     setError('')
     try {
@@ -152,7 +155,7 @@ export function App() {
   }
 
   function openFile(path?: string, copy = false) {
-    void accessStorage('list', async () => {
+    return accessStorage('list', async () => {
       const file = path ?? (await selectDocuments(false))[0]
       if (!file) return
       const next = await openDocument(file)
@@ -174,6 +177,21 @@ export function App() {
       setRecord(saved)
       setDirty(false)
     })
+  }
+
+  function desktopAction(action: string) {
+    switch (action) {
+      case 'new': open(); break
+      case 'open': void openFile(); break
+      case 'recent': setRecent(true); showLibrary(); break
+      case 'save': if (!record || dirty) void save(); break
+      case 'save-as': void save(true); break
+      case 'export': void print(false); break
+      case 'print':
+        if (preview) document.querySelector<HTMLButtonElement>('.preview .desktop-print')?.click()
+        else { setLibrary(false); void print(true, true) }
+        break
+    }
   }
 
   function remove(saved: SavedProbe) {
@@ -226,7 +244,7 @@ export function App() {
             <button aria-current={!library ? 'page' : undefined} disabled={busy}
               onClick={() => { setLibrary(false); setError('') }}><PencilLine />Editor</button>
             <button aria-current={library ? 'page' : undefined} disabled={busy}
-              onClick={showLibrary}><FolderOpen />Meine Proben</button>
+              onClick={() => { setRecent(false); showLibrary() }}><FolderOpen />Meine Proben</button>
           </nav>
           <div className="school">
             <div className="school-name"><span className="bavaria" />Grundschule Bayern <span className="grade">1. Klasse</span></div>
@@ -237,7 +255,7 @@ export function App() {
       </header>
       <main className="wrap">
         {desktop && <DesktopSession probe={probe} dirty={dirty} busy={busy || printing} record={record}
-          history={history} onDismiss={() => setHistory(undefined)} onSave={() => save()} onError={setError}
+          history={history} onAction={desktopAction} onOpenFile={openFile} onDismiss={() => setHistory(undefined)} onSave={() => save()} onError={setError}
           onRestore={(next, original) => {
             if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
             setProbe(next)
@@ -252,7 +270,7 @@ export function App() {
         </p>}
         {error && <p className="error" role="alert">{error}</p>}
         {library ? (
-          desktop ? <DesktopLibrary records={records} loading={busy} onDelete={remove} onRefresh={showLibrary}
+          desktop ? <DesktopLibrary key={String(recent)} initialRecent={recent} records={records} loading={busy} onDelete={remove} onRefresh={showLibrary}
             onHistory={setHistory} onRename={(before, after) => {
               if (record && record.id === before.id) setRecord({ ...record, id: after.id })
               void moveHistory(String(before.id), String(after.id)).catch(() => setError('Der Verlauf konnte nicht verschoben werden.'))
@@ -289,7 +307,7 @@ export function App() {
           {generating && <Generator initialSubject={subjectOf(probe)} tasks={catalog.tasks}
             onClose={() => setGenerating(false)} onApply={startDraft} />}
           {changes && catalog.state && <ChangesDialog probe={probe} state={catalog.state} onClose={() => setChanges(false)} />}
-          {preview && <Preview print={preview} onClose={() => setPreview(undefined)} />}
+          {preview && <Preview print={preview} autoPrint={directPrint} onClose={() => setPreview(undefined)} />}
         </>}
       </main>
     </>

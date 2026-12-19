@@ -12,6 +12,8 @@ interface Props {
   dirty: boolean
   busy: boolean
   history?: string
+  onAction: (action: string) => void
+  onOpenFile: (path: string) => Promise<boolean>
   onDismiss: () => void
   onRestore: (probe: Probe, original?: SavedProbe) => void
   onSave: () => Promise<boolean>
@@ -59,15 +61,40 @@ export function DesktopSession(props: Props) {
     return () => { stopped = true }
   }, [history, onError])
 
+  // Subscribe before draining so a second OS open during startup is not lost.
   useEffect(() => {
+    if (!loaded || draft) return
+    let stopped = false
+    let waiting = true
+    let draining = false
+    async function drain() {
+      if (!waiting || draining || stopped || latest.current.busy || document.querySelector('dialog[open]')) return
+      draining = true
+      waiting = false
+      try {
+        const paths = await invoke<string[]>('take_documents')
+        for (const path of paths) await latest.current.onOpenFile(path)
+      } catch { latest.current.onError('Die übergebene Datei konnte nicht geöffnet werden.') }
+      finally { draining = false }
+    }
     const unlisten = listen<string>('desktop-action', ({ payload }) => {
-      if (payload !== 'close' || latest.current.busy) return
-      if (document.querySelector('dialog[open]')) return
-      if (latest.current.dirty) setClosing(true)
+      if (stopped) return
+      if (payload === 'files') { waiting = true; void drain(); return }
+      if (latest.current.busy) return
+      if (document.querySelector('dialog[open]') &&
+        !(payload === 'print' && document.querySelector('dialog.preview[open]'))) return
+      if (payload !== 'close') latest.current.onAction(payload)
+      else if (latest.current.dirty) setClosing(true)
       else void invoke('close_window')
     })
-    return () => { void unlisten.then(stop => stop()) }
-  }, [])
+    void unlisten.then(drain)
+    const timer = setInterval(drain, 500)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+      void unlisten.then(stop => stop())
+    }
+  }, [loaded, draft])
 
   const visible = Boolean(draft || closing || history)
   useEffect(() => {

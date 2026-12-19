@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
 import { desktop } from './desktop'
 
 const original = '/Meine Proben/Übung 1.probenmaker'
@@ -148,3 +149,102 @@ test('Filter und Favoriten ändern die Probe nicht, der Verlauf öffnet eine Kop
   await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
   expect(host.title(original)).toBe('Zweite Fassung')
 })
+
+test('das Dateimenü verwendet denselben Speicher und die zuletzt geöffneten Proben', async ({ page }) => {
+  const host = await desktop(page)
+  const title = page.getByLabel('Titel der Probe')
+  await title.fill('Übung 1')
+  await host.action('save')
+  await saved(page)
+  await title.fill('Kopie')
+  await host.action('save-as')
+  await saved(page)
+  expect(host.title(original)).toBe('Übung 1')
+  expect(host.title('/Meine Proben/Kopie.probenmaker')).toBe('Kopie')
+
+  await host.action('new')
+  await expect(page.getByRole('heading', { name: 'Neue Probe' })).toBeVisible()
+  await host.action('open')
+  await expect(title).toHaveValue('Übung 1')
+  await saved(page)
+  await expect.poll(() => JSON.parse(host.settings.get('recent') ?? '[]')[0]).toBe(original)
+  await host.action('recent')
+  await expect(page.getByRole('button', { name: 'Zuletzt geöffnet' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('article').getByRole('heading')).toHaveText(['Übung 1', 'Kopie'])
+})
+
+test('Dateiverknüpfung beim Start und im Betrieb schützt den offenen Entwurf', async ({ page }) => {
+  const host = await desktop(page)
+  const title = page.getByLabel('Titel der Probe')
+  await save(page, 'Übung 1')
+  host.queue.push(original)
+  await page.reload()
+  await expect(title).toHaveValue('Übung 1')
+  await saved(page)
+  expect(host.queue).toHaveLength(0)
+  await title.fill('Offene Eingabe')
+  for (const accept of [false, true]) {
+    const confirmation = page.waitForEvent('dialog')
+    page.once('dialog', dialog => accept ? dialog.accept() : dialog.dismiss())
+    host.queue.push(original)
+    await host.action('files')
+    expect((await confirmation).message()).toContain('verwerfen')
+    await expect(page.getByRole('button', { name: 'Meine Proben' })).toBeEnabled()
+    await expect(title).toHaveValue(accept ? 'Übung 1' : 'Offene Eingabe')
+    await expect(page.getByRole('status')).toHaveText(accept ? 'Gespeichert' : 'Nicht gespeichert')
+  }
+})
+
+for (const example of ['mathematik', 'deutsch', 'hsu', 'Bildaufgabe']) {
+  test('Druck und PDF verwenden die A4-Seiten der Vorschau · ' + example, async ({ page, browserName }) => {
+    const host = await desktop(page)
+    const image = example === 'Bildaufgabe'
+    if (image) {
+      await page.getByRole('button', { name: 'Eigene Aufgaben' }).click()
+      const modal = page.getByRole('dialog')
+      await modal.getByLabel('Titel im Pool').fill('Meine Zeichnung')
+      await modal.getByLabel('Auftrag auf der Probe').fill('Zeichne das Symbol nach.')
+      await modal.locator('input[name=picture]').setInputFiles('public/icon-192.png')
+      await modal.getByRole('button', { name: 'Im Pool speichern' }).click()
+      await page.getByRole('button', { name: 'Meine Zeichnung', exact: true }).click()
+    } else {
+      await page.getByLabel('Fach').selectOption(example)
+      await page.getByRole('button', { name: /Beispiel mit [68]/ }).click()
+    }
+
+    const count = image ? 1 : 2
+    await host.action('export')
+    await expect.poll(() => host.exports.length).toBe(1)
+    expect(host.exports[0].name).toMatch(/\.pdf$/)
+    const pdf = await PDFDocument.load(host.exports[0].bytes)
+    expect(pdf.getPageCount()).toBe(count)
+    for (const sheet of pdf.getPages()) expect(sheet.getSize()).toEqual({ width: 595.28, height: 841.89 })
+    if (image) {
+      expect(pdf.context.enumerateIndirectObjects().some(([, obj]) =>
+        obj instanceof PDFRawStream && obj.dict.get(PDFName.of('Subtype')) === PDFName.of('Image'))).toBe(true)
+    }
+
+    await expect(page.getByRole('button', { name: 'PDF exportieren' })).toBeEnabled()
+    await host.action('print')
+    await expect.poll(() => host.prints).toBe(1)
+    const preview = page.locator('dialog.preview .paper')
+    await expect(preview).toHaveCount(count)
+    const marks = await preview.evaluateAll(pages => pages.map(p => p.innerHTML))
+    if (image) await expect(preview.locator('image')).toHaveCount(1)
+    const button = page.getByRole('button', { name: 'Drucken', exact: true })
+    await button.click()
+    await expect.poll(() => host.prints).toBe(2)
+    await expect(button).toBeEnabled()
+    await host.action('print')
+    await expect.poll(() => host.prints).toBe(3)
+
+    await page.emulateMedia({ media: 'print' })
+    const printed = page.locator('.print-pages svg')
+    await expect(printed.first()).toBeVisible()
+    expect(await printed.evaluateAll(pages => pages.map(p => p.innerHTML))).toEqual(marks)
+    if (browserName === 'chromium') {
+      const actual = await PDFDocument.load(await page.pdf({ preferCSSPageSize: true }))
+      expect(actual.getPageCount()).toBe(count)
+    }
+  })
+}

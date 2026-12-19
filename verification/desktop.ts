@@ -34,6 +34,9 @@ export async function desktop(page: Page) {
 
   const host = {
     settings, files, closed: false, writeError: '',
+    queue: [] as string[],
+    prints: 0,
+    exports: [] as { name: string; bytes: Buffer }[],
     title(path: string): string {
       return JSON.parse(files.get(path)!.data).probe.title
     },
@@ -72,6 +75,13 @@ export async function desktop(page: Page) {
         if (args.path && files.get(args.path)?.revision !== args.revision) return { rejection: 'stale' }
         return write(args.path ?? root + '/' + args.name, args.data)
       }
+      case 'take_documents': return host.queue.splice(0)
+      case 'print_document':
+        host.prints++
+        return
+      case 'export_document':
+        host.exports.push({ name: args.name, bytes: Buffer.from(args.data, 'base64') })
+        return
       case 'close_window':
         host.closed = true
         return

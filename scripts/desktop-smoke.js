@@ -33,6 +33,7 @@ void (async () => {
     window.desktopSmokeResult = true
     return
   }
+  await until('Datei beim Start öffnen', () => find('#entwurf input[maxlength="100"]')?.value === 'Apfelprobe')
   const probe = { subjectId: 'mathematik', title: 'Äpfel und Birnen', date: '', sections: [], template: 'duplex' }
   const data = JSON.stringify({ format: 'probenmaker', version: 2, grade: 1, probe })
   const file = await invoke('import_document', { name: probe.title, data })
