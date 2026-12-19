@@ -23,6 +23,16 @@ void (async () => {
   if (!['tauri://localhost', 'https://tauri.localhost'].includes(location.protocol + '//' + location.host))
     throw new Error('Keine eingebettete App: ' + location.href)
   const { invoke } = window.__TAURI_INTERNALS__
+  if (!crypto.subtle) throw new Error('Web Crypto fehlt')
+  const previous = await invoke('get_setting', { key: 'recovery' })
+  if (previous) {
+    await until('Wiederherstellung anbieten', () => find('dialog[open] #desktop-title'))
+    find('dialog[open] .btn.primary').click()
+    await until('Entwurf und Punkte wiederherstellen', () => cards().length === 10 &&
+      cards()[8].querySelector('input[type=number]').value === '9')
+    window.desktopSmokeResult = true
+    return
+  }
   const probe = { subjectId: 'mathematik', title: 'Äpfel und Birnen', date: '', sections: [], template: 'duplex' }
   const data = JSON.stringify({ format: 'probenmaker', version: 2, grade: 1, probe })
   const file = await invoke('import_document', { name: probe.title, data })
@@ -69,5 +79,13 @@ void (async () => {
   await until('Schreibfläche einfügen', () => cards().length === 10)
   find('#entwurf .panel-head button:last-child').click()
   await until('PDF und Vorschau erzeugen', () => find('dialog.preview[open] .paper text'))
-  window.desktopSmokeResult = true
+  for (let attempt = 0; attempt < 100; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 50))
+    const saved = await invoke('get_setting', { key: 'recovery' })
+    if (saved && JSON.parse(saved).probe.sections.length === 10) {
+      location.reload()
+      return
+    }
+  }
+  throw new Error('Entwurf nicht lokal gesichert')
 })().catch(error => { window.desktopSmokeResult = String(error) })

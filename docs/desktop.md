@@ -27,3 +27,11 @@ Unter **Meine Proben → Ordner wählen** bestimmst du, welchen Ordner die App s
 Die Desktop-App liest bisherige Probendateien der Versionen 1 bis 4. „Datei öffnen“ öffnet eine einzelne JSON-Sicherung als Entwurf. Die Web-App kann einzelne `.probenmaker`-Dateien ebenfalls als Entwurf öffnen. Eine einzelne Probe darf bis zu 32 MiB, eine Sammlung bis zu 128 MiB enthalten.
 
 Der Suchindex, die Einstellungen und der lokale Aufgabenpool liegen in `probenmaker.sqlite3` im lokalen App-Datenverzeichnis. Die laufende Datenbank bleibt auf diesem Gerät. Lege Sicherungen der Probendateien und des Pools getrennt an.
+
+## Bibliothek und Wiederherstellung
+
+„Meine Proben“ durchsucht Dateipfad, Titel, Aufgabentexte und eigene Schlagwörter. Du kannst nach Fach, Thema, Schuljahr ab August, Klasse und Probendatum filtern. Mit dem Stern merkst du dir einen Favoriten. Über „Weitere Aktionen“ kannst du die Datei umbenennen, ihren Ordner anzeigen und Schlagwörter bearbeiten. „Ausblenden“ wirkt nur auf die Liste. Über „Ausgeblendet“ blendest du sie wieder ein. „Datei löschen“ entfernt die Datei nach einer Bestätigung auch vom Datenträger.
+
+Eine kurze Pause nach einer Änderung sichert den offenen Entwurf auf diesem Gerät. Die eigentliche Datei ändert sich erst beim Speichern. Nach einem unerwarteten Ende bietet die App die letzte lokale Sicherung an. Wurde die ursprüngliche Datei inzwischen geändert oder verschoben, öffnet sich die Sicherung als Kopie.
+
+Über „Frühere Fassungen“ kannst du vor dem Überschreiben gespeicherte Stände als Kopie öffnen. Die App behält pro Datei bis zu fünf Stände mit zusammen höchstens 48 MiB. Diese lokalen Stände werden beim Löschen über die App mit entfernt.

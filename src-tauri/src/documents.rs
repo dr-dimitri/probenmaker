@@ -70,6 +70,20 @@ impl Documents {
         Ok(())
     }
 
+    pub fn restore(&self, db: &Database) -> Response<()> {
+        if let Some(value) = db.setting("granted_paths").map_err(|_| "io")? {
+            let paths: Vec<PathBuf> = serde_json::from_str(&value).map_err(|_| "invalid")?;
+            // Temporarily disconnected locations remain known. Every file
+            // operation rechecks the current scope and directory.
+            self.lock()?.grants.extend(
+                paths
+                    .into_iter()
+                    .filter(|path| path.is_absolute() && extension(path, EXT)),
+            );
+        }
+        Ok(())
+    }
+
     fn dialog(&self) -> Response<AsyncFileDialog> {
         let root = self.lock()?.root.clone();
         let dialog = AsyncFileDialog::new().set_can_create_directories(true);
@@ -89,6 +103,27 @@ pub struct Listing {
 }
 
 impl Library {
+    fn update_grants(
+        &mut self,
+        db: &Database,
+        old: Option<&Path>,
+        new: Option<&Path>,
+    ) -> Response<()> {
+        if let Some(old) = old {
+            self.grants.remove(old);
+        }
+        if let Some(new) = new {
+            self.grants.insert(new.into());
+        }
+        let paths: Vec<_> = self
+            .grants
+            .iter()
+            .filter(|path| extension(path, EXT) && !path.starts_with(&self.root))
+            .collect();
+        let json = serde_json::to_string(&paths).map_err(|_| "invalid")?;
+        db.set("granted_paths", Some(&json)).map_err(|_| "io")
+    }
+
     fn prepare_for_save(&mut self) -> Response<()> {
         // Never recreate a missing external folder. Only the unused default
         // directory is created automatically, and only on an explicit write.
@@ -136,7 +171,7 @@ impl Library {
         let mut paths: BTreeSet<_> = self
             .grants
             .iter()
-            .filter(|p| extension(p, EXT) && fs::symlink_metadata(p).is_ok_and(|m| m.is_file()))
+            .filter(|p| self.check(p, true).is_ok() && regular(p).is_ok())
             .cloned()
             .collect();
         let available = self.allowed_dir(&self.root).is_ok();
@@ -360,8 +395,14 @@ fn validate(data: &str) -> Response<()> {
 
 // A suggested filename from the WebView can never supply a directory.
 fn stem(name: &str) -> Response<&str> {
-    let base = name.strip_suffix(".probenmaker").unwrap_or(name).trim();
-    if base.trim_matches('.').is_empty() || base.contains(['/', '\\', ':', '\0']) {
+    let name = name.trim();
+    let base = match name.rsplit_once('.') {
+        Some((base, suffix)) if suffix.eq_ignore_ascii_case(EXT) => base.trim(),
+        _ => name,
+    };
+    if base.trim_matches('.').is_empty()
+        || base.contains(['/', '\\', ':', '\0', '<', '>', '|', '?', '*', '"'])
+    {
         return Err("invalid");
     }
     Ok(base)
@@ -389,6 +430,7 @@ async fn destination(documents: &Documents, name: &str, ext: &str) -> Response<P
 #[tauri::command]
 pub async fn write_document(
     documents: State<'_, Documents>,
+    db: State<'_, Database>,
     path: Option<PathBuf>,
     revision: Option<String>,
     name: String,
@@ -396,24 +438,55 @@ pub async fn write_document(
 ) -> Response<Stamp> {
     validate(&data)?;
     if let Some(path) = path {
-        let library = documents.lock()?;
+        let mut library = documents.lock()?;
         library.check(&path, true)?;
-        return replace(
+        let saved = replace(
             &path,
             data.as_bytes(),
             Some(revision.as_deref().ok_or("stale")?),
-        );
+        )?;
+        if !path.starts_with(&library.root) {
+            library.update_grants(&db, None, Some(&path))?;
+        }
+        return Ok(saved);
     }
     let name = format!("{}.{EXT}", stem(&name)?);
     documents.lock()?.prepare_for_save()?;
     let path = destination(&documents, &name, EXT).await?;
     let mut library = documents.lock()?;
     let result = replace(&path, data.as_bytes(), current(&path)?.as_deref())?;
-    library.grants.insert(path);
+    library.update_grants(&db, None, Some(&path))?;
     Ok(result)
 }
 
 impl Library {
+    fn rename(
+        &mut self,
+        db: &Database,
+        path: &Path,
+        revision: &str,
+        name: &str,
+    ) -> Response<Stamp> {
+        self.check(path, true)?;
+        let target = path.with_file_name(format!("{}.{EXT}", stem(name)?));
+        let document = read(path)?;
+        if document.stamp.revision != revision {
+            return Err("stale");
+        }
+        if target == path {
+            return Ok(document.stamp);
+        }
+        // std::fs::rename can overwrite a concurrently created destination.
+        // Publish a verified copy without replacing any existing path, and
+        // remove the source only when both still have the expected revision.
+        let saved = replace(&target, document.data.as_bytes(), None)?;
+        check_revision(&target, revision)?;
+        check_revision(path, revision)?;
+        fs::remove_file(path).map_err(error)?;
+        self.update_grants(db, Some(path), Some(&target))?;
+        Ok(saved)
+    }
+
     fn import(&mut self, name: &str, data: &str) -> Response<Stamp> {
         validate(data)?;
         let base = stem(name)?;
@@ -449,6 +522,7 @@ pub async fn import_document(
 #[tauri::command]
 pub async fn delete_document(
     documents: State<'_, Documents>,
+    db: State<'_, Database>,
     path: PathBuf,
     revision: String,
 ) -> Response<()> {
@@ -456,8 +530,49 @@ pub async fn delete_document(
     library.check(&path, true)?;
     check_revision(&path, &revision)?;
     fs::remove_file(&path).map_err(error)?;
-    library.grants.remove(&path);
-    Ok(())
+    library.update_grants(&db, Some(&path), None)
+}
+
+#[tauri::command]
+pub async fn rename_document(
+    documents: State<'_, Documents>,
+    db: State<'_, Database>,
+    path: PathBuf,
+    revision: String,
+    name: String,
+) -> Response<Stamp> {
+    documents.lock()?.rename(&db, &path, &revision, &name)
+}
+
+#[tauri::command]
+pub async fn reveal_document(documents: State<'_, Documents>, path: PathBuf) -> Response<()> {
+    documents.lock()?.check(&path, true)?;
+    regular(&path)?;
+    #[cfg(target_os = "macos")]
+    {
+        let status = std::process::Command::new("/usr/bin/open")
+            .arg("-R")
+            .arg(path)
+            .status()
+            .map_err(error)?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err("io")
+        }
+    }
+    #[cfg(windows)]
+    {
+        let root = std::env::var_os("SystemRoot").ok_or("io")?;
+        std::process::Command::new(PathBuf::from(root).join("explorer.exe"))
+            .arg("/select,")
+            .arg(path)
+            .status()
+            .map_err(error)?;
+        Ok(())
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    Err("denied")
 }
 
 #[tauri::command]
@@ -486,6 +601,86 @@ mod tests {
         r#"{"format":"probenmaker","version":4,"grade":1,"probe":{"title":"Über Geld"}}"#;
     const TWO: &str =
         r#"{"format":"probenmaker","version":2,"grade":1,"probe":{"title":"Rechnen"}}"#;
+
+    #[test]
+    fn default_folder_is_ready_for_the_first_save_dialog() {
+        let home = tempdir().unwrap();
+        let root = home.path().join("Probenmaker");
+        let documents = Documents::new(root.clone(), home.path().join("App"), true);
+        assert!(!root.exists());
+        documents.lock().unwrap().prepare_for_save().unwrap();
+        assert!(root.is_dir());
+        documents.lock().unwrap().prepare_for_save().unwrap();
+        assert_eq!(fs::read_dir(root).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn external_files_survive_restart_and_rename_without_persisting_json_access() {
+        let home = tempdir().unwrap();
+        let root = home.path().join("Probenmaker");
+        let data = home.path().join("App");
+        fs::create_dir(&data).unwrap();
+        let db = Database::open(&data.join("test.sqlite3")).unwrap();
+        let file = home.path().join("Rechnen.probenmaker");
+        let json = home.path().join("Sammlung.json");
+        let docs = Documents::new(root.clone(), data.clone(), true);
+        docs.grant(json.clone()).unwrap();
+        let saved = replace(&file, ONE.as_bytes(), None).unwrap();
+        docs.lock()
+            .unwrap()
+            .update_grants(&db, None, Some(&file))
+            .unwrap();
+        let reopened = Documents::new(root.clone(), data.clone(), true);
+        reopened.restore(&db).unwrap();
+        let mut library = reopened.lock().unwrap();
+        assert!(library.check(&json, false).is_err());
+        assert!(library.check(&file, true).is_ok());
+        let renamed = library
+            .rename(&db, &file, &saved.revision, "Über Geld")
+            .unwrap();
+        assert_eq!(renamed.path, home.path().join("Über Geld.probenmaker"));
+        assert_eq!(renamed.revision, saved.revision);
+        assert_eq!(read(&renamed.path).unwrap().data, ONE);
+        assert!(!file.exists());
+        let again = Documents::new(root, data, true);
+        again.restore(&db).unwrap();
+        let mut library = again.lock().unwrap();
+        assert!(library.check(&file, true).is_err());
+        assert_eq!(
+            library.list().unwrap().paths,
+            BTreeSet::from([renamed.path.clone()])
+        );
+        library
+            .update_grants(&db, Some(&renamed.path), None)
+            .unwrap();
+        assert_eq!(db.setting("granted_paths").unwrap().as_deref(), Some("[]"));
+    }
+
+    #[test]
+    fn rename_refuses_stale_revisions_existing_targets_and_other_directories() {
+        let home = tempdir().unwrap();
+        let db = Database::open(&home.path().join("test.sqlite3")).unwrap();
+        let root = home.path().join("Proben");
+        let docs = Documents::new(root.clone(), home.path().join("App"), true);
+        let mut library = docs.lock().unwrap();
+        let first = library.import("Eins", ONE).unwrap();
+        let second = library.import("Zwei", TWO).unwrap();
+        for (revision, name) in [
+            (&second.revision, "Neue Probe"),
+            (&first.revision, "Zwei.probenmaker"),
+            (&first.revision, "../Neue Probe"),
+            (&first.revision, r"..\Fremd"),
+        ] {
+            assert!(library.rename(&db, &first.path, revision, name).is_err());
+            assert_eq!(read(&first.path).unwrap().data, ONE);
+            assert_eq!(read(&second.path).unwrap().data, TWO);
+            assert_eq!(library.list().unwrap().paths.len(), 2);
+        }
+        let renamed = library
+            .rename(&db, &first.path, &first.revision, "Drei.probenmaker")
+            .unwrap();
+        assert_eq!(renamed.path, root.join("Drei.probenmaker"));
+    }
 
     #[test]
     fn imports_are_repeatable_and_keep_existing_content() {

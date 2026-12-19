@@ -1,0 +1,150 @@
+import { expect, test, type Page } from '@playwright/test'
+import { desktop } from './desktop'
+
+const original = '/Meine Proben/Übung 1.probenmaker'
+
+async function saved(page: Page) {
+  await expect(page.getByRole('status')).toHaveText('Gespeichert')
+  // After the document write, the editor stays inert until its local history is committed.
+  await expect(page.getByRole('button', { name: 'Meine Proben' })).toBeEnabled()
+}
+
+async function save(page: Page, title: string) {
+  await page.getByLabel('Titel der Probe').fill(title)
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click()
+  await saved(page)
+}
+
+test('Speichern unter lässt sich abbrechen und trennt Kopie und Original', async ({ page }) => {
+  const host = await desktop(page)
+  await page.getByRole('button', { name: /Beispiel mit 8/ }).click()
+  const points = page.locator('.draft-card input[type=number]').first()
+  await points.fill('7')
+  await save(page, 'Übung 1')
+  expect(host.title(original)).toBe('Übung 1')
+  const title = page.getByLabel('Titel der Probe')
+  await title.fill('Kopie')
+  const saveAs = page.getByRole('button', { name: 'Speichern unter …' })
+  host.writeError = 'cancelled'
+  await saveAs.click()
+  await expect.poll(() => host.writeError).toBe('')
+  await expect(saveAs).toBeEnabled()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+  await expect(title).toHaveValue('Kopie')
+  expect(host.files.size).toBe(1)
+  await saveAs.click()
+  await saved(page)
+  await save(page, 'Neue Fassung')
+  expect(host.title('/Meine Proben/Kopie.probenmaker')).toBe('Neue Fassung')
+  expect(host.title(original)).toBe('Übung 1')
+  await page.getByRole('button', { name: 'Meine Proben' }).click()
+  await page.getByRole('button', { name: 'Datei öffnen' }).click()
+  await expect(title).toHaveValue('Übung 1')
+  await expect(points).toHaveValue('7')
+})
+
+test('ein externer Schreibvorgang bleibt beim Speichern als Kopie erhalten', async ({ page }) => {
+  const host = await desktop(page)
+  await save(page, 'Übung 1')
+  host.externalEdit(original, 'Andere Fassung')
+  await page.getByLabel('Titel der Probe').fill('Meine Fassung')
+  const button = page.getByRole('button', { name: 'Speichern', exact: true })
+  await button.click()
+  await expect(page.getByRole('alert')).toContainText('außerhalb')
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+  await button.click()
+  await saved(page)
+  expect(host.title(original)).toBe('Andere Fassung')
+  expect(host.title('/Meine Proben/Meine Fassung.probenmaker')).toBe('Meine Fassung')
+})
+
+for (const existing of [false, true]) {
+  test('Wiederherstellung nach Neustart ' + (existing ? 'bei geänderter Datei' : 'ohne Datei'), async ({ page }) => {
+    const host = await desktop(page)
+    if (existing) await save(page, 'Übung 1')
+    const title = page.getByLabel('Titel der Probe')
+    await title.fill('Letzte Eingabe')
+    await expect.poll(() => host.settings.get('recovery')).toContain('Letzte Eingabe')
+    if (existing) host.externalEdit(original, 'Externe Änderung')
+    await page.reload()
+    const dialog = page.getByRole('dialog', { name: 'Entwurf wiederherstellen?' })
+    if (existing) await expect(dialog).toContainText('als Kopie')
+    await dialog.getByRole('button', { name: 'Wiederherstellen' }).click()
+    await expect(title).toHaveValue('Letzte Eingabe')
+    await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+    await save(page, 'Gerettet')
+    expect(host.title('/Meine Proben/Gerettet.probenmaker')).toBe('Gerettet')
+    if (existing) expect(host.title(original)).toBe('Externe Änderung')
+    await expect.poll(() => host.settings.has('recovery')).toBe(false)
+    await page.reload()
+    await expect(title).toBeVisible()
+    await expect(dialog).not.toBeVisible()
+  })
+}
+
+test('Schließen wartet auf die Entscheidung und erfolgreiches Speichern', async ({ page }) => {
+  const host = await desktop(page)
+  const title = page.getByLabel('Titel der Probe')
+  await title.fill('Offene Probe')
+  await expect.poll(() => host.settings.get('recovery')).toContain('Offene Probe')
+  const dialog = page.getByRole('dialog', { name: 'Änderungen vor dem Beenden speichern?' })
+  await host.action('close')
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click()
+  await expect(dialog).not.toBeVisible()
+  expect(host.closed).toBe(false)
+  for (const reason of ['cancelled', 'denied']) {
+    host.writeError = reason
+    await host.action('close')
+    await dialog.getByRole('button', { name: 'Speichern' }).click()
+    await expect.poll(() => host.writeError).toBe('')
+    await expect(page.getByRole('button', { name: 'Speichern', exact: true })).toBeEnabled()
+    await expect(title).toHaveValue('Offene Probe')
+    await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+    expect(host.closed).toBe(false)
+    expect(host.settings.has('recovery')).toBe(true)
+  }
+  await host.action('close')
+  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await expect.poll(() => host.closed).toBe(true)
+  expect(host.files.size).toBe(1)
+  expect(host.settings.has('recovery')).toBe(false)
+})
+
+test('Verwerfen beim Beenden entfernt nur die Entwurfssicherung', async ({ page }) => {
+  const host = await desktop(page)
+  await save(page, 'Übung 1')
+  await page.getByLabel('Titel der Probe').fill('Verwerfen')
+  await expect.poll(() => host.settings.get('recovery')).toContain('Verwerfen')
+  await host.action('close')
+  await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click()
+  await expect.poll(() => host.closed).toBe(true)
+  expect(host.title(original)).toBe('Übung 1')
+  expect(host.settings.has('recovery')).toBe(false)
+})
+
+test('Filter und Favoriten ändern die Probe nicht, der Verlauf öffnet eine Kopie', async ({ page }) => {
+  const host = await desktop(page)
+  await save(page, 'Übung 1')
+  await save(page, 'Zweite Fassung')
+  const library = page.getByRole('button', { name: 'Meine Proben' })
+  await library.click()
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Fach' }).selectOption('deutsch')
+  await expect(page.getByRole('status')).toHaveText('0 Proben')
+  await page.getByRole('button', { name: 'Filter zurücksetzen' }).click()
+  const favorite = page.getByRole('button', { name: 'Zweite Fassung als Favorit' })
+  await favorite.click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Editor' }).click()
+  const title = page.getByLabel('Titel der Probe')
+  await expect(title).toHaveValue('Zweite Fassung')
+  await library.click()
+  await page.getByRole('button', { name: 'Favoriten', exact: true }).click()
+  await expect(page.getByRole('status')).toHaveText('1 Probe')
+  await page.getByTitle('Frühere Fassungen').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Als Kopie öffnen' }).click()
+  await expect(title).toHaveValue('Kopie von Übung 1')
+  await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
+  expect(host.title(original)).toBe('Zweite Fassung')
+})

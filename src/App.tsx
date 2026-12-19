@@ -4,6 +4,8 @@ import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
 import { ChangesDialog } from './tasks/ChangesDialog'
+import { DesktopSession } from './DesktopSession'
+import { autosave, moveHistory, remember } from './storage/recovery'
 import { DesktopLibrary } from './DesktopLibrary'
 import { openDocument, selectDocuments } from './storage/documents'
 import { Library } from './Library'
@@ -28,6 +30,7 @@ export function App() {
   const [design, setDesign] = useState(initialDesign)
   const [probe, setProbe] = useState(() => newExam())
   const [record, setRecord] = useState<SavedProbe>()
+  const [history, setHistory] = useState<string>()
   const [library, setLibrary] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [changes, setChanges] = useState(false)
@@ -53,7 +56,7 @@ export function App() {
   }), [])
 
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty || desktop) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
@@ -91,8 +94,9 @@ export function App() {
     setError('')
     try {
       await operation()
+      return true
     } catch (reason) {
-      if (reason instanceof StorageCancelled) return
+      if (reason instanceof StorageCancelled) return false
       if (reason instanceof StaleProbeError) {
         const conflict = desktop ? 'Die Datei wurde außerhalb der App geändert oder entfernt. ' : 'Die Probe wurde in einem anderen Tab geändert oder gelöscht. '
         if (action === 'save') {
@@ -107,6 +111,7 @@ export function App() {
           ? 'Dateizugriff fehlgeschlagen. Prüfe Dateiformat, Speicherort und Zugriffsrechte.'
           : 'Zugriff auf den lokalen Speicher fehlgeschlagen. Prüfe den freien Speicher und die Browsereinstellungen.')
       }
+      return false
     } finally {
       setBusy(false)
     }
@@ -134,6 +139,10 @@ export function App() {
       modified = true
     }
     if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
+    if (desktop) {
+      if (dirty) void autosave().catch(() => setError('Der letzte Entwurf konnte nicht entfernt werden.'))
+      if (original) void remember(String(original.id)).catch(() => setError('Die zuletzt geöffneten Proben konnten nicht aktualisiert werden.'))
+    }
     setProbe(next)
     setRecord(original)
     setDirty(modified)
@@ -153,8 +162,14 @@ export function App() {
   }
 
   function save(asCopy = false) {
-    void accessStorage('save', async () => {
+    return accessStorage('save', async () => {
       const saved = await saveProbe(withTitle(probe), asCopy ? undefined : record)
+      if (desktop) {
+        try {
+          await autosave()
+          await remember(String(saved.id), record)
+        } catch { setError('Die Datei ist gespeichert. Die lokale Sicherung konnte nicht aktualisiert werden.') }
+      }
       setProbe(saved.probe)
       setRecord(saved)
       setDirty(false)
@@ -165,6 +180,7 @@ export function App() {
     if (!confirm(desktop ? 'Datei „' + saved.id + '“ dauerhaft löschen?' : '„' + saved.probe.title + '“ dauerhaft aus diesem Browser löschen?')) return
     void accessStorage('delete', async () => {
       await removeProbe(saved)
+      if (desktop) void moveHistory(String(saved.id)).catch(() => setError('Der Verlauf konnte nicht entfernt werden.'))
       setRecords(records.filter(s => s.id !== saved.id))
       if (record?.id === saved.id) {
         setRecord(undefined)
@@ -220,6 +236,15 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
+        {desktop && <DesktopSession probe={probe} dirty={dirty} busy={busy || printing} record={record}
+          history={history} onDismiss={() => setHistory(undefined)} onSave={() => save()} onError={setError}
+          onRestore={(next, original) => {
+            if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
+            setProbe(next)
+            setRecord(original)
+            setDirty(true)
+            setLibrary(false)
+          }} />}
         {!desktop && <AppUpdate dirty={dirty} busy={busy || printing} />}
         {poolError && <p className="error" role="alert">
           Der lokale Aufgabenpool ist nicht erreichbar. Eigene Aufgaben und geänderte Aufträge können fehlen.
@@ -228,7 +253,10 @@ export function App() {
         {error && <p className="error" role="alert">{error}</p>}
         {library ? (
           desktop ? <DesktopLibrary records={records} loading={busy} onDelete={remove} onRefresh={showLibrary}
-            onNew={() => open()} onOpenFile={openFile} /> :
+            onHistory={setHistory} onRename={(before, after) => {
+              if (record && record.id === before.id) setRecord({ ...record, id: after.id })
+              void moveHistory(String(before.id), String(after.id)).catch(() => setError('Der Verlauf konnte nicht verschoben werden.'))
+            }} onNew={() => open()} onOpenFile={openFile} /> :
           <Library records={records} loading={busy} onOpen={open} onDelete={remove} onImport={startDraft} />
         ) : <>
           <div className="title-row">

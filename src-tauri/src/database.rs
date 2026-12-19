@@ -109,7 +109,7 @@ pub async fn set_setting(
     key: String,
     value: Option<String>,
 ) -> Result<(), String> {
-    if key == "folder" {
+    if matches!(key.as_str(), "folder" | "granted_paths") {
         return Err("denied".into());
     }
     db.set(&key, value.as_deref()).map_err(db_error)

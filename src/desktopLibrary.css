@@ -1,0 +1,50 @@
+.desktop-library {
+  .storage-note { gap: 8px; margin-bottom: 14px; }
+  .storage-note span, .library-path, .error, details p { overflow-wrap: anywhere; }
+  .storage-note .icon-btn, .saved-name .icon-btn { flex: none; }
+  .error { margin-block: 0 14px; }
+  .library-search .search { flex: 1 1 280px; margin: 0; }
+  .library-search input { height: var(--step, 43px); }
+  .btn[aria-expanded=true], .icon-btn:is([aria-expanded=true], [aria-pressed=true]) {
+    background: var(--tint);
+    color: var(--primary);
+  }
+  .library-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 165px 130px 160px;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .library-switch { margin-block: 18px; }
+  .library-switch .bank-switch { margin: 0; }
+  .library-switch button { flex: auto; padding-inline: 12px; }
+  .library-switch .detail { margin-left: auto; white-space: nowrap; }
+  .library-switch select { width: auto; margin: 0; height: var(--step, 43px); }
+  .saved-row.panel { padding: 18px 20px; }
+  .saved-name { flex: 1; align-items: flex-start; gap: 12px; }
+  .library-path { font-size: 13px; }
+  .library-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .library-tags button {
+    overflow-wrap: anywhere;
+    border-radius: var(--small-radius, 6px);
+    padding: 3px 8px;
+    background: var(--tint);
+    color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 580;
+  }
+  .library-tags button:hover { background: var(--tint-hover); }
+  .library-actions {
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .library-actions form { display: flex; align-items: flex-end; gap: 8px; }
+  .library-actions input { height: var(--step, 43px); }
+  .library-actions label { flex: 1; }
+  .library-actions .toolbar { grid-column: 1 / -1; gap: 22px; }
+  .library-actions .link:last-child { margin-left: auto; color: var(--danger); }
+}

@@ -56,9 +56,8 @@ export function selectDocuments(multiple: boolean) {
   return command<string[]>('choose_files', { multiple })
 }
 
-export async function chooseFolder() {
-  const folder = await command<string | null>('choose_folder')
-  return folder
+export function chooseFolder() {
+  return command<string | null>('choose_folder')
 }
 
 function fileName(probe: Probe) {

@@ -1,5 +1,13 @@
 //! Only compiled for the debug smoke test. No test RPCs in the application.
-use std::{process, thread, time::Duration};
+use std::{
+    process,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+    thread,
+    time::Duration,
+};
 use tauri::{webview::PageLoadEvent, Builder, Runtime};
 
 pub fn install<R: Runtime>(builder: Builder<R>) -> Builder<R> {
@@ -8,12 +16,16 @@ pub fn install<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         eprintln!("Desktop-Test: Zeitüberschreitung beim Start der WebView");
         process::exit(1);
     });
-    builder.on_page_load(|view, load| {
+    let polling = Arc::new(AtomicBool::new(false));
+    builder.on_page_load(move |view, load| {
         if view.label() != "main" || !matches!(load.event(), PageLoadEvent::Finished) {
             return;
         }
         view.eval(include_str!("../../scripts/desktop-smoke.js"))
             .expect("Desktop-Test konnte nicht starten");
+        if polling.swap(true, Ordering::SeqCst) {
+            return;
+        }
         let view = view.clone();
         thread::spawn(move || loop {
             thread::sleep(Duration::from_millis(200));

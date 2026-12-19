@@ -1,0 +1,132 @@
+import { useEffect, useRef, useState } from 'react'
+import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
+import { autosave, checked, historyFor, recover, type Snapshot } from './storage/recovery'
+import { basename } from './storage/documents'
+import type { SavedProbe } from './storage'
+import type { Probe } from './probe'
+
+interface Props {
+  probe: Probe
+  record?: SavedProbe
+  dirty: boolean
+  busy: boolean
+  history?: string
+  onDismiss: () => void
+  onRestore: (probe: Probe, original?: SavedProbe) => void
+  onSave: () => Promise<boolean>
+  onError: (reason: string) => void
+}
+
+const date = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+const failure = 'Die lokale Sicherung konnte nicht aktualisiert werden. Speichere die Probe als Datei.'
+
+export function DesktopSession(props: Props) {
+  const { dirty, busy, record, probe, history, onDismiss, onRestore, onError } = props
+  const [loaded, setLoaded] = useState(false)
+  const [draft, setDraft] = useState<Awaited<ReturnType<typeof recover>>>()
+  const [versions, setVersions] = useState<Snapshot[]>([])
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const [closing, setClosing] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const latest = useRef(props)
+  latest.current = props
+
+  useEffect(() => {
+    let stopped = false
+    recover().then(value => {
+      if (!stopped) setDraft(value)
+    }).catch(() => {
+      if (!stopped) onError('Die Entwurfssicherung konnte nicht gelesen werden.')
+    }).finally(() => { if (!stopped) setLoaded(true) })
+    return () => { stopped = true }
+  }, [onError])
+
+  useEffect(() => {
+    if (!loaded || draft || busy || !dirty) return
+    timer.current = setTimeout(() => {
+      void autosave(probe, record).catch(() => onError(failure))
+    }, 400)
+    return () => clearTimeout(timer.current)
+  }, [loaded, draft, busy, dirty, probe, record, onError])
+
+  useEffect(() => {
+    let stopped = false
+    if (history) historyFor(history).then(items => {
+      if (!stopped) setVersions(items)
+    }).catch(() => onError('Frühere Fassungen konnten nicht geladen werden.'))
+    else setVersions([])
+    return () => { stopped = true }
+  }, [history, onError])
+
+  useEffect(() => {
+    const unlisten = listen<string>('desktop-action', ({ payload }) => {
+      if (payload !== 'close' || latest.current.busy) return
+      if (document.querySelector('dialog[open]')) return
+      if (latest.current.dirty) setClosing(true)
+      else void invoke('close_window')
+    })
+    return () => { void unlisten.then(stop => stop()) }
+  }, [])
+
+  const visible = Boolean(draft || closing || history)
+  useEffect(() => {
+    if (visible) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [visible])
+
+  async function finish(save: boolean) {
+    setClosing(false)
+    if (save && !await props.onSave()) return
+    clearTimeout(timer.current)
+    try {
+      await autosave()
+      await invoke('close_window')
+    } catch { onError(failure) }
+  }
+
+  return <dialog ref={dialog} className="task-dialog panel" aria-labelledby="desktop-title"
+    onCancel={event => {
+      event.preventDefault()
+      if (!draft) { setClosing(false); onDismiss() }
+    }}>
+    {draft ? <>
+      <h2 id="desktop-title">Entwurf wiederherstellen?</h2>
+      <p className="mt-4">{draft.snapshot.probe.title || 'Unbenannte Probe'} · {date.format(draft.snapshot.at)}</p>
+      {draft.snapshot.path && <p className="detail break-all">{draft.snapshot.path}</p>}
+      {draft.snapshot.path && !draft.original && <p>Die Originaldatei fehlt oder wurde geändert. Der Entwurf wird als Kopie geöffnet.</p>}
+      <div className="toolbar dialog-actions">
+        <button className="btn" onClick={async () => {
+          try { await autosave(); setDraft(undefined) } catch { onError(failure) }
+        }}>Verwerfen</button>
+        <button className="btn primary" onClick={() => {
+          onRestore(draft.snapshot.probe, draft.original)
+          setDraft(undefined)
+        }}>Wiederherstellen</button>
+      </div>
+    </> : closing ? <>
+      <h2 id="desktop-title">Änderungen vor dem Beenden speichern?</h2>
+      <p className="mt-4">{probe.title || 'Unbenannte Probe'}</p>
+      <div className="toolbar dialog-actions">
+        <button className="btn" onClick={() => setClosing(false)}>Abbrechen</button>
+        <button className="btn" onClick={() => finish(false)}>Verwerfen</button>
+        <button className="btn primary" disabled={busy} onClick={() => finish(true)}>Speichern</button>
+      </div>
+    </> : history ? <>
+      <h2 id="desktop-title">Frühere Fassungen</h2>
+      <p className="detail mt-3">{basename(history)}</p>
+      {!versions.length && <p className="mt-4">Für diese Datei ist keine frühere Fassung verfügbar.</p>}
+      {versions.map((item, i) => <div key={i} className="toolbar mt-3">
+        <span>{date.format(item.at)}</span>
+        <button className="btn" onClick={async () => {
+          try {
+            const previous = await checked(item.probe)
+            onDismiss()
+            onRestore({ ...previous, title: ('Kopie von ' + previous.title).slice(0, 100) })
+          } catch { onError('Diese Fassung lässt sich nicht öffnen.') }
+        }}>Als Kopie öffnen</button>
+      </div>)}
+      <div className="toolbar dialog-actions"><button className="btn" onClick={onDismiss}>Schließen</button></div>
+    </> : null}
+  </dialog>
+}

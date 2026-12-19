@@ -6,7 +6,12 @@ mod documents;
 #[cfg(all(debug_assertions, feature = "smoke"))]
 mod smoke;
 
-use tauri::Manager;
+use tauri::{Emitter, Manager};
+
+#[tauri::command]
+fn close_window(app: tauri::AppHandle) {
+    app.exit(0);
+}
 
 fn main() {
     let builder = tauri::Builder::default();
@@ -29,11 +34,16 @@ fn main() {
                     .map(Into::into)
                     .unwrap_or(app.path().document_dir()?.join("Probenmaker"))
             };
-            app.manage(documents::Documents::new(root, data, default_folder));
+            let documents = documents::Documents::new(root, data, default_folder);
+            documents.restore(&database)?;
+            app.manage(documents);
             app.manage(database);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            close_window,
+            documents::rename_document,
+            documents::reveal_document,
             database::read_pool,
             database::write_pool,
             database::acquire_lease,
@@ -49,6 +59,21 @@ fn main() {
             documents::delete_document,
             documents::export_document
         ])
-        .run(tauri::generate_context!())
-        .expect("Probenmaker konnte nicht starten");
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.emit("desktop-action", "close");
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("Probenmaker konnte nicht starten")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } = event
+            {
+                api.prevent_exit();
+                let _ = app.emit("desktop-action", "close");
+            }
+        });
 }

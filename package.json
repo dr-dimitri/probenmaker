@@ -20,7 +20,8 @@
     "test:flow": "node scripts/isolated.mjs browser",
     "desktop": "tauri dev",
     "desktop:assets": "vite build --mode desktop --outDir dist-desktop",
-    "desktop:smoke": "node scripts/desktop-smoke.mjs"
+    "desktop:smoke": "node scripts/desktop-smoke.mjs",
+    "test:desktop": "npm run desktop:assets && playwright test --config playwright.desktop.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
