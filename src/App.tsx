@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Download, FolderOpen, ListChecks, PencilLine, Plus, Save, WandSparkles } from 'lucide-react'
+import { Check, Download, FolderOpen, ListChecks, PencilLine, Plus, Save, Shuffle, WandSparkles } from 'lucide-react'
 import { Curriculum } from './Curriculum'
 import { Editor } from './Editor'
 import { Generator } from './Generator'
@@ -8,6 +8,8 @@ import { Library } from './Library'
 import { watchDelivery } from './sync/delivery'
 import { watchUpdates } from './sync/update'
 import { ThemeSwitch } from './ThemeSwitch'
+import { DesignPicker, designs, initialDesign } from './design/DesignPicker'
+import { Brand } from './design/Brand'
 import { AppUpdate } from './AppUpdate'
 import { download, fitsBackup } from './files'
 import { Preview } from './print/Preview'
@@ -18,6 +20,7 @@ import { listProbes, removeProbe, saveProbe, StaleProbeError, watchTasks, type S
 import type { Subject } from './curriculum/grade1'
 
 export function App() {
+  const [design, setDesign] = useState(initialDesign)
   const [probe, setProbe] = useState(() => newExam())
   const [record, setRecord] = useState<SavedProbe>()
   const [library, setLibrary] = useState(false)
@@ -172,11 +175,19 @@ export function App() {
   // Never offer an unedited task while its local copy is still loading.
   if (!catalog) return <main className="wrap"><p role="status">Aufgaben werden geladen …</p></main>
 
+  const pool = <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} catalog={catalog}
+    onPick={task => {
+      const left = probe.sections.filter(s => s.task?.id !== task.id)
+      edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
+    }} />
+  const editor = <Editor key="editor" probe={probe} tasks={catalog.tasks} onChange={edit} onClear={clearDraft}
+    onPreview={() => print(true)} illustration={designs[design].illustration} />
+
   return (
     <>
       <header className="top">
         <div className="wrap">
-          <div className="brand"><img width="39" height="39" src="./logo.svg" alt="" />Probenmaker</div>
+          <div className="brand"><Brand design={design} /><span>Probenmaker</span></div>
           <nav aria-label="Hauptmenü" inert={printing}>
             <button aria-current={!library ? 'page' : undefined} disabled={busy}
               onClick={() => { setLibrary(false); setError('') }}><PencilLine />Editor</button>
@@ -184,8 +195,9 @@ export function App() {
               onClick={showLibrary}><FolderOpen />Meine Proben</button>
           </nav>
           <div className="school">
-            <span className="bavaria" />Grundschule Bayern <span className="grade">1. Klasse</span>
-            <ThemeSwitch />
+            <div className="school-name"><span className="bavaria" />Grundschule Bayern <span className="grade">1. Klasse</span></div>
+            <DesignPicker design={design} onChange={setDesign} />
+            <ThemeSwitch design={design} />
           </div>
         </div>
       </header>
@@ -208,11 +220,11 @@ export function App() {
             </div>
             <div className="toolbar" inert={printing}>
               {record && <button className="btn plain" onClick={() => open()} disabled={busy}><Plus />Neue Probe</button>}
-              <button className="btn" onClick={() => setChanges(true)} disabled={busy || !catalog.state} aria-haspopup="dialog">
+              <button className="btn tool" onClick={() => setChanges(true)} disabled={busy || !catalog.state} aria-haspopup="dialog">
                 <ListChecks />Geänderte Aufgaben
               </button>
-              <button className="btn" onClick={() => setGenerating(true)} disabled={busy} aria-haspopup="dialog">
-                <WandSparkles />Probengenerator
+              <button className="btn tool" onClick={() => setGenerating(true)} disabled={busy} aria-haspopup="dialog">
+                {design === 'original' ? <WandSparkles /> : <Shuffle />}Probengenerator
               </button>
               <button className="btn" onClick={save} disabled={busy || (!!record && !dirty)}>
                 <Save />{busy ? 'Speichert …' : 'Speichern'}
@@ -223,12 +235,7 @@ export function App() {
             </div>
           </div>
           <div className="workspace" inert={busy || printing}>
-            <Curriculum key={probe.subjectId} probe={probe} onSubject={changeSubject} catalog={catalog}
-              onPick={task => {
-                const left = probe.sections.filter(s => s.task?.id !== task.id)
-                edit(left.length === probe.sections.length ? addTask(probe, task) : { ...probe, sections: left })
-              }} />
-            <Editor probe={probe} tasks={catalog.tasks} onChange={edit} onClear={clearDraft} onPreview={() => print(true)} />
+            {design === 'farbkasten' ? [editor, pool] : [pool, editor]}
           </div>
           {generating && <Generator initialSubject={subjectOf(probe)} tasks={catalog.tasks}
             onClose={() => setGenerating(false)} onApply={startDraft} />}

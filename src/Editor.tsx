@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react'
-import { ArrowDown, ArrowUp, Eraser, Eye, FilePenLine, GripVertical, PencilLine, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Eraser, Eye, FilePenLine, GripVertical, PencilLine, Plus, X } from 'lucide-react'
 import { fitsBackup } from './files'
 import { trackEdit } from './sync/drafts'
 import {
@@ -17,9 +17,9 @@ import { sectionMime, taskMime } from './tasks/TaskList'
 import { TaskArt } from './tasks/TaskArt'
 import { PromptDialog } from './tasks/PromptDialog'
 import { DraftTaskDialog } from './tasks/DraftTaskDialog'
-import notebook from './notebook.svg'
 
 interface Props {
+  illustration: string
   probe: Probe
   tasks: Task[]
   onChange: (probe: Probe) => void
@@ -44,7 +44,7 @@ function SpaceTools({ space, onUpdate }: { space: Space; onUpdate: (space: Space
   </>
 }
 
-export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
+export function Editor({ probe, tasks, onChange, onClear, onPreview, illustration }: Props) {
   const subject = subjectOf(probe)
   const { sections } = probe
   const duplex = !!probe.template
@@ -117,10 +117,13 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
       </div>
       <div className="fields">
         <label className="field">Vorlage
-          <select value={probe.template ?? 'plain'} onChange={e => changeTemplate(e.target.value)}>
-            <option value="duplex">Leistungsnachweis · A4</option>
-            <option value="plain" disabled={hasTasks}>Schreibblatt · A4</option>
-          </select>
+          <span className="select-wrap">
+            <select value={probe.template ?? 'plain'} onChange={e => changeTemplate(e.target.value)}>
+              <option value="duplex">Leistungsnachweis · A4</option>
+              <option value="plain" disabled={hasTasks}>Schreibblatt · A4</option>
+            </select>
+            <ChevronDown size={18} />
+          </span>
         </label>
         <label className="field">Datum <span className="optional">(optional)</span>
           <input type="date" min="1900-01-01" max="9999-12-31" value={probe.date}
@@ -148,7 +151,7 @@ export function Editor({ probe, tasks, onChange, onClear, onPreview }: Props) {
       }} onClose={() => setAddingSpace(false)} />}
       {!sections.length ? (
         <div className="empty">
-          <img src={notebook} width="186" height="136" alt="" />
+          <img src={illustration} width="186" height="136" alt="" />
           <h4>Deine Vorlage ist noch leer</h4>
           <p>{duplex ? 'Ziehe Aufgaben hierher oder wähle sie mit dem Plus aus.' : 'Wähle über „+ Schreibfläche“ ein Muster aus.'}</p>
           {duplex && sampleSize < exampleSize(subject.id) && <p>Das Beispiel ist nur noch teilweise oder nicht mehr verfügbar.</p>}

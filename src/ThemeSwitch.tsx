@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
+import type { Design } from './design/DesignPicker'
 
 const storageKey = 'probenmaker-theme'
 const modes = [
@@ -19,21 +20,25 @@ function savedMode(): Mode {
   return 'system'
 }
 
-export function ThemeSwitch() {
+export function ThemeSwitch({ design }: { design: Design }) {
   const [mode, setMode] = useState(savedMode)
 
   useLayoutEffect(() => {
     const system = window.matchMedia('(prefers-color-scheme: dark)')
     function apply() {
       const dark = mode === 'dark' || (mode === 'system' && system.matches)
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#191e2d' : '#5146d9')
+      const root = document.documentElement
+      root.dataset.theme = dark ? 'dark' : 'light'
+      if (design === 'original') delete root.dataset.design
+      else root.dataset.design = design
+      const color = design === 'original' && !dark ? '#5146d9' : getComputedStyle(root).getPropertyValue('--surface').trim()
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
     }
     apply()
     if (mode !== 'system') return
     system.addEventListener('change', apply)
     return () => system.removeEventListener('change', apply)
-  }, [mode])
+  }, [mode, design])
 
   function choose(next: Mode) {
     setMode(next)

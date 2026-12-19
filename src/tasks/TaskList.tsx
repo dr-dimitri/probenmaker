@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, ChevronDown, PencilLine, Plus, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Eye, PencilLine, Plus, Search, X } from 'lucide-react'
+import { TaskSymbol } from '../design/TaskSymbol'
 import type { Probe } from '../probe'
 import { download } from '../files'
 import { hash } from '../sync/contract'
@@ -40,20 +41,22 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
         await savePoolTask(next, editing)
         onSaved()
       }} />}
-    <div className="search relative">
-      <Search size={18} />
-      <input type="search" aria-label="Aufgaben durchsuchen" placeholder="Aufgaben durchsuchen …"
-        value={query} onChange={event => setQuery(event.target.value)} />
-      {query && <button className="icon-btn" aria-label="Suche löschen" onClick={() => setQuery('')}><X /></button>}
+    <div className="task-search">
+      <div className="search relative">
+        <Search size={18} />
+        <input type="search" aria-label="Aufgaben durchsuchen" placeholder="Aufgaben durchsuchen …"
+          value={query} onChange={event => setQuery(event.target.value)} />
+        {query && <button className="icon-btn" aria-label="Suche löschen" onClick={() => setQuery('')}><X /></button>}
+      </div>
+      {!!topics.length && <span className="select-wrap task-filter">
+        <select aria-label="Thema filtern" value={selected.length ? 'more' : ''} onChange={e => onFilter(e.target.value)}>
+          {selected.length > 0 && <option value="more" disabled>Weiteres Thema auswählen</option>}
+          <option value="">Alle Themen</option>
+          {topics.filter(id => !selected.includes(id)).map(id => <option key={id} value={id}>{topicIndex.get(id)!.topic.title}</option>)}
+        </select>
+        <ChevronDown size={17} />
+      </span>}
     </div>
-    {!!topics.length && <span className="select-wrap task-filter">
-      <select aria-label="Thema filtern" value={selected.length ? 'more' : ''} onChange={e => onFilter(e.target.value)}>
-        {selected.length > 0 && <option value="more" disabled>Weiteres Thema auswählen</option>}
-        <option value="">Alle Themen</option>
-        {topics.filter(id => !selected.includes(id)).map(id => <option key={id} value={id}>{topicIndex.get(id)!.topic.title}</option>)}
-      </select>
-      <ChevronDown size={17} />
-    </span>}
     <div className="area-heading flex items-center justify-between gap-2">
       <h3 aria-live="polite">{matches.length} {matches.length === 1 ? 'Aufgabe' : 'Aufgaben'}</h3>
       <span>Ziehen oder anklicken</span>
@@ -72,6 +75,7 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
               e.dataTransfer.setData(taskMime, task.id)
             }}
             aria-pressed={active} aria-label={task.title} onClick={() => onPick(task)}>
+            <TaskSymbol block={task.blocks[0]} />
             <span className="grow">
               <strong>{task.title}</strong>
               <span className="detail">{topicIndex.get(task.topicId)!.topic.title}
@@ -84,15 +88,15 @@ export function TaskList({ catalog, probe, selected, onFilter, onPick, onDelete,
             <span className="points-caption">{task.points} P.</span>
             <span className="toggle">{active ? <Check size={16} /> : <Plus size={16} />}</span>
           </button>
-          <button className="link edit-prompt" aria-haspopup="dialog" onClick={() => setEditing(task)}>
-            <PencilLine size={14} />Auftrag ändern
+          <button className="link edit-prompt" aria-haspopup="dialog" title="Auftrag ändern" onClick={() => setEditing(task)}>
+            <PencilLine size={15} /><span>Auftrag ändern</span>
           </button>
           <details open={open.includes(task.id)} onToggle={event => {
             const expanded = event.currentTarget.open
             setOpen(list => expanded === list.includes(task.id) ? list :
               expanded ? [...list, task.id] : list.filter(id => id !== task.id))
           }}>
-            <summary>Aufgabe ansehen</summary>
+            <summary title="Aufgabe ansehen"><Eye size={16} /><span>Aufgabe ansehen</span></summary>
             {open.includes(task.id) && <TaskArt task={task} />}
             {local && <div className="flex flex-wrap gap-4 mt-3">
               {entry && !entry.deleted && <button className="link" aria-haspopup="dialog"

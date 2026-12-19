@@ -6,7 +6,21 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 Die Anwendung ist für den PC ausgelegt. Aufgabenpool und Entwurf stehen nebeneinander.
 Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizontal verschieben.
 
-Oben rechts wechselst du mit dem Sonnen- und Mondsymbol zwischen **hellem Modus**
+## Design ausprobieren
+
+Über das Farbfächer-Symbol neben **Original** kannst du drei Ansichten ausprobieren.
+Der aktuelle Entwurf, die Suche und die Themenfilter bleiben beim Wechsel erhalten.
+
+| Ansicht | Aufteilung |
+| --- | --- |
+| [Schulheft](https://dr-dimitri.github.io/probenmaker/?design=schulheft) | Der Entwurf liegt wie ein weißes Blatt neben der Aufgabenliste. Grüne Überschriften in Source Serif 4 gliedern die Seite. |
+| [Werkbank](https://dr-dimitri.github.io/probenmaker/?design=werkbank) | Das Menü steht links. Kurze Zeilen in DM Sans zeigen mehr Aufgaben auf einmal. Das Auge öffnet die Aufgabe, der Stift den Auftrag. |
+| [Farbkasten](https://dr-dimitri.github.io/probenmaker/?design=farbkasten) | Der Entwurf steht links, der Pool rechts. Gelbe und mintgrüne Kopfzeilen und die runde Schrift Nunito unterscheiden die Bereiche. |
+
+Als Lesezeichen öffnet der Link die gewählte Ansicht. Die Auswahl ist nur in
+der Webadresse gespeichert. Über **Original** kehrst du zur bisherigen Ansicht zurück.
+
+Neben der Designauswahl wechselst du mit dem Sonnen- und Mondsymbol zwischen **hellem Modus**
 und **Darkmode**. Das Monitorsymbol folgt der Systemeinstellung und ist anfangs
 ausgewählt. Der Browser merkt sich deine Wahl. Die Seiten in der Druckvorschau
 und im PDF bleiben weiß.
