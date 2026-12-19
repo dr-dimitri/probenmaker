@@ -6,24 +6,25 @@ import farbkasten from './farbkasten.svg'
 import './design.css'
 
 export const designs = {
+  werkbank: { name: 'Werkbank', illustration: werkbank },
   original: { name: 'Original', illustration: notebook },
   schulheft: { name: 'Schulheft', illustration: schulheft },
-  werkbank: { name: 'Werkbank', illustration: werkbank },
   farbkasten: { name: 'Farbkasten', illustration: farbkasten },
 }
 
 export type Design = keyof typeof designs
+const defaultDesign: Design = 'werkbank'
 
 export function initialDesign(): Design {
   const value = new URLSearchParams(location.search).get('design')
-  return value && Object.hasOwn(designs, value) ? value as Design : 'original'
+  return value && Object.hasOwn(designs, value) ? value as Design : defaultDesign
 }
 
 export function DesignPicker({ design, onChange }: { design: Design; onChange: (design: Design) => void }) {
-  // A shareable preview should not change the default in another tab or reload a draft.
+  // Keep the choice in this URL without reloading the draft.
   function choose(next: Design) {
     const url = new URL(location.href)
-    if (next === 'original') url.searchParams.delete('design')
+    if (next === defaultDesign) url.searchParams.delete('design')
     else url.searchParams.set('design', next)
     history.replaceState(history.state, '', url)
     onChange(next)

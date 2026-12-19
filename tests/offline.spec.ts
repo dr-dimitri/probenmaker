@@ -14,6 +14,8 @@ test('Lehrplan, Speicherung und der erste PDF-Download funktionieren offline', a
     await server.close()
   }
   await page.reload()
+  await expect(page.getByRole('combobox', { name: 'Design' })).toHaveValue('werkbank')
+  await expect(page.locator('.brand img')).toHaveJSProperty('naturalWidth', 48)
   await page.getByLabel('Fach').selectOption('hsu')
   await page.getByRole('button', { name: 'Lehrplan' }).click()
   await page.getByRole('searchbox').fill('Schulweg')

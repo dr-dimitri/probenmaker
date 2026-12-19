@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test'
 
+test('Werkbank ist die Standardansicht und lässt sich über einen direkten Link wechseln', async ({ page }) => {
+  const picker = page.getByRole('combobox', { name: 'Design' })
+  await page.goto('./')
+  await expect(picker).toHaveValue('werkbank')
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'werkbank')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#142541')
+  const navigation = await page.getByRole('banner').boundingBox()
+  const pool = await page.getByRole('region', { name: 'Aufgabenpool' }).boundingBox()
+  expect(navigation!.x + navigation!.width).toBeLessThanOrEqual(pool!.x)
+
+  await page.goto('./?design=unbekannt')
+  await expect(picker).toHaveValue('werkbank')
+  await picker.selectOption('original')
+  await page.reload()
+  await expect(picker).toHaveValue('original')
+  await picker.selectOption('werkbank')
+  expect(new URL(page.url()).search).toBe('')
+})
+
 test('Designwechsel behält Entwurf, Suche und Themenfilter im selben Tab', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 768 })
   await page.goto('./?design=schulheft')
@@ -18,7 +37,7 @@ test('Designwechsel behält Entwurf, Suche und Themenfilter im selben Tab', asyn
   for (const design of ['werkbank', 'farbkasten', 'schulheft']) {
     await picker.selectOption(design)
     await expect(page.locator('html')).toHaveAttribute('data-design', design)
-    expect(new URL(page.url()).searchParams.get('design')).toBe(design)
+    expect(new URL(page.url()).searchParams.get('design')).toBe(design === 'werkbank' ? null : design)
     await expect(page.getByRole('status')).toHaveText('Gespeichert')
     await expect(query).toHaveValue('Zehner')
     await expect(page.locator('.filter-tags')).toContainText('Rechnen und Rechenwege')
@@ -35,7 +54,7 @@ test('Designwechsel behält Entwurf, Suche und Themenfilter im selben Tab', asyn
 
   await points.fill('9')
   await picker.selectOption('original')
-  expect(new URL(page.url()).searchParams.has('design')).toBe(false)
+  expect(new URL(page.url()).searchParams.get('design')).toBe('original')
   await expect(points).toHaveValue('9')
   await expect(page.getByRole('status')).toHaveText('Nicht gespeichert')
 })
@@ -56,6 +75,6 @@ test('ein Designlink ändert weder die Standardansicht noch das Druckbild', asyn
   await expect(sheet).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await expect(sheet).toHaveCSS('font-family', /DM Sans/)
   await page.goto('./')
-  await expect(page.getByRole('combobox', { name: 'Design' })).toHaveValue('original')
+  await expect(page.getByRole('combobox', { name: 'Design' })).toHaveValue('werkbank')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })

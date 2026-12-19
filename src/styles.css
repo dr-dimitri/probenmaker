@@ -6,6 +6,7 @@
   color: #20233c;
   background: var(--page);
   --page: #f6f7fb;
+  --theme-color: #5146d9;
   --surface: white;
   --control: white;
   --input-text: #262b41;
@@ -36,6 +37,7 @@
   color-scheme: dark;
   color: #edf0fc;
   --page: #101420;
+  --theme-color: var(--surface);
   --surface: #191e2d;
   --control: #131826;
   --input-text: #edf0fc;

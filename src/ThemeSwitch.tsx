@@ -31,7 +31,7 @@ export function ThemeSwitch({ design }: { design: Design }) {
       root.dataset.theme = dark ? 'dark' : 'light'
       if (design === 'original') delete root.dataset.design
       else root.dataset.design = design
-      const color = design === 'original' && !dark ? '#5146d9' : getComputedStyle(root).getPropertyValue('--surface').trim()
+      const color = getComputedStyle(root).getPropertyValue('--theme-color').trim()
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
     }
     apply()

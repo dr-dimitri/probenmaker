@@ -1,5 +1,6 @@
 :root[data-design=werkbank] {
   --rail: 212px;
+  --theme-color: #142541;
   --page: #fff;
   --pool: #f3f6fa;
   --input-text: #162640;
@@ -50,7 +51,7 @@
   }
   #root { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; }
   .top {
-    background: #142541;
+    background: var(--theme-color);
     color: #fff;
     position: sticky;
     top: 0;
@@ -66,8 +67,7 @@
     padding: 20px 12px;
     gap: 24px;
   }
-  .brand { font-size: 21px; gap: 8px; padding: 0 8px; }
-  .brand svg { width: 30px; height: 32px; }
+  .brand { font-size: 21px; gap: 5px; padding: 0 5px; }
   nav { flex-direction: column; gap: 8px; }
   nav button {
     border: 0;
@@ -115,10 +115,11 @@
   h2 { font-size: 19px; }
   h3 { font-size: 15px; }
   .workspace {
-    grid-template-columns: minmax(374px, 39fr) minmax(0, 61fr);
-    gap: 0;
+    --pool-width: max(374px, 39%);
+    grid-template-columns: var(--pool-width) minmax(0, 1fr);
+    gap: 1px;
     margin-inline: calc(-1 * var(--pad));
-    background: linear-gradient(to right, var(--pool) max(374px, 39%), var(--page) 0);
+    background: linear-gradient(to right, var(--pool) var(--pool-width), var(--line) 0 calc(var(--pool-width) + 1px), var(--page) 0);
     min-height: calc(100vh - 72px);
   }
   .workspace > .panel { border: 0; border-radius: 0; }
@@ -126,7 +127,6 @@
     top: 0;
     max-height: 100vh;
     background: var(--pool);
-    border-right: 1px solid var(--line);
   }
   .editor { width: min(100%, 990px); padding-inline: clamp(24px, 3vw, 56px); }
   .workspace .panel-head h2 svg { display: none; }
@@ -176,7 +176,7 @@
   @media (max-width: 1359px) {
     --rail: 180px;
     --pad: 16px;
-    .brand { font-size: 18px; padding: 0 4px; gap: 6px; }
+    .brand { font-size: 18px; padding: 0; gap: 4px; }
     .school-name { font-size: 13px; padding-inline: 0; text-align: center; }
     .bavaria { display: none; }
     .grade { margin-left: 0; }
@@ -194,7 +194,7 @@
     .title-row:has(.btn.plain) h1 { font-size: 22px; }
     .top .wrap { padding-inline: 6px; }
     .brand { justify-content: center; }
-    .brand svg { width: 34px; }
+    .brand img { width: 40px; }
     .brand span { display: none; }
     .top nav button {
       flex-direction: column;

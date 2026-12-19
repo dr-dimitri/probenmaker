@@ -6,19 +6,19 @@ Browseranwendung zum Zusammenstellen von Proben für die erste Klasse in Bayern.
 Die Anwendung ist für den PC ausgelegt. Aufgabenpool und Entwurf stehen nebeneinander.
 Bei weniger als 1000 Pixeln Fensterbreite lässt sich der Arbeitsbereich horizontal verschieben.
 
-## Design ausprobieren
+## Ansicht wechseln
 
-Über das Farbfächer-Symbol neben **Original** kannst du drei Ansichten ausprobieren.
-Der aktuelle Entwurf, die Suche und die Themenfilter bleiben beim Wechsel erhalten.
+Der Probenmaker startet in der **Werkbank**. Links findest du **Editor** und
+**Meine Proben**. Im Aufgabenpool öffnet das Auge die Druckansicht einer Aufgabe.
+Mit dem Stift änderst du ihren Auftrag.
 
-| Ansicht | Aufteilung |
-| --- | --- |
-| [Schulheft](https://dr-dimitri.github.io/probenmaker/?design=schulheft) | Der Entwurf liegt wie ein weißes Blatt neben der Aufgabenliste. Grüne Überschriften in Source Serif 4 gliedern die Seite. |
-| [Werkbank](https://dr-dimitri.github.io/probenmaker/?design=werkbank) | Das Menü steht links. Kurze Zeilen in DM Sans zeigen mehr Aufgaben auf einmal. Das Auge öffnet die Aufgabe, der Stift den Auftrag. |
-| [Farbkasten](https://dr-dimitri.github.io/probenmaker/?design=farbkasten) | Der Entwurf steht links, der Pool rechts. Gelbe und mintgrüne Kopfzeilen und die runde Schrift Nunito unterscheiden die Bereiche. |
-
-Als Lesezeichen öffnet der Link die gewählte Ansicht. Die Auswahl ist nur in
-der Webadresse gespeichert. Über **Original** kehrst du zur bisherigen Ansicht zurück.
+Über das Farbfächer-Symbol unten links wechselst du zwischen
+[Werkbank](https://dr-dimitri.github.io/probenmaker/),
+[Original](https://dr-dimitri.github.io/probenmaker/?design=original),
+[Schulheft](https://dr-dimitri.github.io/probenmaker/?design=schulheft) und
+[Farbkasten](https://dr-dimitri.github.io/probenmaker/?design=farbkasten).
+Entwurf, Suche und Themenfilter bleiben beim Wechsel erhalten. Die Webadresse
+enthält die gewählte Ansicht und lässt sich als Lesezeichen speichern.
 
 Neben der Designauswahl wechselst du mit dem Sonnen- und Mondsymbol zwischen **hellem Modus**
 und **Darkmode**. Das Monitorsymbol folgt der Systemeinstellung und ist anfangs
