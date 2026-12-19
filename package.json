@@ -17,11 +17,15 @@
     "pool:publish": "tsx server/publish.ts",
     "test:service": "node scripts/isolated.mjs",
     "service": "tsx server/start.ts",
-    "test:flow": "node scripts/isolated.mjs browser"
+    "test:flow": "node scripts/isolated.mjs browser",
+    "desktop": "tauri dev",
+    "desktop:assets": "vite build --mode desktop --outDir dist-desktop",
+    "desktop:smoke": "node scripts/desktop-smoke.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -41,6 +45,7 @@
     "@fontsource/dm-sans": "^5.3.1",
     "@noble/hashes": "^2.5.0",
     "@pdf-lib/fontkit": "^1.1.1",
+    "@tauri-apps/api": "^2.13.0",
     "dexie": "^4.4.7",
     "lucide-react": "^1.92.0",
     "pdf-lib": "^1.17.1",

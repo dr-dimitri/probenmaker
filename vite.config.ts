@@ -15,6 +15,11 @@ function securityPolicy(): Plugin {
         return override === undefined ? config.env[name] : JSON.parse(override)
       }
       const connect = new Set(["'self'"])
+      if (config.mode === "desktop") {
+        connect.add("ipc:")
+        connect.add("http://ipc.localhost")
+        connect.add("https://ipc.localhost")
+      }
       function allow(address: string) {
         const url = new URL(address, 'https://local.invalid/')
         if (url.origin === 'https://local.invalid') return

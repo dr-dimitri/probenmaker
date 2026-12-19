@@ -202,7 +202,7 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
-        <AppUpdate dirty={dirty} busy={busy || printing} />
+        {import.meta.env.MODE !== 'desktop' && <AppUpdate dirty={dirty} busy={busy || printing} />}
         {poolError && <p className="error" role="alert">
           Der lokale Aufgabenpool ist nicht erreichbar. Eigene Aufgaben und geänderte Aufträge können fehlen.
           Prüfe die Browsereinstellungen und lade die Seite neu.

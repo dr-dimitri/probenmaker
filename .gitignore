@@ -7,3 +7,7 @@ tmp/
 *.local
 *.log
 .DS_Store
+
+dist-desktop/
+src-tauri/target/
+src-tauri/gen/

@@ -318,3 +318,5 @@ Nach einem neuen Build alle offenen App-Tabs schließen und die App erneut öffn
 Die Freigabeprüfung umfasst zusätzlich `npm run test:service` und `npm run test:flow`
 in einer vom Internet getrennten Testumgebung. Die Veröffentlichung verlangt eine
 erfolgreiche Prüfung für den aktuellen Commit auf `main`.
+
+Die [Desktop-Entwicklung mit Tauri 2](docs/desktop.md) umfasst Windows x64 und macOS für Apple Silicon.
