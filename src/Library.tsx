@@ -2,6 +2,7 @@ import { collection } from './collection'
 import { useEffect, useRef, useState } from 'react'
 import { Copy, FileDown, FileText, FileUp, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react'
 import { download, FileButton } from './fileAccess'
+import { askUser } from './confirm'
 import { backup, readBackup } from './files'
 import { subjectOf, type Probe } from './probe'
 import type { SavedProbe } from './storage'
@@ -42,7 +43,7 @@ export function Library({ records, loading, onOpen, onDelete, onImport }: Props)
       <div className="toolbar">
         {!!records.length && <button className="btn" disabled={loading} onClick={() => {
           try { void download(collection(records)) }
-          catch { window.alert('Die Sammlung ist zu groß. Sichere die Proben einzeln.') }
+          catch { void askUser('Die Sammlung ist zu groß. Sichere die Proben einzeln.', true) }
         }}><FileDown />Alle Proben sichern</button>}
         <FileButton accept=".probenmaker,.json,application/json" onFile={importFile}><FileUp />Datei öffnen</FileButton>
         <button className="btn primary" onClick={() => onOpen()}><Plus />Neue Probe</button>

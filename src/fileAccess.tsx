@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { useRef, type ReactNode } from 'react'
+import { askUser } from './confirm'
 
 export interface ExportFile {
   file: Blob
@@ -29,7 +30,7 @@ export async function download(data: ExportFile) {
     } else browserDownload(data)
   } catch (reason) {
     if (reason === 'cancelled') return
-    window.alert('Die Datei konnte nicht gespeichert werden. Prüfe den Speicherort und den freien Platz.')
+    await askUser('Die Datei konnte nicht gespeichert werden. Prüfe den Speicherort und den freien Platz.', true)
   }
 }
 

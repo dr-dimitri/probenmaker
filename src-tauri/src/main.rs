@@ -11,6 +11,24 @@ mod smoke;
 use tauri::{Emitter, Manager};
 
 #[tauri::command]
+async fn ask_user(window: tauri::WebviewWindow, message: String, notice: bool) -> bool {
+    use rfd::{AsyncMessageDialog, MessageButtons, MessageDialogResult};
+    let buttons = if notice {
+        MessageButtons::Ok
+    } else {
+        MessageButtons::OkCancel
+    };
+    AsyncMessageDialog::new()
+        .set_parent(&window)
+        .set_title("Probenmaker")
+        .set_description(message)
+        .set_buttons(buttons)
+        .show()
+        .await
+        == MessageDialogResult::Ok
+}
+
+#[tauri::command]
 fn print_document(window: tauri::WebviewWindow) -> Result<(), String> {
     window.print().map_err(|error| error.to_string())
 }
@@ -51,6 +69,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             close_window,
             print_document,
+            ask_user,
             shell::take_documents,
             inbox::inbox_request,
             documents::rename_document,

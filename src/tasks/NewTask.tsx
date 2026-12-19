@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import type { Subject } from '../curriculum/grade1'
 import { download } from '../fileAccess'
+import { askUser } from '../confirm'
 import { localId } from '../localId'
 import { saveTasks } from '../storage'
 import { SpaceSelect } from '../SpaceSelect'
@@ -77,7 +78,7 @@ export function NewTask({ subject, topicId, catalog, onClose, onSaved }: Props) 
           throw new RangeError('„' + duplicate.title + '“ ist bereits im Pool. Keine Aufgabe wurde importiert.')
         }
         const question = '„' + items[0].title + '“ aus der Datei für „' + duplicate.title + '“ verwenden? '
-        if (!confirm(question + 'Die mitgelieferte Vorlage bleibt verfügbar. Bestehende Proben bleiben unverändert.')) {
+        if (!await askUser(question + 'Die mitgelieferte Vorlage bleibt verfügbar. Bestehende Proben bleiben unverändert.')) {
           setBusy(false)
           return
         }

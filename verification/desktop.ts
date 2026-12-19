@@ -9,6 +9,8 @@ interface Command {
   path: string | null
   revision: string | null
   data: string
+  message: string
+  notice: boolean
 }
 
 type Listener = (message: { event: string; id: number; payload: string }) => void
@@ -34,6 +36,9 @@ export async function desktop(page: Page) {
 
   const host = {
     settings, files, closed: false, writeError: '',
+    dialogError: false,
+    questions: [] as { message: string; notice: boolean }[],
+    exportError: '',
     queue: [] as string[],
     prints: 0,
     exports: [] as { name: string; bytes: Buffer }[],
@@ -76,10 +81,15 @@ export async function desktop(page: Page) {
         return write(args.path ?? root + '/' + args.name, args.data)
       }
       case 'take_documents': return host.queue.splice(0)
+      case 'ask_user':
+        host.questions.push({ message: args.message, notice: args.notice })
+        if (host.dialogError) return { rejection: 'dialog' }
+        return
       case 'print_document':
         host.prints++
         return
       case 'export_document':
+        if (host.exportError) return { rejection: host.exportError }
         host.exports.push({ name: args.name, bytes: Buffer.from(args.data, 'base64') })
         return
       case 'close_window':
@@ -108,6 +118,11 @@ export async function desktop(page: Page) {
           if (command === 'plugin:event|unlisten') return
           const result = await (window as TestHost).desktopInvoke(command, args)
           if (result && typeof result === 'object' && 'rejection' in result) throw result.rejection
+          if (command === 'ask_user') {
+            if (!args.notice) return window.confirm(args.message)
+            window.alert(args.message)
+            return true
+          }
           return result
         },
       },

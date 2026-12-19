@@ -8,6 +8,7 @@ import { topicIndex, type Task } from './tasks/schema'
 import { deleteTask, StaleTaskError } from './storage'
 import { searchAreas, subjects, type Subject, type Topic } from './curriculum/grade1'
 import { subjectOf, type Probe } from './probe'
+import { askUser } from './confirm'
 
 interface Props {
   probe: Probe
@@ -47,7 +48,7 @@ export function Curriculum({ probe, onSubject, catalog, onPick }: Props) {
     const question = reset
       ? 'Deine Anpassung von „' + task.title + '“ löschen und die aktuelle zentrale Fassung verwenden?'
       : '„' + task.title + '“ aus dem Pool löschen?'
-    if (!confirm(question + ' Deine Proben behalten die Aufgabe.')) return
+    if (!await askUser(question + ' Deine Proben behalten die Aufgabe.')) return
     try {
       await deleteTask(task)
       setMessage(reset ? 'Original im Pool wiederhergestellt.' : 'Aufgabe aus dem Pool gelöscht.')

@@ -15,6 +15,7 @@ import { ThemeSwitch } from './ThemeSwitch'
 import { DesignPicker, designs, initialDesign } from './design/DesignPicker'
 import { Brand } from './design/Brand'
 import { AppUpdate } from './AppUpdate'
+import { askUser } from './confirm'
 import { download } from './fileAccess'
 import { fitsBackup } from './files'
 import { Preview } from './print/Preview'
@@ -38,7 +39,9 @@ export function App() {
   const [changes, setChanges] = useState(false)
   const [records, setRecords] = useState<SavedProbe[]>([])
   const [dirty, setDirty] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [accessing, setAccessing] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const busy = accessing || asking
   const [error, setError] = useState('')
   const [preview, setPreview] = useState<Printable>()
   const [printing, setPrinting] = useState(false)
@@ -92,12 +95,18 @@ export function App() {
     }
   }
 
-  async function accessStorage(action: 'save' | 'list' | 'delete', operation: () => Promise<void>) {
-    setBusy(true)
+  async function confirmAction(message: string) {
+    if (!desktop) return askUser(message)
+    setAsking(true)
+    try { return await askUser(message) }
+    finally { setAsking(false) }
+  }
+
+  async function accessStorage(action: 'save' | 'list' | 'delete', operation: () => Promise<void | boolean>) {
+    setAccessing(true)
     setError('')
     try {
-      await operation()
-      return true
+      return await operation() !== false
     } catch (reason) {
       if (reason instanceof StorageCancelled) return false
       if (reason instanceof StaleProbeError) {
@@ -116,7 +125,7 @@ export function App() {
       }
       return false
     } finally {
-      setBusy(false)
+      setAccessing(false)
     }
   }
 
@@ -127,21 +136,21 @@ export function App() {
 
   function open(saved?: SavedProbe, asCopy = false) {
     const next = saved?.probe ?? newExam()
-    if (asCopy) startDraft({ ...next, title: ('Kopie von ' + next.title).slice(0, 100) })
-    else startDraft(next, saved, false)
+    if (asCopy) return startDraft({ ...next, title: ('Kopie von ' + next.title).slice(0, 100) })
+    return startDraft(next, saved, false)
   }
 
-  function startDraft(next: Probe, original?: SavedProbe, modified = true) {
+  async function startDraft(next: Probe, original?: SavedProbe, modified = true) {
     const updated = updatedCopy(next, catalog?.tasks)
     if (updated) {
       const positions = updated.changed.join(', ')
-      if (!confirm('Für die Positionen ' + positions + ' gibt es neue Aufgaben. Eine Kopie mit diesen Aufgaben öffnen? Das Original bleibt erhalten.')) return
+      if (!await confirmAction('Für die Positionen ' + positions + ' gibt es neue Aufgaben. Eine Kopie mit diesen Aufgaben öffnen? Das Original bleibt erhalten.')) return false
       next = updated.probe
       if (original) next = { ...next, title: ('Kopie von ' + next.title).slice(0, 100) }
       original = undefined
       modified = true
     }
-    if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
+    if (dirty && !await confirmAction('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return false
     if (desktop) {
       if (dirty) void autosave().catch(() => setError('Der letzte Entwurf konnte nicht entfernt werden.'))
       if (original) void remember(String(original.id)).catch(() => setError('Die zuletzt geöffneten Proben konnten nicht aktualisiert werden.'))
@@ -152,15 +161,15 @@ export function App() {
     setLibrary(false)
     setGenerating(false)
     setError('')
+    return true
   }
 
   function openFile(path?: string, copy = false) {
     return accessStorage('list', async () => {
       const file = path ?? (await selectDocuments(false))[0]
-      if (!file) return
+      if (!file) return false
       const next = await openDocument(file)
-      if (file.toLowerCase().endsWith('.json')) startDraft(next.probe)
-      else open(next, copy)
+      return file.toLowerCase().endsWith('.json') ? startDraft(next.probe) : open(next, copy)
     })
   }
 
@@ -194,8 +203,8 @@ export function App() {
     }
   }
 
-  function remove(saved: SavedProbe) {
-    if (!confirm(desktop ? 'Datei „' + saved.id + '“ dauerhaft löschen?' : '„' + saved.probe.title + '“ dauerhaft aus diesem Browser löschen?')) return
+  async function remove(saved: SavedProbe) {
+    if (!await confirmAction(desktop ? 'Datei „' + saved.id + '“ dauerhaft löschen?' : '„' + saved.probe.title + '“ dauerhaft aus diesem Browser löschen?')) return
     void accessStorage('delete', async () => {
       await removeProbe(saved)
       if (desktop) void moveHistory(String(saved.id)).catch(() => setError('Der Verlauf konnte nicht entfernt werden.'))
@@ -207,19 +216,19 @@ export function App() {
     })
   }
 
-  function changeSubject(next: Subject) {
+  async function changeSubject(next: Subject) {
     if (next.id === probe.subjectId) return
     if (probe.sections.length) {
       const notice = record ? ' Die gespeicherte Probe bleibt erhalten.' : ''
-      if (!confirm('Fach wechseln und die bisherigen Aufgaben und Schreibflächen aus dem Entwurf entfernen?' + notice)) return
+      if (!await confirmAction('Fach wechseln und die bisherigen Aufgaben und Schreibflächen aus dem Entwurf entfernen?' + notice)) return
     }
     setRecord(undefined)
     edit(draftForSubject(probe, next))
   }
 
-  function clearDraft() {
+  async function clearDraft() {
     const notice = record ? ' Die gespeicherte Probe bleibt erhalten.' : ''
-    if (!confirm('Alle Aufgaben und Schreibflächen aus dem Entwurf entfernen? Die Kopfangaben bleiben erhalten.' + notice)) return
+    if (!await confirmAction('Alle Aufgaben und Schreibflächen aus dem Entwurf entfernen? Die Kopfangaben bleiben erhalten.' + notice)) return
     setRecord(undefined)
     edit({ ...probe, sections: [] })
   }
@@ -256,8 +265,8 @@ export function App() {
       <main className="wrap">
         {desktop && <DesktopSession probe={probe} dirty={dirty} busy={busy || printing} record={record}
           history={history} onAction={desktopAction} onOpenFile={openFile} onDismiss={() => setHistory(undefined)} onSave={() => save()} onError={setError}
-          onRestore={(next, original) => {
-            if (dirty && !confirm('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
+          onRestore={async (next, original) => {
+            if (dirty && !await confirmAction('Ungespeicherte Änderungen am aktuellen Entwurf verwerfen?')) return
             setProbe(next)
             setRecord(original)
             setDirty(true)
@@ -294,7 +303,7 @@ export function App() {
               </button>
               {desktop && record && <button className="btn" disabled={busy} onClick={() => save(true)}>Speichern unter …</button>}
               <button className="btn" onClick={() => save()} disabled={busy || (!!record && !dirty)}>
-                <Save />{busy ? 'Speichert …' : 'Speichern'}
+                <Save />{accessing ? 'Speichert …' : 'Speichern'}
               </button>
               <button className="btn primary" onClick={() => print(false)} disabled={busy}>
                 <Download />{printing ? 'PDF wird erstellt …' : 'PDF exportieren'}

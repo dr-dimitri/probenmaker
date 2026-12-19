@@ -193,6 +193,42 @@ test('Dateiverknüpfung beim Start und im Betrieb schützt den offenen Entwurf',
     await expect(title).toHaveValue(accept ? 'Übung 1' : 'Offene Eingabe')
     await expect(page.getByRole('status')).toHaveText(accept ? 'Gespeichert' : 'Nicht gespeichert')
   }
+  expect(host.questions).toHaveLength(2)
+})
+
+test('Fachwechsel benötigt eine erfolgreiche native Bestätigung', async ({ page }) => {
+  const host = await desktop(page)
+  await page.getByRole('button', { name: /Beispiel mit 8/ }).click()
+  const subject = page.getByLabel('Fach')
+  const tasks = page.locator('.draft-card')
+  await expect(tasks).toHaveCount(8)
+  host.dialogError = true
+  await subject.selectOption('deutsch')
+  const failure = page.getByRole('dialog', { name: 'Hinweis' })
+  await expect(failure).toContainText('abgebrochen')
+  await failure.getByRole('button', { name: 'Schließen' }).click()
+  await expect(subject).toHaveValue('mathematik')
+  await expect(tasks).toHaveCount(8)
+  host.dialogError = false
+  for (const accept of [false, true]) {
+    const confirmation = page.waitForEvent('dialog')
+    page.once('dialog', dialog => accept ? dialog.accept() : dialog.dismiss())
+    await subject.selectOption('deutsch')
+    expect((await confirmation).message()).toContain('Fach wechseln')
+    await expect(subject).toHaveValue(accept ? 'deutsch' : 'mathematik')
+    await expect(tasks).toHaveCount(accept ? 0 : 8)
+  }
+  expect(host.questions.map(item => item.notice)).toEqual([false, false, false])
+})
+
+test('PDF-Export meldet Schreibfehler im nativen Hinweis', async ({ page }) => {
+  const host = await desktop(page)
+  host.exportError = 'denied'
+  const notice = page.waitForEvent('dialog')
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'PDF exportieren' }).click()
+  expect((await notice).type()).toBe('alert')
+  expect(host.questions).toEqual([{ message: expect.stringContaining('Speicherort'), notice: true }])
 })
 
 for (const example of ['mathematik', 'deutsch', 'hsu', 'Bildaufgabe']) {
